@@ -460,8 +460,17 @@
         const targetFreq = selectedTonicHz * 2 * SEMITONE_RATIOS[semi];
 
         // Variable Tala duration (short, medium, or long meditative hold)
-        const durChoices = [0.38, 0.55, 0.55, 1.1];
-        const duration = step % 4 === 3 ? 1.15 : durChoices[Math.floor(nextRand() * durChoices.length)];
+        const mood = document.getElementById("moodSelect").value;
+        const moodConfig = {
+          alapana: { choices: [0.9, 1.3, 1.8], hold: 2.1, glide: 0.28 },
+          tala:    { choices: [0.38, 0.55, 0.55, 1.1], hold: 1.15, glide: 0.14 },
+          tillana: { choices: [0.22, 0.22, 0.34, 0.45], hold: 0.5, glide: 0.06 }
+        }[mood] || { choices: [0.38, 0.55, 1.1], hold: 1.15, glide: 0.14 };
+
+        const duration = step % 4 === 3
+          ? moodConfig.hold
+          : moodConfig.choices[Math.floor(nextRand() * moodConfig.choices.length)];
+
 
         const now = audioCtx.currentTime;
         const osc = audioCtx.createOscillator();
@@ -573,6 +582,7 @@
             tonic_hz: selectedTonicHz,
             duration_sec: licenseKey ? 30 : 12,
             binaural_mode: binauralMode
+            mood: mood
           })
         });
 
