@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kaṭapayādi Melakarta Raga Soundscape</title>
+  <style>
+    :root { --bg: #0f121e; --card: #181d30; --gold: #e8b960; --text: #f5f2eb; --muted: #9aa5be; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 24px; display: flex; justify-content: center; }
+    .container { max-width: 680px; width: 100%; background: var(--card); border: 1px solid #2d3554; border-radius: 16px; padding: 28px; box-shadow: 0 20px 50px rgba(0,0,0,0.45); }
+    h1 { color: var(--gold); margin-top: 0; font-size: 1.65rem; }
+    p.sub { color: var(--muted); font-size: 0.95rem; margin-bottom: 22px; }
+    .row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+    input, select, button { padding: 12px 14px; border-radius: 10px; border: 1px solid #353f63; background: #101422; color: var(--text); font-size: 1rem; }
+    input { flex: 1; min-width: 200px; }
+    button { background: var(--gold); color: #121520; font-weight: 700; cursor: pointer; border: none; }
+    button.secondary { background: #252d47; color: var(--text); border: 1px solid #3c476e; }
+    .result-box { background: #121626; border: 1px solid #2e3759; border-radius: 12px; padding: 18px; margin-top: 18px; }
+    .badge { display: inline-block; background: rgba(232,185,96,0.15); color: var(--gold); padding: 4px 10px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; }
+    .scale { font-family: monospace; font-size: 1.15rem; letter-spacing: 2px; color: var(--gold); margin: 12px 0; }
+    .pro-bar { margin-top: 22px; padding-top: 18px; border-top: 1px solid #2a3250; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Personalised Melakarta Raga Soundscape</h1>
+    <p class="sub">Enter your name (Roman, Devanagari, Kannada, Tamil, Telugu, Malayalam) or birth date to unlock your Carnatic birth raga.</p>
+
+    <div class="row">
+      <input id="nameInput" type="text" value="Ananya" placeholder="e.g., Ananya, राम, ಅನನ್ಯ, 14-08-1995" />
+      <select id="shrutiSelect">
+        <option value="146.83">Shruti: D (146.8 Hz)</option>
+        <option value="138.59">Shruti: C# (138.6 Hz)</option>
+        <option value="164.81">Shruti: E (164.8 Hz)</option>
+      </select>
+    </div>
+
+    <div class="row">
+      <button id="playBtn">Play Soundscape</button>
+      <button id="stopBtn" class="secondary">Stop</button>
+      <button id="cardBtn" class="secondary">Download Story Card (PNG)</button>
+    </div>
+
+    <div class="result-box" id="resultBox">
+      <span class="badge" id="chakraBadge">Chakra 1 • Indu</span>
+      <h2 id="ragaTitle" style="margin: 10px 0 4px;">Raga #1 — Kanakangi</h2>
+      <div class="scale" id="scaleDisplay">S   R1   G1   M1   P   D1   N1   S'</div>
+      <div id="breakdownDisplay" style="color: var(--muted); font-size: 0.9rem;"></div>
+    </div>
+
+    <div class="pro-bar">
+      <input id="licenseInput" type="text" placeholder="Pro License Key (Demo: RAGA-DEMO-2026-PROX)" />
+      <button id="unlockBtn" class="secondary">Unlock Pro</button>
+      <span id="proStatus" style="font-size: 0.85rem; color: var(--muted);">Free Tier</span>
+    </div>
+  </div>
+
+  <script>
+    const MELAKARTAS = [
+      "Kanakangi","Ratnangi","Ganamurti","Vanaspati","Manavati","Tanarupi",
+      "Senavati","Hanumatodi","Dhenuka","Natakapriya","Kokilapriya","Rupavati",
+      "Gayakapriya","Vakulabharanam","Mayamalavagowla","Chakravakam","Suryakantam","Hatakambari",
+      "Jhankaradhwani","Natabhairavi","Keeravani","Kharaharapriya","Gourimanohari","Varunapriya",
+      "Mararanjani","Charukesi","Sarasangi","Harikambhoji","Dheerasankarabharanam","Naganandini",
+      "Yagapriya","Ragavardhini","Gangeyabhushani","Vagadheeswari","Shulini","Chalanata",
+      "Salagam","Jalarnavam","Jhalavarali","Navaneetam","Pavani","Raghupriya",
+      "Gavambhodi","Bhavapriya","Shubhapantuvarali","Shadvidamargini","Suvarnangi","Divyamani",
+      "Dhavalambari","Namanarayani","Kamavardhini","Ramapriya","Gamanashrama","Vishwambari",
+      "Shamalangi","Shanmukhapriya","Simhendramadhyamam","Hemavati","Dharmavati","Neetimati",
+      "Kantamani","Rishabhapriya","Latangi","Vachaspati","Mechakalyani","Chitrambari",
+      "Sucharitra","Jyotiswarupini","Dhatuvardani","Nasikabhushani","Kosalam","Rasikapriya"
+    ];
+    const CHAKRAS = ["Indu","Netra","Agni","Veda","Bana","Rutu","Rishi","Vasu","Brahma","Disi","Rudra","Aditya"];
+    const RATIOS = { S:1, R1:16/15, R2:9/8, R3:6/5, G1:9/8, G2:6/5, G3:5/4, M1:4/3, M2:45/32, P:3/2, D1:8/5, D2:5/3, D3:9/5, N1:5/3, N2:9/5, N3:15/8, "S'":2 };
+    const RG = [["R1","G1"],["R1","G2"],["R1","G3"],["R2","G2"],["R2","G3"],["R3","G3"]];
+    const DN = [["D1","N1"],["D1","N2"],["D1","N3"],["D2","N2"],["D2","N3"],["D3","N3"]];
+    const ROMAN = [["kh",2],["gh",4],["ch",6],["jh",8],["th",7],["dh",9],["ph",2],["bh",4],["sh",6],["k",1],["g",3],["c",6],["j",8],["t",6],["d",8],["n",0],["p",1],["b",3],["m",5],["y",1],["r",2],["l",3],["v",4],["w",4],["s",7],["h",8]];
+    const INDIC = {
+      'क':1,'ख':2,'ग':3,'घ':4,'ङ':5,'च':6,'छ':7,'ज':8,'झ':9,'ञ':0,'ट':1,'ठ':2,'ड':3,'ढ':4,'ण':5,'त':6,'थ':7,'द':8,'ध':9,'न':0,'प':1,'फ':2,'ब':3,'भ':4,'म':5,'य':1,'र':2,'ल':3,'व':4,'श':5,'ष':6,'स':7,'ह':8,'ळ':9,
+      'ಕ':1,'ಖ':2,'ಗ':3,'ಘ':4,'ಙ':5,'ಚ':6,'ಛ':7,'ಜ':8,'ಝ':9,'ಞ':0,'ಟ':1,'ಠ':2,'ಡ':3,'ಢ':4,'ಣ':5,'ತ':6,'ಥ':7,'ದ':8,'ಧ':9,'ನ':0,'ಪ':1,'ಫ':2,'ಬ':3,'ಭ':4,'ಮ':5,'ಯ':1,'ರ':2,'ಲ':3,'ವ':4,'ಶ':5,'ಷ':6,'ಸ':7,'ಹ':8,'ಳ':9,
+      'க':1,'ங':5,'ச':6,'ஜ':8,'ஞ':0,'ட':1,'ண':5,'த':6,'ந':0,'ன':0,'ப':1,'ம':5,'ய':1,'ர':2,'ற':2,'ல':3,'ள':9,'ழ':9,'வ':4,'ஶ':5,'ஷ':6,'ஸ':7,'ஹ':8,
+      'క':1,'ఖ':2,'గ':3,'ఘ':4,'ఙ':5,'చ':6,'ఛ':7,'జ':8,'ఝ':9,'ఞ':0,'ట':1,'ఠ':2,'డ':3,'ఢ':4,'ణ':5,'త':6,'థ':7,'ద':8,'ధ':9,'న':0,'ప':1,'ఫ':2,'బ':3,'భ':4,'మ':5,'య':1,'ర':2,'ల':3,'వ':4,'శ':5,'ష':6,'స':7,'హ':8,'ళ':9,
+      'ക':1,'ഖ':2,'ഗ':3,'ഘ':4,'ങ':5,'ച':6,'ഛ':7,'ജ':8,'ഝ':9,'ഞ':0,'ട':1,'ഠ':2,'ഡ':3,'ഢ':4,'ണ':5,'ത':6,'ഥ':7,'ദ':8,'ധ':9,'ന':0,'പ':1,'ഫ':2,'ബ':3,'ഭ':4,'മ':5,'യ':1,'ര':2,'റ':2,'ല':3,'ള':9,'ഴ':9,'വ':4,'ശ':5,'ഷ':6,'സ':7,'ഹ':8
+    };
+    const VIRAMAS = new Set(['्','್','்','్','്']);
+
+    function decode(input) {
+      const clean = input.trim();
+      if (!clean) return { idx: 29, breakdown: [["Default", 29]], raw: 29 };
+      const digits = clean.replace(/\D/g, "");
+      if (digits && digits.length === clean.replace(/[\s\-/.]/g, "").length) {
+        const raw = parseInt(digits, 10);
+        return { idx: ((raw - 1) % 72) + 1, breakdown: digits.split("").map(d => [d, +d]), raw };
+      }
+      const chars = Array.from(clean);
+      const hasIndic = chars.some(c => c in INDIC);
+      const breakdown = [];
+      if (hasIndic) {
+        for (let i = 0; i < chars.length; i++) {
+          if (chars[i] in INDIC) {
+            if (i + 1 < chars.length && VIRAMAS.has(chars[i + 1])) { i++; continue; }
+            breakdown.push([chars[i], INDIC[chars[i]]]);
+          }
+        }
+      } else {
+        const lower = clean.toLowerCase();
+        for (let i = 0; i < lower.length;) {
+          let hit = false;
+          for (const [tok, val] of ROMAN) {
+            if (lower.startsWith(tok, i)) { breakdown.push([tok, val]); i += tok.length; hit = true; break; }
+          }
+          if (!hit) i++;
+        }
+      }
+      if (!breakdown.length) return { idx: 29, breakdown: [["Default", 29]], raw: 29 };
+      const rev = breakdown.slice().reverse().map(x => x[1]).join("");
+      const raw = parseInt(rev, 10);
+      return { idx: ((raw - 1) % 72) + 1, breakdown, raw };
+    }
+
+    function getRaga(idx) {
+      const i0 = idx - 1;
+      const m = i0 < 36 ? "M1" : "M2";
+      const c = Math.floor(i0 / 6);
+      const [r, g] = RG[c % 6];
+      const [d, n] = DN[i0 % 6];
+      return { number: idx, name: MELAKARTAS[i0], chakra: `Chakra ${c + 1} • ${CHAKRAS[c]}`, scale: ["S", r, g, m, "P", d, n, "S'"] };
+    }
+
+    let audioCtx = null, timer = null, isPro = localStorage.getItem("raga_pro") === "1";
+    function updateProUI() {
+      document.getElementById("proStatus").textContent = isPro ? "Pro Unlocked (40Hz Gamma Active)" : "Free Tier";
+      document.getElementById("proStatus").style.color = isPro ? "#e8b960" : "#9aa5be";
+    }
+    updateProUI();
+
+    document.getElementById("unlockBtn").onclick = () => {
+      const key = document.getElementById("licenseInput").value.trim().toUpperCase();
+      if (key === "RAGA-DEMO-2026-PROX" || /^RAGA-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(key)) {
+        isPro = true; localStorage.setItem("raga_pro", "1"); updateProUI();
+      } else { alert("Invalid license key."); }
+    };
+
+    function refresh() {
+      const q = document.getElementById("nameInput").value;
+      const { idx, breakdown, raw } = decode(q);
+      const raga = getRaga(idx);
+      document.getElementById("chakraBadge").textContent = raga.chakra;
+      document.getElementById("ragaTitle").textContent = `Raga #${raga.number} — ${raga.name}`;
+      document.getElementById("scaleDisplay").textContent = raga.scale.join("   ");
+      document.getElementById("breakdownDisplay").textContent = `Kaṭapayādi: ${breakdown.map(b => b[0]+":"+b[1]).join(" → ")} | Reversed: ${raw}`;
+      return { q, raga, breakdown, raw };
+    }
+
+    document.getElementById("nameInput").addEventListener("input", refresh);
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("q")) document.getElementById("nameInput").value = params.get("q");
+    refresh();
+
+    function stopAudio() {
+      if (timer) clearInterval(timer);
+      if (audioCtx) { audioCtx.close(); audioCtx = null; }
+    }
+    document.getElementById("stopBtn").onclick = stopAudio;
+
+    document.getElementById("playBtn").onclick = () => {
+      stopAudio();
+      const { raga } = refresh();
+      const base = parseFloat(document.getElementById("shrutiSelect").value);
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const master = audioCtx.createGain(); master.gain.value = 0.25; master.connect(audioCtx.destination);
+
+      [0.75, 1, 2, 2.0018].forEach(mult => {
+        const osc = audioCtx.createOscillator(); const g = audioCtx.createGain();
+        osc.type = "triangle"; osc.frequency.value = base * mult; g.gain.value = 0.14;
+        osc.connect(g); g.connect(master); osc.start();
+      });
+
+      if (isPro) {
+        const merger = audioCtx.createChannelMerger(2);
+        const lOsc = audioCtx.createOscillator(), rOsc = audioCtx.createOscillator();
+        const bGain = audioCtx.createGain(); bGain.gain.value = 0.05;
+        lOsc.frequency.value = base; rOsc.frequency.value = base + 40;
+        lOsc.connect(merger, 0, 0); rOsc.connect(merger, 0, 1);
+        merger.connect(bGain); bGain.connect(master);
+        lOsc.start(); rOsc.start();
+      }
+
+      timer = setInterval(() => {
+        if (!audioCtx) return;
+        const swara = raga.scale[Math.floor(Math.random() * raga.scale.length)];
+        const osc = audioCtx.createOscillator(); const g = audioCtx.createGain();
+        osc.type = "sine"; osc.frequency.value = base * RATIOS[swara];
+        const now = audioCtx.currentTime;
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.exponentialRampToValueAtTime(0.35, now + 0.4);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 2.6);
+        osc.connect(g); g.connect(master); osc.start(now); osc.stop(now + 2.7);
+      }, 2200);
+    };
+
+    document.getElementById("cardBtn").onclick = () => {
+      const { q, raga, breakdown, raw } = refresh();
+      const canvas = document.createElement("canvas");
+      canvas.width = 1080; canvas.height = 1920;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#0f121e"; ctx.fillRect(0, 0, 1080, 1920);
+      ctx.strokeStyle = "#e8b960"; ctx.lineWidth = 4; ctx.strokeRect(56, 56, 968, 1808);
+      ctx.fillStyle = "#e8b960"; ctx.textAlign = "center";
+      ctx.font = "bold 36px sans-serif"; ctx.fillText("KATAPAYADI BIRTH RAGA", 540, 180);
+      ctx.font = "bold 96px sans-serif"; ctx.fillText(`#${raga.number}`, 540, 520);
+      ctx.fillStyle = "#f5f2eb"; ctx.font = "bold 68px sans-serif"; ctx.fillText((q || "Ananya").toUpperCase(), 540, 820);
+      ctx.fillStyle = "#e8b960"; ctx.font = "bold 60px sans-serif"; ctx.fillText(raga.name, 540, 1020);
+      ctx.fillStyle = "#9aa5be"; ctx.font = "38px sans-serif"; ctx.fillText(raga.chakra, 540, 1100);
+      ctx.fillStyle = "#f5f2eb"; ctx.font = "bold 46px monospace"; ctx.fillText(raga.scale.join("   "), 540, 1260);
+      ctx.fillStyle = "#9aa5be"; ctx.font = "32px sans-serif";
+      ctx.fillText(`Katapayadi: ${breakdown.map(b => b[0]+":"+b[1]).join(" • ")} | Reversed: ${raw}`, 540, 1440);
+      const a = document.createElement("a");
+      a.download = `${(q || "raga").replace(/\s+/g, "_")}_story.png`;
+      a.href = canvas.toDataURL("image/png");
+      a.click();
+    };
+  </script>
+</body>
+</html>
