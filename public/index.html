@@ -382,15 +382,125 @@
     let isPlaying = false;
     let noteTimer = null;
 
-    function toggleAudio() {
+        function toggleAudio() {
       const btn = document.getElementById("playBtn");
       if (isPlaying) {
         isPlaying = false;
-        clearInterval(noteTimer);
+        clearTimeout(noteTimer);
         if (audioCtx) { audioCtx.close(); audioCtx = null; }
         btn.textContent = "Play Edge Soundscape";
         return;
       }
+
+      isPlaying = true;
+      btn.textContent = "Stop Soundscape";
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+      const rawName = document.getElementById("nameInput").value.trim() || "Ananya";
+      const raga = getRagaDetails(katapayadiIndex(rawName));
+      const scale = raga.semitones; // [0, r, g, m, 7, d, n, 12]
+
+      // Deterministic seed from the input name
+      let seed = 0;
+      for (let i = 0; i < rawName.length; i++) {
+        seed = (seed * 37 + rawName.charCodeAt(i)) >>> 0;
+      }
+      const nextRand = () => {
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        return seed / 4294967296;
+      };
+
+      // Build a 16-note Carnatic phrase (Sanchara) unique to this name + raga
+      const motif =; // Always anchor on Sa
+      const jivaIndices =; // Ga, Ma, Ni, Pa
+      for (let i = 1; i < 15; i++) {
+        if (i % 4 === 0) {
+          motif.push(jivaIndices[Math.floor(nextRand() * jivaIndices.length)]);
+        } else {
+          const prev = motif[i - 1];
+          const jump = Math.floor(nextRand() * 5) - 2; // -2 to +2 scale steps
+          const nextIdx = Math.max(0, Math.min(scale.length - 1, prev + jump));
+          motif.push(nextIdx);
+        }
+      }
+      motif.push(0); // Resolve back to Sa
+
+      // Chakra-based timbre selection
+      const waveTypes = ["sine", "triangle", "sawtooth"];
+      const mainWave = waveTypes[Math.floor((raga.chakraNumber - 1) / 4)];
+
+      // Warm filtered Tanpura Drone (Sa + Pa + Upper Sa)
+      [1, 1.5, 2].forEach((ratio, idx) => {
+        const osc = audioCtx.createOscillator();
+        const filter = audioCtx.createBiquadFilter();
+        const gain = audioCtx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.value = selectedTonicHz * ratio;
+        filter.type = "lowpass";
+        filter.frequency.value = 420;
+        gain.gain.value = idx === 0 ? 0.045 : 0.025;
+        osc.connect(filter).connect(gain).connect(audioCtx.destination);
+        osc.start();
+      });
+
+      let step = 0;
+      const playNextNote = () => {
+        if (!isPlaying || !audioCtx) return;
+
+        const scalePos = motif[step % motif.length];
+        const semi = scale[scalePos];
+        const targetFreq = selectedTonicHz * 2 * SEMITONE_RATIOS[semi];
+
+        // Variable Tala duration (short, medium, or long meditative hold)
+        const durChoices = [0.38, 0.55, 0.55, 1.1];
+        const duration = step % 4 === 3 ? 1.15 : durChoices[Math.floor(nextRand() * durChoices.length)];
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const overtone = audioCtx.createOscillator();
+        const filter = audioCtx.createBiquadFilter();
+        const gain = audioCtx.createGain();
+
+        osc.type = mainWave;
+        overtone.type = "sine";
+        overtone.frequency.value = targetFreq * 2; // Subtle octave shimmer
+
+        // Gamaka pitch glide on Ga (2), Ma (3), and Ni (6)
+        if ([2, 3, 6].includes(scalePos)) {
+          const prevSemi = scale[Math.max(0, scalePos - 1)];
+          const startFreq = selectedTonicHz * 2 * SEMITONE_RATIOS[prevSemi];
+          osc.frequency.setValueAtTime(startFreq, now);
+          osc.frequency.exponentialRampToValueAtTime(targetFreq, now + 0.14);
+        } else {
+          osc.frequency.setValueAtTime(targetFreq, now);
+        }
+
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(1600, now);
+        filter.frequency.exponentialRampToValueAtTime(650, now + duration);
+
+        const overtoneGain = audioCtx.createGain();
+        overtoneGain.gain.value = 0.22;
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.18, now + 0.07);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration + 0.15);
+
+        osc.connect(filter);
+        overtone.connect(overtoneGain).connect(filter);
+        filter.connect(gain).connect(audioCtx.destination);
+
+        osc.start(now);
+        overtone.start(now);
+        osc.stop(now + duration + 0.2);
+        overtone.stop(now + duration + 0.2);
+
+        step++;
+        noteTimer = setTimeout(playNextNote, duration * 1000);
+      };
+
+      playNextNote();
+    }
 
       isPlaying = true;
       btn.textContent = "Stop Soundscape";
