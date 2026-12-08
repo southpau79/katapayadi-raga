@@ -1,7 +1,7 @@
 """
 FastAPI Backend for Katapayadi Raga Engine v3
-Exposes REST endpoints for decoding Raga names, listing all 72 Melakartas,
-and serving the single-page frontend.
+Exposes REST endpoints for decoding Raga names, synthesizing WAV soundscapes,
+generating Story cards, and verifying HMAC Pro license keys.
 """
 
 from fastapi import FastAPI, HTTPException, Query
@@ -23,6 +23,7 @@ app.add_middleware(
     allow_origins=["*"],
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["Content-Disposition"],
 )
 
 
@@ -69,9 +70,15 @@ def stream_raga_audio(
 ):
     is_pro = verify_license_key(key)
     if binaural != "none" and not is_pro:
-        raise HTTPException(status_code=403, detail="Valid Pro license key required for Binaural modes.")
+        raise HTTPException(
+            status_code=403,
+            detail="Valid Pro license key required for Binaural modes.",
+        )
     if duration > 30 and not is_pro:
-        raise HTTPException(status_code=403, detail="Valid Pro license key required for renders longer than 30s.")
+        raise HTTPException(
+            status_code=403,
+            detail="Valid Pro license key required for renders longer than 30s.",
+        )
 
     raga_num, _, raw_val = decode_katapayadi(q)
     raga = get_raga_details(raga_num)
@@ -83,7 +90,9 @@ def stream_raga_audio(
         mood=mood,
         seed=raw_val,
     )
-    headers = {"Content-Disposition": f'attachment; filename="raga-{raga_num}-{raga["name"].lower()}.wav"'}
+    headers = {
+        "Content-Disposition": f'attachment; filename="raga-{raga_num}-{raga["name"].lower()}.wav"'
+    }
     return StreamingResponse(wav_io, media_type="audio/wav", headers=headers)
 
 
@@ -96,5 +105,7 @@ def get_raga_story_card(
     raga_num, breakdown, raw_val = decode_katapayadi(q)
     raga = get_raga_details(raga_num)
     png_io = generate_story_card(q, raga, breakdown, raw_val, is_pro=is_pro)
-    headers = {"Content-Disposition": f'attachment; filename="raga-{raga_num}-{raga["name"].lower()}.png"'}
+    headers = {
+        "Content-Disposition": f'attachment; filename="raga-{raga_num}-{raga["name"].lower()}.png"'
+    }
     return StreamingResponse(png_io, media_type="image/png", headers=headers)
