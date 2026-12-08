@@ -4,26 +4,19 @@ Exposes REST endpoints for decoding Raga names, listing all 72 Melakartas,
 and serving the single-page frontend.
 """
 
-from pathlib import Path
-from typing import Optional
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import HTMLResponse
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
-
-# Import engine from raga-engine.py dynamically or standard module
-import importlib.util
-
-ENGINE_PATH = Path(__file__).parent / "raga-engine.py"
-spec = importlib.util.spec_from_file_location("raga_engine", ENGINE_PATH)
-raga_engine = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(raga_engine)
-
-app = FastAPI(
-    title="Katapayadi Raga Engine API",
-    description="Carnatic 72 Melakarta Raga decoder & synthesizer API using Katapayadi Sankhya.",
-    version="3.0.0",
+from raga_engine import (
+    decode_katapayadi,
+    get_raga_details,
+    synthesize_soundscape,
+    generate_story_card,
+    verify_license_key,
 )
+
+app = FastAPI(title="Kaṭapayādi Melakarta Raga API", version="1.2.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -33,48 +26,75 @@ app.add_middleware(
 )
 
 
-class DecodeRequest(BaseModel):
-    query: str
-    base_sa_hz: Optional[float] = 261.63
+class LicenseRequest(BaseModel):
+    key: str
 
 
-@app.get("/", response_class=HTMLResponse)
-async def serve_ui():
-    index_file = Path(__file__).parent / "index.html"
-    if index_file.exists():
-        return index_file.read_text(encoding="utf-8")
-    return "<h1>Katapayadi Raga Engine v3</h1><p>Place index.html in the same directory.</p>"
+@app.get("/")
+def root():
+    return {"service": "Kaṭapayādi Melakarta Raga API", "status": "ok"}
 
 
-@app.get("/api/health")
-async def health_check():
-    return {"status": "ok", "version": "3.0.0", "melakarta_count": 72}
+@app.get("/health")
+def health_check():
+    return {"status": "ok"}
 
 
-@app.get("/api/melakartas")
-async def get_all_melakartas():
-    return {"melakartas": raga_engine.list_all_melakartas()}
+@app.post("/api/verify")
+def verify_license(body: LicenseRequest):
+    is_valid = verify_license_key(body.key)
+    return {"valid": is_valid, "tier": "pro" if is_valid else "free"}
 
 
-@app.get("/api/decode")
-async def decode_raga_get(
-    q: str = Query(..., description="Raga name (e.g., Mayamalavagowla, Kalyani) or number (1-72)"),
-    sa: float = Query(261.63, ge=100.0, le=880.0, description="Base Shadja (Sa) frequency in Hz")
+@app.get("/api/raga")
+def get_raga_metadata(q: str = Query(..., description="Name or birth date")):
+    raga_num, breakdown, raw_val = decode_katapayadi(q)
+    raga = get_raga_details(raga_num)
+    return {
+        "input": q,
+        "katapayadi_breakdown": [{"token": c, "digit": v} for c, v in breakdown],
+        "reversed_number": raw_val,
+        "raga": raga,
+    }
+
+
+@app.get("/api/audio")
+def stream_raga_audio(
+    q: str = Query(..., description="Name or birth date"),
+    base_hz: float = Query(146.83, ge=50.0, le=880.0, description="Tonic frequency in Hz"),
+    duration: int = Query(30, ge=5, le=120, description="Duration in seconds"),
+    binaural: str = Query("none", pattern="^(none|gamma_focus|theta_meditation)$"),
+    mood: str = Query("alapana", pattern="^(alapana|balanced|tillana)$"),
+    key: str = Query("", description="Pro license key for binaural modes and extended duration"),
 ):
-    try:
-        return raga_engine.compute_melakarta(q, base_sa_hz=sa)
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
+    is_pro = verify_license_key(key)
+    if binaural != "none" and not is_pro:
+        raise HTTPException(status_code=403, detail="Valid Pro license key required for Binaural modes.")
+    if duration > 30 and not is_pro:
+        raise HTTPException(status_code=403, detail="Valid Pro license key required for renders longer than 30s.")
+
+    raga_num, _, raw_val = decode_katapayadi(q)
+    raga = get_raga_details(raga_num)
+    wav_io = synthesize_soundscape(
+        scale=raga["scale"],
+        base_hz=base_hz,
+        duration_sec=duration,
+        binaural_mode=binaural,
+        mood=mood,
+        seed=raw_val,
+    )
+    headers = {"Content-Disposition": f'attachment; filename="raga-{raga_num}-{raga["name"].lower()}.wav"'}
+    return StreamingResponse(wav_io, media_type="audio/wav", headers=headers)
 
 
-@app.post("/api/decode")
-async def decode_raga_post(payload: DecodeRequest):
-    try:
-        return raga_engine.compute_melakarta(payload.query, base_sa_hz=payload.base_sa_hz or 261.63)
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
-
-
-if __name__ == "__main__":
-    import uvicorn
-    uvicorn.run("api:app", host="0.0.0.0", port=8000, reload=True)
+@app.get("/api/card")
+def get_raga_story_card(
+    q: str = Query(..., description="Name or birth date"),
+    key: str = Query("", description="Optional Pro license key to remove watermark"),
+):
+    is_pro = verify_license_key(key)
+    raga_num, breakdown, raw_val = decode_katapayadi(q)
+    raga = get_raga_details(raga_num)
+    png_io = generate_story_card(q, raga, breakdown, raw_val, is_pro=is_pro)
+    headers = {"Content-Disposition": f'attachment; filename="raga-{raga_num}-{raga["name"].lower()}.png"'}
+    return StreamingResponse(png_io, media_type="image/png", headers=headers)
