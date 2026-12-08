@@ -279,40 +279,109 @@
 
   <script>
     // === 1. LIVE RENDER FASTAPI URL ===
-    const API_BASE_URL = "https://katapayadi-api.onrender.com";
+    const API_BASE_URL = "https://onrender.com";
 
     // === 2. 72 MELAKARTA RAGAS & CHAKRAS ===
-    const CHAKRAS = ["Indu", "Netra", "Agni", "Veda", "Bana", "Rutu", "Rishi", "Vasu", "Brahma", "Disi", "Rudra", "Aditya"];
+    const CHAKRAS = [
+      "Indu", "Netra", "Agni", "Veda", "Bana", "Rutu",
+      "Rishi", "Vasu", "Brahma", "Disi", "Rudra", "Aditya"
+    ];
+
     const MELAKARTAS = [
-      "Kanakangi","Ratnangi","Ganamurti","Vanaspati","Manavati","Tanarupi",
-      "Senavati","Hanumatodi","Dhenuka","Natakapriya","Kokilapriya","Rupavati",
-      "Gayakapriya","Vakulabharanam","Mayamalavagowla","Chakravakam","Suryakantam","Hatakambari",
-      "Jhankaradhwani","Natabhairavi","Keeravani","Kharaharapriya","Gourimanohari","Varunapriya",
-      "Mararanjani","Charukesi","Sarasangi","Harikambhoji","Dheerasankarabharanam","Naganandini",
-      "Yagapriya","Ragavardhini","Gangeyabhushani","Vagadheeswari","Shulini","Chalanata",
-      "Salagam","Jalarnavam","Jhalavarali","Navaneetam","Pavani","Raghupriya",
-      "Gavambhodi","Bhavapriya","Shubhapantuvarali","Shadvidamargini","Suvarnangi","Divyamani",
-      "Dhavalambari","Namanarayani","Kamavardhini","Ramapriya","Gamanashrama","Vishwambari",
-      "Shamalangi","Shanmukhapriya","Simhendramadhyamam","Hemavati","Dharmavati","Neetimati",
-      "Kantamani","Rishabhapriya","Latangi","Vachaspati","Mechakalyani","Chitrambari",
-      "Sucharitra","Jyotiswarupini","Dhatuvardani","Nasikabhushani","Kosalam","Rasikapriya"
+      "Kanakangi", "Ratnangi", "Ganamurti", "Vanaspati", "Manavati", "Tanarupi",
+      "Senavati", "Hanumatodi", "Dhenuka", "Natakapriya", "Kokilapriya", "Rupavati",
+      "Gayakapriya", "Vakulabharanam", "Mayamalavagowla", "Chakravakam", "Suryakantam", "Hatakambari",
+      "Jhankaradhwani", "Natabhairavi", "Keeravani", "Kharaharapriya", "Gourimanohari", "Varunapriya",
+      "Mararanjani", "Charukesi", "Sarasangi", "Harikambhoji", "Dheerasankarabharanam", "Naganandini",
+      "Yagapriya", "Ragavardhini", "Gangeyabhushani", "Vagadheeswari", "Shulini", "Chalanata",
+      "Salagam", "Jalarnavam", "Jhalavarali", "Navaneetam", "Pavani", "Raghupriya",
+      "Gavambhodi", "Bhavapriya", "Shubhapantuvarali", "Shadvidamargini", "Suvarnangi", "Divyamani",
+      "Dhavalambari", "Namanarayani", "Kamavardhini", "Ramapriya", "Gamanashrama", "Vishwambari",
+      "Shamalangi", "Shanmukhapriya", "Simhendramadhyamam", "Hemavati", "Dharmavati", "Neetimati",
+      "Kantamani", "Rishabhapriya", "Latangi", "Vachaspati", "Mechakalyani", "Chitrambari",
+      "Sucharitra", "Jyotiswarupini", "Dhatuvardani", "Nasikabhushani", "Kosalam", "Rasikapriya"
     ];
 
     const SEMITONE_RATIOS = [1, 16/15, 9/8, 6/5, 5/4, 4/3, 45/32, 3/2, 8/5, 5/3, 9/5, 15/8, 2];
 
-    function katapayadiIndex(input) {
+    const ROMAN_MAP = [
+      ["kh", 2], ["gh", 4], ["ch", 6], ["jh", 8],
+      ["ṭh", 2], ["ḍh", 4], ["th", 7], ["dh", 9],
+      ["ph", 2], ["bh", 4], ["sh", 6], ["ṣ", 6], ["ś", 5],
+      ["k", 1], ["g", 3], ["ṅ", 5],
+      ["c", 6], ["j", 8], ["ñ", 0],
+      ["ṭ", 1], ["ḍ", 3], ["ṇ", 5],
+      ["t", 6], ["d", 8], ["n", 0],
+      ["p", 1], ["b", 3], ["m", 5],
+      ["y", 1], ["r", 2], ["l", 3], ["v", 4], ["w", 4],
+      ["s", 7], ["h", 8], ["ḷ", 9]
+    ];
+
+    const INDIC_CONSONANTS = {
+      "क":1,"ख":2,"ग":3,"घ":4,"ङ":5,"च":6,"छ":7,"ज":8,"झ":9,"ञ":0,"ट":1,"ठ":2,"ड":3,"ढ":4,"ण":5,"त":6,"थ":7,"द":8,"ध":9,"न":0,"प":1,"फ":2,"ब":3,"भ":4,"म":5,"य":1,"र":2,"ल":3,"व":4,"श":5,"ष":6,"स":7,"ह":8,"ळ":9,
+      "ಕ":1,"ಖ":2,"ಗ":3,"ಘ":4,"ಙ":5,"ಚ":6,"ಛ":7,"ಜ":8,"ಝ":9,"ಞ":0,"ಟ":1,"ಠ":2,"ಡ":3,"ಢ":4,"ಣ":5,"ತ":6,"ಥ":7,"ದ":8,"ಧ":9,"ನ":0,"ಪ":1,"ಫ":2,"ಬ":3,"ಭ":4,"ಮ":5,"ಯ":1,"ರ":2,"ಲ":3,"ವ":4,"ಶ":5,"ಷ":6,"ಸ":7,"ಹ":8,"ಳ":9,
+      "க":1,"ங":5,"ச":6,"ஜ":8,"ஞ":0,"ட":1,"ண":5,"த":6,"ந":0,"ன":0,"ப":1,"ம":5,"ய":1,"ர":2,"ற":2,"ல":3,"ள":9,"ழ":9,"வ":4,"ஶ":5,"ஷ":6,"ஸ":7,"ஹ":8,
+      "క":1,"ఖ":2,"గ":3,"ఘ":4,"ఙ":5,"చ":6,"ఛ":7,"జ":8,"ఝ":9,"ఞ":0,"ట":1,"ఠ":2,"డ":3,"ఢ":4,"ణ":5,"త":6,"థ":7,"ద":8,"ధ":9,"న":0,"ప":1,"ఫ":2,"బ":3,"భ":4,"మ":5,"య":1,"ర":2,"ల":3,"వ":4,"శ":5,"ష":6,"స":7,"హ":8,"ళ":9,
+      "ക":1,"ഖ":2,"ഗ":3,"ഘ":4,"ങ":5,"ച":6,"ഛ":7,"ജ":8,"ഝ":9,"ഞ":0,"ട":1,"ഠ":2,"ഡ":3,"ഢ":4,"ണ":5,"ത":6,"ഥ":7,"ദ":8,"ധ":9,"ന":0,"പ":1,"ഫ":2,"ബ":3,"ഭ":4,"മ":5,"യ":1,"ര":2,"റ":2,"ല":3,"ള":9,"ഴ":9,"വ":4,"ശ":5,"ഷ":6,"സ":7,"ഹ":8
+    };
+    const VIRAMAS = new Set(["्", "್", "்", "్", "്"]);
+
+    function decodeKatapayadi(input) {
       const cleaned = (input || "").trim();
-      if (!cleaned) return 1;
-      if (/^\d{4}-\d{2}-\d{2}$/.test(cleaned)) {
-        const digits = cleaned.replace(/-/g, "").split("").map(Number);
-        const sum = digits.reduce((a, b) => a + b, 0);
-        return ((sum - 1) % 72) + 1;
+      if (!cleaned) return { ragaNum: 29, breakdownText: "Default: #29" };
+
+      const digitsOnly = cleaned.replace(/\D/g, "");
+      if (digitsOnly && digitsOnly.length === cleaned.replace(/[\s\-/.]/g, "").length) {
+        const rawNum = parseInt(digitsOnly, 10);
+        const ragaNum = ((rawNum - 1) % 72) + 1;
+        return {
+          ragaNum,
+          breakdownText: `Digits: ${digitsOnly.split("").join(" → ")} | Value: ${rawNum}`
+        };
       }
-      let hash = 0;
-      for (let i = 0; i < cleaned.length; i++) {
-        hash = (hash * 31 + cleaned.charCodeAt(i)) % 720;
+
+      const chars = Array.from(cleaned);
+      const hasIndic = chars.some(ch => ch in INDIC_CONSONANTS);
+      const breakdown = [];
+
+      if (hasIndic) {
+        for (let i = 0; i < chars.length; i++) {
+          const ch = chars[i];
+          if (ch in INDIC_CONSONANTS) {
+            if (i + 1 < chars.length && VIRAMAS.has(chars[i + 1])) {
+              i++;
+              continue;
+            }
+            breakdown.push([ch, INDIC_CONSONANTS[ch]]);
+          }
+        }
+      } else {
+        const text = cleaned.toLowerCase();
+        let i = 0;
+        while (i < text.length) {
+          let matched = false;
+          for (const [token, val] of ROMAN_MAP) {
+            if (text.startsWith(token, i)) {
+              breakdown.push([token, val]);
+              i += token.length;
+              matched = true;
+              break;
+            }
+          }
+          if (!matched) i++;
+        }
       }
-      return (hash % 72) + 1;
+
+      if (!breakdown.length) return { ragaNum: 29, breakdownText: "Default: #29" };
+
+      const reversedDigits = breakdown.slice().reverse().map(([, v]) => v).join("");
+      const rawNum = parseInt(reversedDigits, 10);
+      const ragaNum = ((rawNum - 1) % 72) + 1;
+      const chips = breakdown.map(([c, v]) => `${c}:${v}`).join(" → ");
+      return {
+        ragaNum,
+        breakdownText: `Kaṭapayādi: ${chips} | Reversed: ${rawNum}`
+      };
     }
 
     function getRagaDetails(num) {
@@ -342,16 +411,17 @@
 
     function updateRagaDisplay() {
       const val = document.getElementById("nameInput").value;
-      const ragaNum = katapayadiIndex(val);
+      const { ragaNum, breakdownText } = decodeKatapayadi(val);
       const info = getRagaDetails(ragaNum);
       document.getElementById("chakraLabel").textContent = `Chakra ${info.chakraNumber} • ${info.chakraName}`;
       document.getElementById("ragaTitle").textContent = `Raga #${info.number} — ${info.name}`;
       document.getElementById("swaraLabel").textContent = info.swaraText;
-      document.getElementById("breakdownDisplay").textContent = info.breakdownText || `Kaṭapayādi Index: #${info.number}`;
+      document.getElementById("breakdownDisplay").textContent = breakdownText;
     }
 
     // === 3. SHRUTI & LICENSE STATE ===
     let selectedTonicHz = 146.83;
+
     function selectShruti(btn) {
       document.querySelectorAll(".shruti-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
@@ -374,15 +444,37 @@
       document.getElementById("licenseInput").value = localStorage.getItem("katapayadi_pro_key") || "";
       document.getElementById("licenseModal").classList.add("open");
     }
+
     function closeLicenseModal() {
       document.getElementById("licenseModal").classList.remove("open");
     }
-    function saveLicenseKey() {
+
+    async function saveLicenseKey() {
       const key = document.getElementById("licenseInput").value.trim();
-      if (key) localStorage.setItem("katapayadi_pro_key", key);
-      else localStorage.removeItem("katapayadi_pro_key");
-      refreshProBadge();
-      closeLicenseModal();
+      if (!key) {
+        localStorage.removeItem("katapayadi_pro_key");
+        refreshProBadge();
+        closeLicenseModal();
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/verify`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ key })
+        });
+        const data = await res.json();
+        if (data.valid) {
+          localStorage.setItem("katapayadi_pro_key", key);
+          refreshProBadge();
+          closeLicenseModal();
+        } else {
+          alert("Invalid Pro License Key.");
+        }
+      } catch (err) {
+        alert(`Could not verify key: ${err.message}`);
+      }
     }
 
     // === 4. CLIENT WEB AUDIO ENGINE ===
@@ -390,12 +482,15 @@
     let isPlaying = false;
     let noteTimer = null;
 
-        function toggleAudio() {
+    function toggleAudio() {
       const btn = document.getElementById("playBtn");
       if (isPlaying) {
         isPlaying = false;
         clearTimeout(noteTimer);
-        if (audioCtx) { audioCtx.close(); audioCtx = null; }
+        if (audioCtx) {
+          audioCtx.close();
+          audioCtx = null;
+        }
         btn.textContent = "Play Edge Soundscape";
         return;
       }
@@ -405,7 +500,8 @@
       audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 
       const rawName = document.getElementById("nameInput").value.trim() || "Ananya";
-      const raga = getRagaDetails(katapayadiIndex(rawName));
+      const { ragaNum } = decodeKatapayadi(rawName);
+      const raga = getRagaDetails(ragaNum);
       const scale = raga.semitones; // [0, r, g, m, 7, d, n, 12]
 
       // Deterministic seed from the input name
@@ -420,13 +516,14 @@
 
       // Build a 16-note Carnatic phrase (Sanchara) unique to this name + raga
       const motif =; // Always anchor on Sa
-      const jivaIndices =; // Ga, Ma, Ni, Pa
+      const jivaIndices =; // Ga, Ma, Pa, Ni
       for (let i = 1; i < 15; i++) {
         if (i % 4 === 0) {
           motif.push(jivaIndices[Math.floor(nextRand() * jivaIndices.length)]);
         } else {
           const prev = motif[i - 1];
           const jump = Math.floor(nextRand() * 5) - 2; // -2 to +2 scale steps
+
           const nextIdx = Math.max(0, Math.min(scale.length - 1, prev + jump));
           motif.push(nextIdx);
         }
@@ -460,17 +557,16 @@
         const targetFreq = selectedTonicHz * 2 * SEMITONE_RATIOS[semi];
 
         // Variable Tala duration (short, medium, or long meditative hold)
-        const mood = document.getElementById("moodSelect").value;
+        const mood = document.getElementById("moodSelector").value.toLowerCase();
         const moodConfig = {
           alapana: { choices: [0.9, 1.3, 1.8], hold: 2.1, glide: 0.28 },
-          tala:    { choices: [0.38, 0.55, 0.55, 1.1], hold: 1.15, glide: 0.14 },
+          "balanced tala": { choices: [0.38, 0.55, 0.55, 1.1], hold: 1.15, glide: 0.14 },
           tillana: { choices: [0.22, 0.22, 0.34, 0.45], hold: 0.5, glide: 0.06 }
         }[mood] || { choices: [0.38, 0.55, 1.1], hold: 1.15, glide: 0.14 };
 
         const duration = step % 4 === 3
           ? moodConfig.hold
           : moodConfig.choices[Math.floor(nextRand() * moodConfig.choices.length)];
-
 
         const now = audioCtx.currentTime;
         const osc = audioCtx.createOscillator();
@@ -487,7 +583,7 @@
           const prevSemi = scale[Math.max(0, scalePos - 1)];
           const startFreq = selectedTonicHz * 2 * SEMITONE_RATIOS[prevSemi];
           osc.frequency.setValueAtTime(startFreq, now);
-          osc.frequency.exponentialRampToValueAtTime(targetFreq, now + 0.14);
+          osc.frequency.exponentialRampToValueAtTime(targetFreq, now + moodConfig.glide);
         } else {
           osc.frequency.setValueAtTime(targetFreq, now);
         }
@@ -519,45 +615,6 @@
       playNextNote();
     }
 
-      isPlaying = true;
-      btn.textContent = "Stop Soundscape";
-      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      const raga = getRagaDetails(katapayadiIndex(document.getElementById("nameInput").value));
-      const scale = [...raga.semitones, ...[...raga.semitones].reverse().slice(1)];
-      let step = 0;
-
-      // Subtle Tanpura Drone (Sa + Pa)
-      [1, 1.5].forEach(ratio => {
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = "sawtooth";
-        osc.frequency.value = selectedTonicHz * ratio;
-        gain.gain.value = 0.035;
-        osc.connect(gain).connect(audioCtx.destination);
-        osc.start();
-      });
-
-      const playNextNote = () => {
-        if (!isPlaying || !audioCtx) return;
-        const semi = scale[step % scale.length];
-        const freq = selectedTonicHz * 2 * SEMITONE_RATIOS[semi];
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-        gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.16, audioCtx.currentTime + 0.08);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.65);
-        osc.connect(gain).connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + 0.7);
-        step++;
-      };
-
-      playNextNote();
-      noteTimer = setInterval(playNextNote, 650);
-    }
-
     // === 5. SERVER DOWNLOADS (RENDER FASTAPI) ===
     async function downloadServerFile(endpoint, filename, btn) {
       const origText = btn.textContent;
@@ -567,24 +624,43 @@
       status.textContent = "Contacting Render DSP Engine (may take ~30s on cold start)...";
 
       const textInput = document.getElementById("nameInput").value.trim() || "Ananya";
-      const binauralMode = document.getElementById("binauralSelect").value;
+      const rawBinaural = document.getElementById("binauralSelect").value;
+      const binauralMap = {
+        gamma: "gamma_focus",
+        theta: "theta_meditation",
+        none: "none"
+      };
+      const binaural = binauralMap[rawBinaural] || rawBinaural;
+
+      const rawMood = document.getElementById("moodSelector").value.toLowerCase();
+      const moodMap = {
+        alapana: "alapana",
+        "balanced tala": "balanced",
+        tillana: "tillana"
+      };
+      const mood = moodMap[rawMood] || "alapana";
       const licenseKey = localStorage.getItem("katapayadi_pro_key") || "";
 
+      // Map legacy button paths to FastAPI GET routes
+      const routeMap = {
+        "/api/synthesize": "/api/audio",
+        "/api/story-card": "/api/card"
+      };
+      const apiPath = routeMap[endpoint] || endpoint;
+
+      const params = new URLSearchParams({ q: textInput });
+      if (apiPath === "/api/audio") {
+        params.set("base_hz", String(selectedTonicHz));
+        params.set("duration", licenseKey ? "60" : "30");
+        params.set("binaural", binaural);
+        params.set("mood", mood);
+      }
+      if (licenseKey) {
+        params.set("key", licenseKey);
+      }
+
       try {
-        const res = await fetch(`${API_BASE_URL}${endpoint}`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            ...(licenseKey ? { "X-License-Key": licenseKey } : {})
-          },
-          body: JSON.stringify({
-            text: textInput,
-            tonic_hz: selectedTonicHz,
-            duration_sec: licenseKey ? 30 : 12,
-            binaural_mode: binauralMode
-            mood: mood
-          })
-        });
+        const res = await fetch(`${API_BASE_URL}${apiPath}?${params.toString()}`);
 
         if (!res.ok) {
           const errData = await res.json().catch(() => ({}));
