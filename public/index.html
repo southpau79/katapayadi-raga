@@ -244,6 +244,7 @@
       <div id="chakraLabel" class="chakra-tag">Chakra 1 • Indu</div>
       <div id="ragaTitle" class="raga-title">Raga #1 — Kanakangi</div>
       <div id="swaraLabel" class="swaras">S R1 G1 M1 P D1 N1 S'</div>
+      <div id="breakdownDisplay" style="color: var(--muted); font-size: 0.9rem; margin-top: 0.5rem;">Kaṭapayādi: n:0 → n:0 → y:1 | Reversed: 100</div>
     </div>
 
     <div class="actions">
@@ -338,6 +339,7 @@
       document.getElementById("chakraLabel").textContent = `Chakra ${info.chakraNumber} • ${info.chakraName}`;
       document.getElementById("ragaTitle").textContent = `Raga #${info.number} — ${info.name}`;
       document.getElementById("swaraLabel").textContent = info.swaraText;
+      document.getElementById("breakdownDisplay").textContent = info.breakdownText || `Kaṭapayādi Index: #${info.number}`;
     }
 
     // === 3. SHRUTI & LICENSE STATE ===
