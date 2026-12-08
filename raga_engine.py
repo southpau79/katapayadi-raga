@@ -1,106 +1,21 @@
 import hashlib
-import hmac
 import io
-import os
+import math
 import re
+import struct
+import wave
+from dataclasses import dataclass
+from typing import Dict, List, Optional, Tuple
+
 import numpy as np
-from scipy.io.wavfile import write
-from PIL import Image, ImageDraw, ImageFont
 
-SECRET_KEY = os.getenv("RAGA_LICENSE_SECRET", "dev-secret-change-in-prod").encode("utf-8")
-DEMO_PRO_KEY = "RAGA-DEMO-2026-PROX"
-
-ROMAN_MAP = [
-    ("kh", 2), ("gh", 4), ("ch", 6), ("jh", 8),
-    ("ṭh", 2), ("ḍh", 4), ("th", 7), ("dh", 9),
-    ("ph", 2), ("bh", 4), ("sh", 6), ("ṣ", 6), ("ś", 5),
-    ("k", 1), ("g", 3), ("ṅ", 5),
-    ("c", 6), ("j", 8), ("ñ", 0),
-    ("ṭ", 1), ("ḍ", 3), ("ṇ", 5),
-    ("t", 6), ("d", 8), ("n", 0),
-    ("p", 1), ("b", 3), ("m", 5),
-    ("y", 1), ("r", 2), ("l", 3), ("v", 4), ("w", 4),
-    ("s", 7), ("h", 8), ("ḷ", 9),
+# 72 Melakarta Ragas grouped into 12 Chakras (6 ragas per chakra)
+CHAKRAS = [
+    "Indu", "Netra", "Agni", "Veda", "Bana", "Rutu",
+    "Rishi", "Vasu", "Brahma", "Disi", "Rudra", "Aditya"
 ]
 
-INDIC_CONSONANT_MAPS = {
-    # Devanagari
-    'क': 1, 'ख': 2, 'ग': 3, 'घ': 4, 'ङ': 5, 'च': 6, 'छ': 7, 'ज': 8, 'झ': 9, 'ञ': 0,
-    'ट': 1, 'ठ': 2, 'ड': 3, 'ढ': 4, 'ण': 5, 'त': 6, 'थ': 7, 'द': 8, 'ध': 9, 'न': 0,
-    'प': 1, 'फ': 2, 'ब': 3, 'भ': 4, 'म': 5, 'य': 1, 'र': 2, 'ल': 3, 'व': 4, 'श': 5,
-    'ष': 6, 'स': 7, 'ह': 8, 'ळ': 9,
-    # Kannada
-    'ಕ': 1, 'ಖ': 2, 'ಗ': 3, 'ಘ': 4, 'ಙ': 5, 'ಚ': 6, 'ಛ': 7, 'ಜ': 8, 'ಝ': 9, 'ಞ': 0,
-    'ಟ': 1, 'ಠ': 2, 'ಡ': 3, 'ಢ': 4, 'ಣ': 5, 'ತ': 6, 'ಥ': 7, 'ದ': 8, 'ಧ': 9, 'ನ': 0,
-    'ಪ': 1, 'ಫ': 2, 'ಬ': 3, 'ಭ': 4, 'ಮ': 5, 'ಯ': 1, 'ರ': 2, 'ಲ': 3, 'ವ': 4, 'ಶ': 5,
-    'ಷ': 6, 'ಸ': 7, 'ಹ': 8, 'ಳ': 9,
-    # Tamil
-    'க': 1, 'ங': 5, 'ச': 6, 'ஜ': 8, 'ஞ': 0, 'ட': 1, 'ண': 5, 'த': 6, 'ந': 0, 'ன': 0,
-    'ப': 1, 'ம': 5, 'ய': 1, 'ர': 2, 'ற': 2, 'ல': 3, 'ள': 9, 'ழ': 9, 'வ': 4, 'ஶ': 5,
-    'ஷ': 6, 'ஸ': 7, 'ஹ': 8,
-    # Telugu
-    'క': 1, 'ఖ': 2, 'గ': 3, 'ఘ': 4, 'ఙ': 5, 'చ': 6, 'ఛ': 7, 'జ': 8, 'ఝ': 9, 'ఞ': 0,
-    'ట': 1, 'ఠ': 2, 'డ': 3, 'ఢ': 4, 'ణ': 5, 'త': 6, 'థ': 7, 'ద': 8, 'ధ': 9, 'న': 0,
-    'ప': 1, 'ఫ': 2, 'బ': 3, 'భ': 4, 'మ': 5, 'య': 1, 'ర': 2, 'ల': 3, 'వ': 4, 'శ': 5,
-    'ష': 6, 'స': 7, 'హ': 8, 'ళ': 9,
-    # Malayalam
-    'ക': 1, 'ഖ': 2, 'ഗ': 3, 'ഘ': 4, 'ങ': 5, 'ച': 6, 'ഛ': 7, 'ജ': 8, 'ഝ': 9, 'ഞ': 0,
-    'ട': 1, 'ഠ': 2, 'ഡ': 3, 'ഢ': 4, 'ണ': 5, 'ത': 6, 'ഥ': 7, 'ദ': 8, 'ധ': 9, 'ന': 0,
-    'പ': 1, 'ഫ': 2, 'ബ': 3, 'ഭ': 4, 'മ': 5, 'യ': 1, 'ര': 2, 'റ': 2, 'ല': 3, 'ള': 9,
-    'ഴ': 9, 'വ': 4, 'ശ': 5, 'ഷ': 6, 'സ': 7, 'ഹ': 8,
-}
-
-VIRAMAS = {'्', '್', '்', '్', '്'}
-
-def decode_katapayadi(user_input: str):
-    cleaned = user_input.strip()
-    if not cleaned:
-        return 29, [("Default", 29)], 29
-
-    digits_only = re.sub(r"\D", "", cleaned)
-    if digits_only and len(digits_only) == len(re.sub(r"[\s\-/.]", "", cleaned)):
-        raw_num = int(digits_only)
-        raga_idx = ((raw_num - 1) % 72) + 1
-        breakdown = [(d, int(d)) for d in digits_only]
-        return raga_idx, breakdown, raw_num
-
-    has_indic = any(ch in INDIC_CONSONANT_MAPS for ch in cleaned)
-    breakdown = []
-
-    if has_indic:
-        chars = list(cleaned)
-        i = 0
-        while i < len(chars):
-            ch = chars[i]
-            if ch in INDIC_CONSONANT_MAPS:
-                if i + 1 < len(chars) and chars[i + 1] in VIRAMAS:
-                    i += 2
-                    continue
-                breakdown.append((ch, INDIC_CONSONANT_MAPS[ch]))
-            i += 1
-    else:
-        text = cleaned.lower()
-        i = 0
-        while i < len(text):
-            matched = False
-            for token, val in ROMAN_MAP:
-                if text.startswith(token, i):
-                    breakdown.append((token, val))
-                    i += len(token)
-                    matched = True
-                    break
-            if not matched:
-                i += 1
-
-    if not breakdown:
-        return 29, [("Default", 29)], 29
-
-    reversed_digits = "".join(str(val) for _, val in reversed(breakdown))
-    raw_num = int(reversed_digits)
-    raga_idx = ((raw_num - 1) % 72) + 1
-    return raga_idx, breakdown, raw_num
-
-MELAKARTA_NAMES = [
+MELAKARTAS = [
     "Kanakangi", "Ratnangi", "Ganamurti", "Vanaspati", "Manavati", "Tanarupi",
     "Senavati", "Hanumatodi", "Dhenuka", "Natakapriya", "Kokilapriya", "Rupavati",
     "Gayakapriya", "Vakulabharanam", "Mayamalavagowla", "Chakravakam", "Suryakantam", "Hatakambari",
@@ -115,218 +30,389 @@ MELAKARTA_NAMES = [
     "Sucharitra", "Jyotiswarupini", "Dhatuvardani", "Nasikabhushani", "Kosalam", "Rasikapriya"
 ]
 
-CHAKRA_NAMES = [
-    "Indu", "Netra", "Agni", "Veda", "Bana", "Rutu",
-    "Rishi", "Vasu", "Brahma", "Disi", "Rudra", "Aditya"
+# Just-intonation Carnatic Sruti frequency ratios relative to Shadjam (S)
+SEMITONE_RATIOS = [
+    1.0,        # 0: S
+    16.0 / 15,  # 1: R1
+    9.0 / 8,    # 2: R2 / G1
+    6.0 / 5,    # 3: R3 / G2
+    5.0 / 4,    # 4: G3
+    4.0 / 3,    # 5: M1
+    45.0 / 32,  # 6: M2
+    3.0 / 2,    # 7: P
+    8.0 / 5,    # 8: D1
+    5.0 / 3,    # 9: D2 / N1
+    9.0 / 5,    # 10: D3 / N2
+    15.0 / 8,   # 11: N3
+    2.0         # 12: S'
 ]
 
-SWARA_RATIOS = {
-    "S": 1.0,
-    "R1": 16/15, "R2": 9/8,  "R3": 6/5,
-    "G1": 9/8,   "G2": 6/5,  "G3": 5/4,
-    "M1": 4/3,   "M2": 45/32,
-    "P": 3/2,
-    "D1": 8/5,   "D2": 5/3,  "D3": 9/5,
-    "N1": 5/3,   "N2": 9/5,  "N3": 15/8,
-    "S'": 2.0
+# Indic Unicode consonant offset mapping for Katapayadi Sankhya
+# Offsets relative to each script's 'ka' (velar voiceless unaspirated stop)
+INDIC_SCRIPT_BASES = [
+    ("Devanagari", 0x0915),
+    ("Kannada",    0x0C95),
+    ("Telugu",     0x0C15),
+    ("Tamil",      0x0B95),
+    ("Malayalam",  0x0D15),
+]
+
+# Offset from 'ka' -> Katapayadi digit (1..9, 0)
+INDIC_OFFSET_MAP = {
+    0: 1,   # ka
+    1: 2,   # kha
+    2: 3,   # ga
+    3: 4,   # gha
+    4: 5,   # nga
+    5: 6,   # cha
+    6: 7,   # chha
+    7: 8,   # ja
+    8: 9,   # jha
+    9: 0,   # nya
+    10: 1,  # ta (retroflex)
+    11: 2,  # tha
+    12: 3,  # da
+    13: 4,  # dha
+    14: 5,  # na (retroflex)
+    15: 6,  # ta (dental)
+    16: 7,  # tha
+    17: 8,  # da
+    18: 9,  # dha
+    19: 0,  # na (dental)
+    21: 1,  # pa
+    22: 2,  # pha
+    23: 3,  # ba
+    24: 4,  # bha
+    25: 5,  # ma
+    26: 1,  # ya
+    27: 2,  # ra
+    28: 2,  # rra (Dravidian)
+    29: 3,  # la
+    30: 3,  # lla
+    31: 3,  # zha
+    32: 4,  # va
+    33: 5,  # sha (palatal)
+    34: 6,  # sha (retroflex)
+    35: 7,  # sa
+    36: 8,  # ha
 }
 
-RG_PAIRS = [("R1", "G1"), ("R1", "G2"), ("R1", "G3"), ("R2", "G2"), ("R2", "G3"), ("R3", "G3")]
-DN_PAIRS = [("D1", "N1"), ("D1", "N2"), ("D1", "N3"), ("D2", "N2"), ("D2", "N3"), ("D3", "N3")]
+ROMAN_DIGRAPHS = [
+    ("kh", 2), ("gh", 4), ("ng", 5),
+    ("chh", 7), ("ch", 6), ("jh", 9), ("ny", 0),
+    ("th", 7), ("dh", 9), ("ph", 2), ("bh", 4),
+    ("sh", 5),
+]
 
-def get_raga_details(index_1_to_72: int):
-    idx0 = index_1_to_72 - 1
-    m_swara = "M1" if idx0 < 36 else "M2"
-    chakra_idx = idx0 // 6
-    dn_idx = idx0 % 6
-    rg_idx = chakra_idx % 6
-
-    r_swara, g_swara = RG_PAIRS[rg_idx]
-    d_swara, n_swara = DN_PAIRS[dn_idx]
-
-    scale = ["S", r_swara, g_swara, m_swara, "P", d_swara, n_swara, "S'"]
-    return {
-        "number": index_1_to_72,
-        "name": MELAKARTA_NAMES[idx0],
-        "chakra": f"{CHAKRA_NAMES[chakra_idx]} (Chakra {chakra_idx + 1})",
-        "scale": scale,
-    }
-
-BINAURAL_MODES = {
-    "none": 0.0,
-    "gamma_focus": 40.0,
-    "theta_meditation": 6.0,
+ROMAN_SINGLES = {
+    "k": 1, "g": 3, "c": 6, "j": 8,
+    "t": 6, "d": 8, "n": 0,
+    "p": 1, "b": 3, "m": 5,
+    "y": 1, "r": 2, "l": 3, "v": 4, "w": 4,
+    "s": 7, "h": 8, "z": 8, "f": 1, "q": 1,
 }
 
-def synthesize_soundscape(
-    scale: list,
-    base_hz: float = 146.83,
-    duration_sec: int = 30,
-    binaural_mode: str = "none",
-    seed: int = 42
-) -> io.BytesIO:
-    sr = 44100
-    t = np.linspace(0, duration_sec, sr * duration_sec, endpoint=False)
-    rng = np.random.default_rng(seed)
 
-    drone_freqs = [base_hz * 0.75, base_hz * 2.0, base_hz * 2.0018, base_hz * 1.0]
-    drone = np.zeros_like(t)
-    for i, f in enumerate(drone_freqs):
-        lfo = 0.75 + 0.25 * np.sin(2 * np.pi * (0.18 + i * 0.05) * t + i)
-        wave = (
-            0.55 * np.sin(2 * np.pi * f * t) +
-            0.25 * np.sin(2 * np.pi * 2 * f * t) +
-            0.12 * np.sin(2 * np.pi * 3 * f * t)
-        )
-        drone += wave * lfo
+@dataclass
+class RagaInfo:
+    number: int
+    name: str
+    chakra_number: int
+    chakra_name: str
+    swara_text: str
+    semitones: List[int]
+    breakdown_text: str
+    raw_digits: List[int]
 
-    drone = (drone / np.max(np.abs(drone))) * 0.20
 
-    melody_L = np.zeros_like(t)
-    melody_R = np.zeros_like(t)
+def extract_katapayadi_tokens(text: str) -> List[Tuple[str, int]]:
+    """Extracts (consonant_token, katapayadi_digit) pairs across Indic and Roman scripts."""
+    tokens: List[Tuple[str, int]] = []
+    cleaned = text.strip()
+    i = 0
+    while i < len(cleaned):
+        ch = cleaned[i]
+        code = ord(ch)
 
-    extended_ratios = [
-        SWARA_RATIOS[scale[5]] * 0.5,
-        SWARA_RATIOS[scale[6]] * 0.5,
-    ] + [SWARA_RATIOS[s] for s in scale]
+        # Check Indic scripts
+        matched_indic = False
+        for _, base in INDIC_SCRIPT_BASES:
+            offset = code - base
+            if offset in INDIC_OFFSET_MAP:
+                # Check if followed by Virama/Halant (dead consonant without vowel)
+                next_code = ord(cleaned[i + 1]) if i + 1 < len(cleaned) else 0
+                is_halant = (next_code - base) == 56  # Virama offset is +56 across Devanagari/Kannada/Telugu/Tamil/Malayalam
+                if not is_halant:
+                    tokens.append((ch, INDIC_OFFSET_MAP[offset]))
+                matched_indic = True
+                break
+        if matched_indic:
+            i += 1
+            continue
 
-    cursor = 1.5
-    prev_freq = base_hz * 1.0
+        # Check Roman letters (case-insensitive)
+        lower_sub = cleaned[i:].lower()
+        if "a" <= lower_sub[0] <= "z":
+            digraph_hit = False
+            for dg, val in ROMAN_DIGRAPHS:
+                if lower_sub.startswith(dg):
+                    tokens.append((cleaned[i:i + len(dg)], val))
+                    i += len(dg)
+                    digraph_hit = True
+                    break
+            if digraph_hit:
+                continue
 
-    while cursor < duration_sec - 3.5:
-        note_dur = float(rng.uniform(2.2, 4.2))
-        gap = float(rng.uniform(0.3, 1.4))
-        ratio = float(rng.choice(extended_ratios))
-        target_freq = base_hz * ratio
+            c = lower_sub[0]
+            if c in ROMAN_SINGLES:
+                tokens.append((cleaned[i], ROMAN_SINGLES[c]))
+        i += 1
 
-        start_idx = int(cursor * sr)
-        n_samples = int(note_dur * sr)
-        if start_idx + n_samples >= len(t):
+    return tokens
+
+
+def compute_katapayadi_raga(text: str) -> RagaInfo:
+    """Computes the 1-based Melakarta raga (1..72) and breakdown metadata from text or YYYY-MM-DD."""
+    cleaned = (text or "").strip()
+    if not cleaned:
+        cleaned = "Ananya"
+
+    # Birth date path (YYYY-MM-DD)
+    if re.match(r"^\d{4}-\d{2}-\d{2}$", cleaned):
+        digits = [int(d) for d in cleaned.replace("-", "")]
+        total = sum(digits)
+        raga_num = ((total - 1) % 72) + 1
+        breakdown = f"Date Numerology: {'+'.join(map(str, digits))} = {total} → Raga #{raga_num}"
+        return _build_raga_info(raga_num, breakdown, digits)
+
+    tokens = extract_katapayadi_tokens(cleaned)
+    if not tokens:
+        # Pure vowel / symbol fallback
+        h = sum(ord(c) for c in cleaned)
+        raga_num = (h % 72) + 1
+        return _build_raga_info(raga_num, f"Vowel Resonance → Raga #{raga_num}", [raga_num])
+
+    # Traditional Katapayadi takes the first 2 (or up to 3) syllables and reverses digits (Ankanam Vamato Gatih)
+    selected = tokens[:3] if len(tokens) >= 3 else tokens[:2]
+    digits = [d for _, d in selected]
+    reversed_digits = list(reversed(digits))
+    reversed_num = int("".join(map(str, reversed_digits)))
+
+    if reversed_num == 0:
+        raga_num = 72
+    else:
+        raga_num = ((reversed_num - 1) % 72) + 1
+
+    chain = " → ".join(f"{tok}:{dig}" for tok, dig in selected)
+    rev_str = "".join(map(str, reversed_digits))
+    breakdown = f"Kaṭapayādi: {chain} | Reversed: {rev_str}"
+    return _build_raga_info(raga_num, breakdown, digits)
+
+
+def _build_raga_info(raga_num: int, breakdown: str, digits: List[int]) -> RagaInfo:
+    idx = raga_num - 1
+    chakra_idx = idx // 6
+    pos_in_chakra = idx % 6
+    m = 1 if chakra_idx < 6 else 2
+
+    rg_pairs = [(1, 1), (1, 2), (1, 3), (2, 2), (2, 3), (3, 3)]
+    r, g = rg_pairs[chakra_idx % 6]
+    d, n = rg_pairs[pos_in_chakra]
+
+    r_semi = {1: 1, 2: 2, 3: 3}[r]
+    g_semi = {1: 2, 2: 3, 3: 4}[g]
+    m_semi = 5 if m == 1 else 6
+    d_semi = {1: 8, 2: 9, 3: 10}[d]
+    n_semi = {1: 9, 2: 10, 3: 11}[n]
+
+    return RagaInfo(
+        number=raga_num,
+        name=MELAKARTAS[idx],
+        chakra_number=chakra_idx + 1,
+        chakra_name=CHAKRAS[chakra_idx],
+        swara_text=f"S R{r} G{g} M{m} P D{d} N{n} S'",
+        semitones=[0, r_semi, g_semi, m_semi, 7, d_semi, n_semi, 12],
+        breakdown_text=breakdown,
+        raw_digits=digits
+    )
+
+
+def _seeded_rng(text: str) -> np.random.Generator:
+    """Creates a deterministic NumPy RNG seeded by SHA-256 of the input text."""
+    digest = hashlib.sha256(text.encode("utf-8")).digest()
+    seed_int = int.from_bytes(digest[:8], "big")
+    return np.random.default_rng(seed_int)
+
+
+def _build_carnatic_sanchara(raga: RagaInfo, rng: np.random.Generator, length: int = 24) -> List[Tuple[int, float]]:
+    """
+    Generates a deterministic Carnatic melodic motif (Sanchara) with variable Tala note durations.
+    Returns a list of (scale_index 0..7, duration_seconds).
+    """
+    motif: List[int] = [0]  # Anchor on Shadjam (S)
+    # Jiva Swaras (soul notes): Ga (2), Ma (3), Pa (4), Ni (6)
+    jiva_indices = [2, 3, 4, 6]
+
+    for i in range(1, length - 1):
+        if i % 4 == 0:
+            # Land on a Jiva Swara on strong Tala beats
+            motif.append(int(rng.choice(jiva_indices)))
+        elif rng.random() < 0.18:
+            # Janta swara (characteristic Carnatic double-note ornament, e.g., G-G or M-M)
+            motif.append(motif[-1])
+        else:
+            prev = motif[-1]
+            # Stepwise motion or occasional Datu leap (-2 to +2 scale degrees)
+            jump = int(rng.choice([-2, -1, -1, 1, 1, 2]))
+            next_idx = max(0, min(len(raga.semitones) - 1, prev + jump))
+            motif.append(next_idx)
+
+    motif.append(0)  # Resolve cleanly back to Shadjam
+
+    # Assign Tala-aware durations (laghu/drutam phrasing)
+    phrased: List[Tuple[int, float]] = []
+    dur_pool = [0.38, 0.52, 0.52, 0.75, 1.10]
+    for step_idx, scale_pos in enumerate(motif):
+        if step_idx % 4 == 3 or step_idx == len(motif) - 1:
+            dur = 1.15  # Meditative Nyasa (resting note)
+        else:
+            dur = float(rng.choice(dur_pool))
+        phrased.append((scale_pos, dur))
+
+    return phrased
+
+
+def synthesize_raga_wav(
+    text: str,
+    tonic_hz: float = 146.83,
+    duration_sec: int = 15,
+    binaural_mode: str = "gamma",
+    sample_rate: int = 44100
+) -> Tuple[bytes, RagaInfo]:
+    """
+    Synthesizes a 16-bit stereo WAV featuring:
+    1. Name-seeded Carnatic Sancharas (melodic motifs) & Tala phrasing
+    2. Continuous microtonal Gamaka pitch glides + vibrato on Ga, Ma, Ni
+    3. Chakra-grouped harmonic timbres (Flute, Veena, Violin/Ensemble)
+    4. Rich Tanpura harmonic drone (Sa - Pa - Upper Sa)
+    5. Optional stereo Binaural Entrainment (Gamma 40 Hz or Theta 6 Hz)
+    """
+    raga = compute_katapayadi_raga(text)
+    rng = _seeded_rng(f"{text.strip()}:{raga.number}")
+    total_samples = int(duration_sec * sample_rate)
+    t_global = np.linspace(0.0, duration_sec, total_samples, endpoint=False)
+
+    # 1. Tanpura Drone Bed (Sa, Pa, Upper Sa with gentle low-pass harmonic warmth)
+    drone = np.zeros(total_samples, dtype=np.float64)
+    drone_ratios = [(1.0, 0.14), (1.5, 0.09), (2.0, 0.06)]
+    for ratio, amp in drone_ratios:
+        f0 = tonic_hz * ratio
+        # Sawtooth approximation via first 5 harmonics for warm acoustic buzz
+        for h in range(1, 6):
+            drone += (amp / (h ** 1.35)) * np.sin(2.0 * np.pi * (f0 * h) * t_global)
+
+    # Gentle LFO breathing on the Tanpura drone
+    drone *= (0.88 + 0.12 * np.sin(2.0 * np.pi * 0.25 * t_global))
+
+    # 2. Expressive Melody Track with Gamaka Glides & Chakra Timbre
+    melody = np.zeros(total_samples, dtype=np.float64)
+    sanchara = _build_carnatic_sanchara(raga, rng, length=28)
+
+    # Chakra group determines harmonic richness (1-4: Flute, 5-8: Veena, 9-12: Bowed/Ensemble)
+    chakra_group = (raga.chakra_number - 1) // 4
+    if chakra_group == 0:
+        harmonic_weights = [(1, 1.0), (2, 0.18), (3, 0.05)]              # Pure Bansuri/Flute
+    elif chakra_group == 1:
+        harmonic_weights = [(1, 1.0), (2, 0.45), (3, 0.25), (4, 0.12)]   # Plucked Veena
+    else:
+        harmonic_weights = [(1, 1.0), (2, 0.55), (3, 0.35), (4, 0.22), (5, 0.14)]  # Rich Violin/Ensemble
+
+    cursor = 0
+    step = 0
+    while cursor < total_samples:
+        scale_pos, note_dur = sanchara[step % len(sanchara)]
+        note_samples = min(int(note_dur * sample_rate), total_samples - cursor)
+        if note_samples <= 0:
             break
 
-        nt = np.linspace(0, note_dur, n_samples, endpoint=False)
-        glide_samples = min(int(0.35 * sr), n_samples)
-        freq_env = np.full(n_samples, target_freq)
-        freq_env[:glide_samples] = np.linspace(prev_freq, target_freq, glide_samples)
+        t_note = np.linspace(0.0, note_samples / sample_rate, note_samples, endpoint=False)
+        target_semi = raga.semitones[scale_pos]
+        target_freq = tonic_hz * 2.0 * SEMITONE_RATIOS[target_semi]
 
-        vibrato = 1.0 + 0.0035 * np.sin(2 * np.pi * 4.5 * nt) * np.clip(nt / 1.0, 0, 1)
-        phase = 2 * np.pi * np.cumsum(freq_env * vibrato) / sr
+        # Build instantaneous frequency trajectory with Gamaka glide + Kampita vibrato
+        freq_curve = np.full(note_samples, target_freq, dtype=np.float64)
 
-        attack = int(0.35 * sr)
-        release = int(0.8 * sr)
-        env = np.ones(n_samples)
-        env[:attack] = np.linspace(0, 1, attack) ** 1.5
-        env[-release:] = np.linspace(1, 0, release) ** 1.5
+        if scale_pos in (2, 3, 6):
+            # Glide from adjacent swara over the first 150ms (Meend / Jaru gamaka)
+            prev_semi = raga.semitones[max(0, scale_pos - 1)]
+            start_freq = tonic_hz * 2.0 * SEMITONE_RATIOS[prev_semi]
+            glide_len = min(int(0.15 * sample_rate), note_samples)
+            if glide_len > 1:
+                glide_env = 0.5 * (1.0 - np.cos(np.pi * np.linspace(0, 1, glide_len)))
+                freq_curve[:glide_len] = start_freq + (target_freq - start_freq) * glide_env
 
-        note_wave = (0.82 * np.sin(phase) + 0.18 * np.sin(2 * phase)) * env * 0.36
+            # Add subtle Kampita oscillation (5.5 Hz pitch vibrato) on sustained Jiva swaras
+            if note_dur >= 0.55:
+                vib_depth = target_freq * 0.0085  # ~15 cents oscillation
+                vib_ramp = np.clip((t_note - 0.15) / 0.25, 0.0, 1.0)
+                freq_curve += vib_depth * vib_ramp * np.sin(2.0 * np.pi * 5.5 * t_note)
 
-        pan = float(rng.uniform(0.3, 0.7))
-        melody_L[start_idx:start_idx + n_samples] += note_wave * (1 - pan)
-        melody_R[start_idx:start_idx + n_samples] += note_wave * pan
+        # Integrate instantaneous frequency to phase so pitch glides remain click-free
+        phase = 2.0 * np.pi * np.cumsum(freq_curve) / sample_rate
+        note_wave = np.zeros(note_samples, dtype=np.float64)
+        for h_num, h_weight in harmonic_weights:
+            # Higher harmonics decay faster for natural acoustic pluck/breath feel
+            h_decay = np.exp(-t_note * (0.6 * (h_num - 1)))
+            note_wave += h_weight * h_decay * np.sin(h_num * phase)
 
-        prev_freq = target_freq
-        cursor += note_dur + gap
+        # ADSR Envelope to prevent clicks and shape attack/release
+        attack_len = min(int(0.045 * sample_rate), note_samples // 3)
+        release_len = min(int(0.09 * sample_rate), note_samples // 3)
+        env = np.ones(note_samples, dtype=np.float64)
+        if attack_len > 0:
+            env[:attack_len] = np.linspace(0.0, 1.0, attack_len)
+        if release_len > 0:
+            env[-release_len:] = np.linspace(1.0, 0.0, release_len)
 
-    delay_samples = int(0.38 * sr)
-    melody_L[delay_samples:] += 0.35 * melody_R[:-delay_samples]
-    melody_R[delay_samples:] += 0.35 * melody_L[:-delay_samples]
+        melody[cursor:cursor + note_samples] += 0.34 * note_wave * env
+        cursor += note_samples
+        step += 1
 
-    beat_hz = BINAURAL_MODES.get(binaural_mode, 0.0)
-    binaural_L = np.zeros_like(t)
-    binaural_R = np.zeros_like(t)
-    if beat_hz > 0.0:
-        fade = np.ones_like(t)
-        fade_len = int(2.0 * sr)
-        fade[:fade_len] = np.linspace(0, 1, fade_len)
-        fade[-fade_len:] = np.linspace(1, 0, fade_len)
-        binaural_L = 0.06 * np.sin(2 * np.pi * base_hz * t) * fade
-        binaural_R = 0.06 * np.sin(2 * np.pi * (base_hz + beat_hz) * t) * fade
+    # 3. Stereo Mix + Optional Binaural Entrainment Layer
+    left = drone + melody
+    right = drone + melody
 
-    stereo = np.vstack([drone + melody_L + binaural_L, drone + melody_R + binaural_R]).T
-    peak = np.max(np.abs(stereo))
-    if peak > 0:
-        stereo = (stereo / peak) * 0.88
+    mode = (binaural_mode or "none").lower().strip()
+    if mode in ("gamma", "theta"):
+        beat_hz = 40.0 if mode == "gamma" else 6.0
+        carrier_hz = tonic_hz  # Anchor binaural carrier to user's chosen Shruti
+        binaural_amp = 0.055
+        left += binaural_amp * np.sin(2.0 * np.pi * carrier_hz * t_global)
+        right += binaural_amp * np.sin(2.0 * np.pi * (carrier_hz + beat_hz) * t_global)
 
-    pcm16 = np.int16(stereo * 32767)
-    wav_io = io.BytesIO()
-    write(wav_io, sr, pcm16)
-    wav_io.seek(0)
-    return wav_io
+    # Master fade-in / fade-out (0.5s)
+    fade_samples = min(int(0.5 * sample_rate), total_samples // 4)
+    if fade_samples > 0:
+        left[:fade_samples] *= np.linspace(0.0, 1.0, fade_samples)
+        right[:fade_samples] *= np.linspace(0.0, 1.0, fade_samples)
+        left[-fade_samples:] *= np.linspace(1.0, 0.0, fade_samples)
+        right[-fade_samples:] *= np.linspace(1.0, 0.0, fade_samples)
 
-def _load_font(size: int):
-    for path in [
-        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
-        "/System/Library/Fonts/Helvetica.ttc",
-        "arial.ttf",
-    ]:
-        try:
-            return ImageFont.truetype(path, size)
-        except OSError:
-            continue
-    return ImageFont.load_default()
+    # Soft limiter & 16-bit PCM normalization
+    peak = max(np.max(np.abs(left)), np.max(np.abs(right)), 1e-6)
+    norm_factor = 0.88 / peak
+    left_pcm = np.clip(left * norm_factor * 32767.0, -32768, 32767).astype(np.int16)
+    right_pcm = np.clip(right * norm_factor * 32767.0, -32768, 32767).astype(np.int16)
 
-def generate_story_card(user_text: str, raga: dict, breakdown: list, raw_val: int) -> io.BytesIO:
-    W, H = 1080, 1920
-    img = Image.new("RGB", (W, H), color=(15, 18, 30))
-    draw = ImageDraw.Draw(img)
+    stereo_interleaved = np.empty((total_samples * 2,), dtype=np.int16)
+    stereo_interleaved[0::2] = left_pcm
+    stereo_interleaved[1::2] = right_pcm
 
-    for y in range(H):
-        ratio = y / H
-        draw.line([(0, y), (W, y)], fill=(int(14 + 18 * ratio), int(17 + 14 * ratio), int(32 + 28 * ratio)))
+    wav_buffer = io.BytesIO()
+    with wave.open(wav_buffer, "wb") as wf:
+        wf.setnchannels(2)
+        wf.setsampwidth(2)  # 16-bit
+        wf.setframerate(sample_rate)
+        wf.writeframes(stereo_interleaved.tobytes())
 
-    gold, soft_gold, cream, muted = (232, 185, 96), (120, 98, 60), (245, 242, 235), (165, 175, 195)
-    draw.rectangle([48, 48, W - 48, H - 48], outline=soft_gold, width=3)
-    draw.rectangle([64, 64, W - 64, H - 64], outline=gold, width=2)
-
-    cx, cy = W // 2, 540
-    for radius in [220, 175, 130]:
-        draw.ellipse([cx - radius, cy - radius, cx + radius, cy + radius], outline=soft_gold, width=2)
-
-    font_tag = _load_font(34)
-    font_title = _load_font(68)
-    font_raga = _load_font(62)
-    font_sub = _load_font(40)
-    font_scale = _load_font(46)
-    font_small = _load_font(32)
-
-    def draw_centered(y_pos, text, font, fill):
-        bbox = draw.textbbox((0, 0), text, font=font)
-        draw.text(((W - (bbox[2] - bbox[0])) // 2, y_pos), text, font=font, fill=fill)
-
-    draw_centered(150, "KATAPAYADI BIRTH RAGA", font_tag, gold)
-    draw_centered(500, f"#{raga['number']}", font_title, gold)
-    draw_centered(840, user_text.strip()[:28].upper(), font_title, cream)
-    draw_centered(935, "RESONATES WITH MELAKARTA", font_small, muted)
-    draw_centered(1020, raga["name"], font_raga, gold)
-    draw_centered(1110, raga["chakra"], font_sub, muted)
-
-    draw.rounded_rectangle([120, 1210, W - 120, 1340], radius=24, fill=(28, 33, 52), outline=soft_gold, width=2)
-    draw_centered(1250, "   ".join(raga["scale"]), font_scale, cream)
-
-    chips = "  •  ".join([f"{c}:{v}" for c, v in breakdown[:8]])
-    draw_centered(1420, f"Katapayadi: {chips}", font_small, muted)
-    draw_centered(1475, f"Reversed Value: {raw_val}  →  Index #{raga['number']}", font_small, gold)
-
-    draw.line([(240, 1660), (W - 240, 1660)], fill=soft_gold, width=2)
-    draw_centered(1710, "Discover your personal Carnatic Raga soundscape", font_small, cream)
-
-    png_io = io.BytesIO()
-    img.save(png_io, format="PNG")
-    png_io.seek(0)
-    return png_io
-
-def generate_license_key(identifier: str) -> str:
-    payload = hashlib.sha256(identifier.strip().lower().encode("utf-8")).hexdigest()[:8].upper()
-    sig = hmac.new(SECRET_KEY, payload.encode("utf-8"), hashlib.sha256).hexdigest()[:4].upper()
-    return f"RAGA-{payload[:4]}-{payload[4:]}-{sig}"
-
-def verify_license_key(key: str) -> bool:
-    cleaned = key.strip().upper()
-    if cleaned == DEMO_PRO_KEY:
-        return True
-    parts = cleaned.split("-")
-    if len(parts) != 4 or parts[0] != "RAGA":
-        return False
-    payload = f"{parts[1]}{parts[2]}"
-    expected_sig = hmac.new(SECRET_KEY, payload.encode("utf-8"), hashlib.sha256).hexdigest()[:4].upper()
-    return hmac.compare_digest(parts[3], expected_sig)
+    return wav_buffer.getvalue(), raga
