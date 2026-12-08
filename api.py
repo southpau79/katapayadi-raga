@@ -65,7 +65,7 @@ class SynthesizeRequest(BaseModel):
     tonic_hz: float = Field(default=146.83, ge=80.0, le=440.0, description="Sa tonic frequency in Hz")
     duration_sec: int = Field(default=15, ge=5, le=90, description="Audio duration in seconds")
     binaural_mode: str = Field(default="gamma", description="gamma (40 Hz), theta (6 Hz), or none")
-
+    mood: Literal["alapana", "tala", "tillana"] = "tala" 
 
 class StoryCardRequest(BaseModel):
     text: str = Field(..., min_length=1, max_length=120)
@@ -206,6 +206,7 @@ def synthesize_endpoint(
         tonic_hz=payload.tonic_hz,
         duration_sec=effective_duration,
         binaural_mode=mode,
+        mood=payload.mood,
     )
 
     safe_name = raga_info["name"].lower().replace(" ", "-")
