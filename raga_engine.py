@@ -244,42 +244,39 @@ def _seeded_rng(text: str) -> np.random.Generator:
     return np.random.default_rng(seed_int)
 
 
-def _build_carnatic_sanchara(raga: RagaInfo, rng: np.random.Generator, length: int = 24) -> List[Tuple[int, float]]:
+def _build_carnatic_sanchara(name: str, raga_number: int, mood: str = "tala") -> list[tuple[int, float]]:
     """
-    Generates a deterministic Carnatic melodic motif (Sanchara) with variable Tala note durations.
-    Returns a list of (scale_index 0..7, duration_seconds).
+    Generates a deterministic 28-note Carnatic melodic phrase (scale_index, duration_sec)
+    shaped by the selected mood ('alapana', 'tala', or 'tillana').
     """
-    motif: List[int] = [0]  # Anchor on Shadjam (S)
-    # Jiva Swaras (soul notes): Ga (2), Ma (3), Pa (4), Ni (6)
-    jiva_indices = [2, 3, 4, 6]
+    digest = hashlib.sha256(f"{name.strip().lower()}:{raga_number}:{mood}".encode("utf-8")).digest()
+    rng = random.Random(int.from_bytes(digest[:8], "big"))
 
-    for i in range(1, length - 1):
-        if i % 4 == 0:
-            # Land on a Jiva Swara on strong Tala beats
-            motif.append(int(rng.choice(jiva_indices)))
-        elif rng.random() < 0.18:
-            # Janta swara (characteristic Carnatic double-note ornament, e.g., G-G or M-M)
-            motif.append(motif[-1])
+    # Mood-specific duration tables (regular steps vs. phrase-ending hold)
+    mood_timings = {
+        "alapana": {"steps": [0.95, 1.35, 1.85], "hold": 2.20},
+        "tala":    {"steps": [0.38, 0.55, 0.55, 1.05], "hold": 1.15},
+        "tillana": {"steps": [0.20, 0.22, 0.32, 0.42], "hold": 0.48},
+    }
+    timing = mood_timings.get(mood, mood_timings["tala"])
+
+    jiva_indices = [2, 3, 4, 6]  # Ga, Ma, Pa, Ni
+    phrase: list[tuple[int, float]] = [(0, timing["hold"])]  # Anchor on Sa
+
+    for step in range(1, 27):
+        if step % 4 == 0:
+            idx = rng.choice(jiva_indices)
+            dur = timing["hold"]
         else:
-            prev = motif[-1]
-            # Stepwise motion or occasional Datu leap (-2 to +2 scale degrees)
-            jump = int(rng.choice([-2, -1, -1, 1, 1, 2]))
-            next_idx = max(0, min(len(raga.semitones) - 1, prev + jump))
-            motif.append(next_idx)
+            prev_idx = phrase[-1][0]
+            jump = rng.choice([-2, -1, -1, 0, 1, 1, 2])
+            idx = max(0, min(7, prev_idx + jump))
+            dur = rng.choice(timing["steps"])
+        phrase.append((idx, dur))
 
-    motif.append(0)  # Resolve cleanly back to Shadjam
+    phrase.append((0, timing["hold"] * 1.25))  # Resolve back to Sa
+    return phrase
 
-    # Assign Tala-aware durations (laghu/drutam phrasing)
-    phrased: List[Tuple[int, float]] = []
-    dur_pool = [0.38, 0.52, 0.52, 0.75, 1.10]
-    for step_idx, scale_pos in enumerate(motif):
-        if step_idx % 4 == 3 or step_idx == len(motif) - 1:
-            dur = 1.15  # Meditative Nyasa (resting note)
-        else:
-            dur = float(rng.choice(dur_pool))
-        phrased.append((scale_pos, dur))
-
-    return phrased
 
 
 def synthesize_raga_wav(
@@ -287,6 +284,7 @@ def synthesize_raga_wav(
     tonic_hz: float = 146.83,
     duration_sec: int = 15,
     binaural_mode: str = "gamma",
+    mood: str = "tala",
     sample_rate: int = 44100
 ) -> Tuple[bytes, RagaInfo]:
     """
@@ -298,6 +296,10 @@ def synthesize_raga_wav(
     5. Optional stereo Binaural Entrainment (Gamma 40 Hz or Theta 6 Hz)
     """
     raga = compute_katapayadi_raga(text)
+    sanchara = _build_carnatic_sanchara(text, raga["raga_number"], mood=mood)  # <-- PASS MOOD
+
+    # Faster snap in Tillana, deeper pitch slide in Alapana
+    glide_sec = {"alapana": 0.28, "tala": 0.15, "tillana": 0.06}.get(mood, 0.15)
     rng = _seeded_rng(f"{text.strip()}:{raga.number}")
     total_samples = int(duration_sec * sample_rate)
     t_global = np.linspace(0.0, duration_sec, total_samples, endpoint=False)
