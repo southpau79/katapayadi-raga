@@ -1,7 +1,7 @@
 """
 Katapayadi Sankhya & 72 Melakarta Raga Engine (v3)
-Accurate phonetic parsing (ITRANS / Harvard-Kyoto / Devanagari),
-Melakarta calculation, Swara mapping, and Web Audio frequency/MIDI synthesis data.
+Accurate phonetic parsing (ITRANS / Harvard-Kyoto / Devanagari / Kannada / Tamil / Telugu / Malayalam),
+Melakarta calculation, Swara mapping, stereo DSP WAV synthesis, and Story Card rendering.
 """
 import hashlib
 import hmac
@@ -378,4 +378,3 @@ def verify_license_key(key: str) -> bool:
     payload = f"{parts[1]}{parts[2]}"
     expected_sig = hmac.new(SECRET_KEY, payload.encode("utf-8"), hashlib.sha256).hexdigest()[:4].upper()
     return hmac.compare_digest(parts[3], expected_sig)
-
