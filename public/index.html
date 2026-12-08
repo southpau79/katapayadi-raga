@@ -220,6 +220,59 @@
       a.href = canvas.toDataURL("image/png");
       a.click();
     };
+
+// === LIVE FASTAPI BACKEND CONFIGURATION ===
+const API_BASE_URL = "https://katapayadi-api.onrender.com";
+
+async function downloadServerFile(endpoint, filename, btnElement) {
+  const originalText = btnElement.textContent;
+  btnElement.disabled = true;
+  btnElement.textContent = "Generating...";
+
+  // Grab current UI values (adjust IDs if customized)
+  const textInput = document.querySelector("input[type='text']")?.value || "Ananya";
+  const shrutiBtn = document.querySelector(".shruti-btn.active, [data-shruti].active");
+  const tonicHz = parseFloat(shrutiBtn?.dataset?.hz) || 146.83;
+  const licenseKey = localStorage.getItem("katapayadi_pro_key") || "";
+
+  try {
+    const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(licenseKey ? { "X-License-Key": licenseKey } : {})
+      },
+      body: JSON.stringify({
+        text: textInput,
+        tonic_hz: tonicHz,
+        duration_sec: 15,
+        binaural_mode: "gamma" // "gamma" (40 Hz) or "theta" (6 Hz)
+      })
+    });
+
+    if (!response.ok) {
+      const err = await response.json().catch(() => ({}));
+      throw new Error(err.detail || `Server error (${response.status})`);
+    }
+
+    const blob = await response.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  } catch (error) {
+    alert(`Download failed: ${error.message}\n(Note: Render free tier takes ~30s to wake up on first request.)`);
+  } finally {
+    btnElement.disabled = false;
+    btnElement.textContent = originalText;
+  }
+}
+
+    
   </script>
 </body>
 </html>
