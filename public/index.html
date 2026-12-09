@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AkṣaraNāda अक्षरनाद | Kaṭapayādi Melakarta Raga Wellness Sanctuary</title>
+  <title>Kaṭapayādi Melakarta Raga Wellness Sanctuary</title>
   <style>
     :root {
       --bg: #0c0e14;
@@ -117,12 +117,58 @@
       color: var(--gold);
       font-weight: 600;
     }
+    .mixer-panel {
+      background: var(--card-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.95rem 1.1rem;
+      margin-bottom: 1.05rem;
+    }
+    .mixer-title {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--gold);
+      font-weight: 700;
+      margin-bottom: 0.65rem;
+    }
+    .mixer-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.85rem;
+    }
+    @media (max-width: 620px) { .mixer-grid { grid-template-columns: 1fr; } }
+    .slider-box {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .slider-header span.val {
+      color: var(--text);
+      font-family: "Courier New", monospace;
+      font-weight: 600;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--gold);
+      cursor: pointer;
+      height: 5px;
+      background: #1e2433;
+      border-radius: 4px;
+    }
     .raga-card {
       background: var(--card-alt);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 1.15rem;
-      margin: 1.15rem 0;
+      margin: 1rem 0;
     }
     .chakra-tag {
       font-size: 0.75rem;
@@ -318,8 +364,8 @@
   <div class="container">
     <header>
       <div>
-        <h1>AkṣaraNāda अक्षरनाद | Kaṭapayādi Melakarta Raga Wellness Sanctuary</h1>
-        <p class="subtitle">Multi-script Kaṭapayādi decoding into Carnatic Melakarta instruments, ambient soundscapes, and guided meditation.</p>
+        <h1>Kaṭapayādi Melakarta Raga</h1>
+        <p class="subtitle">Multi-script Kaṭapayādi decoding into Carnatic Melakarta instruments, Violin Sa pedal symphony, ambient soundscapes, and guided meditation.</p>
       </div>
       <button id="proBadgeBtn" class="badge-btn" type="button" onclick="openLicenseModal()">Unlock Pro</button>
     </header>
@@ -349,8 +395,8 @@
           <option value="santoor">Santoor + Tanpura</option>
           <option value="tabla">Tabla Tala + Tanpura</option>
           <option value="mridangam">Mridangam Tala + Tanpura</option>
-          <option value="ensemble">Multi-Instrument Ensemble (Flute + Sitar + Tabla)</option>
-          <option value="symphony">Grand Carnatic Symphony (All Instruments)</option>
+          <option value="ensemble">Multi-Instrument Ensemble (Violin Sa + Flute + Sitar)</option>
+          <option value="symphony">Grand Carnatic Symphony (Violin Sa + Full Orchestra)</option>
         </select>
       </div>
     </div>
@@ -376,6 +422,36 @@
           <option value="balanced">Balanced Adi Tala</option>
           <option value="tillana">Tillana (Energetic Flow)</option>
         </select>
+      </div>
+    </div>
+
+    <!-- Three Independent Volume Controls -->
+    <div class="mixer-panel">
+      <div class="mixer-title">Soundscape Mixer (Independent Volume Controls)</div>
+      <div class="mixer-grid">
+        <div class="slider-box">
+          <div class="slider-header">
+            <span>Instrument / Symphony</span>
+            <span class="val" id="instVolVal">85%</span>
+          </div>
+          <input type="range" id="instVolSlider" min="0" max="100" value="85" oninput="updateVolume('inst', this.value)" />
+        </div>
+
+        <div class="slider-box">
+          <div class="slider-header">
+            <span>BG Soundscape / Binaural</span>
+            <span class="val" id="bgVolVal">75%</span>
+          </div>
+          <input type="range" id="bgVolSlider" min="0" max="100" value="75" oninput="updateVolume('bg', this.value)" />
+        </div>
+
+        <div class="slider-box">
+          <div class="slider-header">
+            <span>Voice-Guided Meditation</span>
+            <span class="val" id="voiceVolVal">90%</span>
+          </div>
+          <input type="range" id="voiceVolSlider" min="0" max="100" value="90" oninput="updateVolume('voice', this.value)" />
+        </div>
       </div>
     </div>
 
@@ -602,8 +678,40 @@
       document.getElementById("breakdownDisplay").textContent = breakdownText;
     }
 
-    // === 3. SHRUTI & LICENSE STATE ===
+    // === 3. SHRUTI, VOLUME MIXER & LICENSE STATE ===
     let selectedTonicHz = 146.83;
+    let instGainVal = 0.85;
+    let bgGainVal = 0.75;
+    let voiceGainVal = 0.90;
+
+    let audioCtx = null;
+    let instBusGain = null;
+    let bgBusGain = null;
+    let isPlaying = false;
+    let isVoiceSpeaking = false;
+    let activeTimers = [];
+
+    function updateVolume(bus, rawPct) {
+      const pct = parseInt(rawPct, 10);
+      const norm = pct / 100;
+      if (bus === "inst") {
+        instGainVal = norm;
+        document.getElementById("instVolVal").textContent = `${pct}%`;
+        if (instBusGain && audioCtx) {
+          const target = isVoiceSpeaking ? instGainVal * 0.48 : instGainVal;
+          instBusGain.gain.setTargetAtTime(target, audioCtx.currentTime, 0.08);
+        }
+      } else if (bus === "bg") {
+        bgGainVal = norm;
+        document.getElementById("bgVolVal").textContent = `${pct}%`;
+        if (bgBusGain && audioCtx) {
+          bgBusGain.gain.setTargetAtTime(bgGainVal, audioCtx.currentTime, 0.08);
+        }
+      } else if (bus === "voice") {
+        voiceGainVal = norm;
+        document.getElementById("voiceVolVal").textContent = `${pct}%`;
+      }
+    }
 
     function selectShruti(btn) {
       document.querySelectorAll(".shruti-btn").forEach(b => b.classList.remove("active"));
@@ -666,36 +774,42 @@
     const GUIDANCE_SCRIPT = [
       { delaySec: 1, text: "Sit or lie down in a comfortable, relaxed position. Gently close your eyes." },
       { delaySec: 16, text: "Observe your natural breath... inhale slowly... and exhale any tension from your shoulders." },
-      { delaySec: 36, text: "Now flow effortlessly with the resonance of your birth raga." },
-      { delaySec: 90, text: "If your mind wanders, softly return your awareness to the Tanpura drone and your breath." },
-      { delaySec: 180, text: "Let every swara dissolve stress, anchoring you in stillness." }
+      { delaySec: 36, text: "Now flow effortlessly with the warm violin swells and the resonance of your birth raga." },
+      { delaySec: 90, text: "If your mind wanders, softly return your awareness to the root Sa drone and your breath." },
+      { delaySec: 180, text: "Let every swara dissolve stress, anchoring you in deep stillness." }
     ];
 
-    function speakCue(text, masterGainNode, ctx) {
+    function speakCue(text) {
       const caption = document.getElementById("guidanceCaption");
       caption.textContent = `"${text}"`;
       if (!document.getElementById("voiceGuideToggle").checked || !("speechSynthesis" in window)) return;
+      if (voiceGainVal <= 0.01) return;
 
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(text);
       utter.rate = 0.84;
       utter.pitch = 0.95;
-      utter.volume = 0.92;
+      utter.volume = Math.max(0, Math.min(1, voiceGainVal));
 
       utter.onstart = () => {
-        if (masterGainNode && ctx) {
-          masterGainNode.gain.setTargetAtTime(0.45, ctx.currentTime, 0.35);
+        isVoiceSpeaking = true;
+        if (instBusGain && audioCtx) {
+          instBusGain.gain.setTargetAtTime(instGainVal * 0.48, audioCtx.currentTime, 0.35);
         }
       };
       utter.onend = () => {
-        if (masterGainNode && ctx) {
-          masterGainNode.gain.setTargetAtTime(1.0, ctx.currentTime, 0.5);
+        isVoiceSpeaking = false;
+        if (instBusGain && audioCtx) {
+          instBusGain.gain.setTargetAtTime(instGainVal, audioCtx.currentTime, 0.5);
         }
+      };
+      utter.onerror = () => {
+        isVoiceSpeaking = false;
       };
       window.speechSynthesis.speak(utter);
     }
 
-    function scheduleVoiceGuidance(masterGainNode, ctx) {
+    function scheduleVoiceGuidance() {
       clearVoiceGuidance();
       if (!document.getElementById("voiceGuideToggle").checked) {
         document.getElementById("guidanceCaption").textContent = "Voice guidance muted";
@@ -703,13 +817,14 @@
       }
       GUIDANCE_SCRIPT.forEach(cue => {
         const id = setTimeout(() => {
-          if (isPlaying) speakCue(cue.text, masterGainNode, ctx);
+          if (isPlaying) speakCue(cue.text);
         }, cue.delaySec * 1000);
         guidanceTimers.push(id);
       });
     }
 
     function clearVoiceGuidance() {
+      isVoiceSpeaking = false;
       guidanceTimers.forEach(id => clearTimeout(id));
       guidanceTimers = [];
       if ("speechSynthesis" in window) {
@@ -717,11 +832,7 @@
       }
     }
 
-    // === 5. CLIENT WEB AUDIO ENGINE (MULTI-INSTRUMENT + SYMPHONY + AMBIENT BG) ===
-    let audioCtx = null;
-    let isPlaying = false;
-    let activeTimers = [];
-
+    // === 5. CLIENT WEB AUDIO ENGINE (VIOLIN PEDAL SA + MULTI-INSTRUMENT + SYMPHONY + AMBIENT BG) ===
     function stopAllAudio() {
       isPlaying = false;
       activeTimers.forEach(id => clearTimeout(id));
@@ -731,6 +842,8 @@
       if (audioCtx) {
         audioCtx.close();
         audioCtx = null;
+        instBusGain = null;
+        bgBusGain = null;
       }
       document.getElementById("playBtn").textContent = "Play Edge Soundscape";
       document.getElementById("guidanceCaption").textContent = "Voice cues ready when playback begins";
@@ -761,6 +874,45 @@
       return { motif, nextRand };
     }
 
+    function startViolinPedalSa(ctx, dest, tonicHz, padLevel) {
+      // Continuous Violin Sustains (Pedal Tones):
+      // Long, breathing bowed-string swells holding only the root note (Sa)
+      const voices = [
+        { freq: tonicHz * 0.9985, lfoHz: 0.09, baseGain: padLevel * 0.55 },
+        { freq: tonicHz * 1.0015, lfoHz: 0.13, baseGain: padLevel * 0.55 },
+        { freq: tonicHz * 2.0008, lfoHz: 0.11, baseGain: padLevel * 0.30 }
+      ];
+
+      voices.forEach((v, idx) => {
+        const osc = ctx.createOscillator();
+        const filter = ctx.createBiquadFilter();
+        const swellGain = ctx.createGain();
+        const lfo = ctx.createOscillator();
+        const lfoDepth = ctx.createGain();
+
+        osc.type = "sawtooth";
+        osc.frequency.value = v.freq;
+
+        // Warm lowpass filter to shape rich bowed-string warmth without harsh upper partials
+        filter.type = "lowpass";
+        filter.frequency.value = 680;
+        filter.Q.value = 0.7;
+
+        swellGain.gain.value = v.baseGain * 0.65;
+
+        // Slow asynchronous breathing swell LFO
+        lfo.type = "sine";
+        lfo.frequency.value = v.lfoHz;
+        lfoDepth.gain.value = v.baseGain * 0.45;
+
+        lfo.connect(lfoDepth).connect(swellGain.gain);
+        osc.connect(filter).connect(swellGain).connect(dest);
+
+        osc.start(ctx.currentTime + idx * 0.25);
+        lfo.start();
+      });
+    }
+
     function startBackgroundLayer(ctx, dest, bgMode, tonicHz) {
       if (bgMode === "none") return;
 
@@ -772,7 +924,7 @@
         const gain = ctx.createGain();
         oscL.frequency.value = tonicHz;
         oscR.frequency.value = tonicHz + beatHz;
-        gain.gain.value = 0.05;
+        gain.gain.value = 0.06;
         oscL.connect(merger, 0, 0);
         oscR.connect(merger, 0, 1);
         merger.connect(gain).connect(dest);
@@ -781,7 +933,6 @@
         return;
       }
 
-      // Procedural noise buffer (4 seconds looped) for River, Rain, Fire, White Noise
       const bufSize = ctx.sampleRate * 4;
       const noiseBuf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
       const data = noiseBuf.getChannelData(0);
@@ -806,12 +957,12 @@
       if (bgMode === "white_noise") {
         filter.type = "lowpass";
         filter.frequency.value = 1400;
-        gain.gain.value = 0.055;
+        gain.gain.value = 0.07;
       } else if (bgMode === "river") {
         filter.type = "bandpass";
         filter.frequency.value = 520;
         filter.Q.value = 1.4;
-        gain.gain.value = 0.14;
+        gain.gain.value = 0.16;
         const lfo = ctx.createOscillator();
         const lfoGain = ctx.createGain();
         lfo.frequency.value = 0.16;
@@ -822,18 +973,18 @@
         filter.type = "bandpass";
         filter.frequency.value = 1900;
         filter.Q.value = 0.7;
-        gain.gain.value = 0.09;
+        gain.gain.value = 0.11;
       } else if (bgMode === "fire") {
         filter.type = "lowpass";
         filter.frequency.value = 260;
-        gain.gain.value = 0.18;
+        gain.gain.value = 0.22;
       }
 
       src.connect(filter).connect(gain).connect(dest);
       src.start();
     }
 
-    function scheduleMelodicVoice(ctx, dest, scale, motif, nextRand, profile, octaveMult, gainVal, moodConfig) {
+    function scheduleMelodicVoice(ctx, dest, scale, motif, nextRand, profile, octaveMult, gainVal, moodConfig, spacingMult = 1.0) {
       let step = 0;
       const playNote = () => {
         if (!isPlaying || !audioCtx) return;
@@ -845,7 +996,7 @@
         const baseDur = step % 4 === 3
           ? moodConfig.hold
           : moodConfig.choices[Math.floor(nextRand() * moodConfig.choices.length)];
-        const duration = profile === "santoor" ? baseDur * 0.65 : baseDur;
+        const duration = profile === "santoor" ? baseDur * 0.72 : baseDur;
 
         const now = ctx.currentTime;
         const osc = ctx.createOscillator();
@@ -858,35 +1009,34 @@
           osc.type = "sine";
           overtone.type = "triangle";
           overtone.frequency.value = targetFreq * 2;
-          overtoneGain.gain.value = 0.12;
+          overtoneGain.gain.value = 0.10;
           filter.type = "lowpass";
-          filter.frequency.value = 1400;
+          filter.frequency.value = 1250;
         } else if (profile === "sitar") {
           osc.type = "sawtooth";
           overtone.type = "triangle";
           overtone.frequency.value = targetFreq * 2;
-          overtoneGain.gain.value = 0.35;
-          filter.type = "bandpass";
-          filter.frequency.setValueAtTime(2200, now);
-          filter.frequency.exponentialRampToValueAtTime(750, now + duration);
+          overtoneGain.gain.value = 0.24;
+          filter.type = "lowpass";
+          filter.frequency.setValueAtTime(1650, now);
+          filter.frequency.exponentialRampToValueAtTime(620, now + duration);
         } else if (profile === "veena") {
           osc.type = "triangle";
-          overtone.type = "sawtooth";
+          overtone.type = "sine";
           overtone.frequency.value = targetFreq * 2;
           overtoneGain.gain.value = 0.18;
           filter.type = "lowpass";
-          filter.frequency.setValueAtTime(1100, now);
-          filter.frequency.exponentialRampToValueAtTime(480, now + duration);
+          filter.frequency.setValueAtTime(980, now);
+          filter.frequency.exponentialRampToValueAtTime(440, now + duration);
         } else if (profile === "santoor") {
           osc.type = "triangle";
           overtone.type = "sine";
           overtone.frequency.value = targetFreq * 2;
-          overtoneGain.gain.value = 0.40;
+          overtoneGain.gain.value = 0.28;
           filter.type = "lowpass";
-          filter.frequency.value = 2600;
+          filter.frequency.value = 1900;
         }
 
-        // Gamaka glide on Ga, Ma, Ni (not on hammered Santoor)
         if (profile !== "santoor" && [2, 3, 6].includes(scalePos)) {
           const prevSemi = scale[Math.max(0, scalePos - 1)];
           const startFreq = selectedTonicHz * 2 * octaveMult * SEMITONE_RATIOS[prevSemi];
@@ -896,10 +1046,10 @@
           osc.frequency.setValueAtTime(targetFreq, now);
         }
 
-        const attackTime = (profile === "sitar" || profile === "santoor") ? 0.015 : (profile === "veena" ? 0.035 : 0.12);
+        const attackTime = (profile === "sitar" || profile === "santoor") ? 0.035 : (profile === "veena" ? 0.055 : 0.18);
         gain.gain.setValueAtTime(0.001, now);
         gain.gain.exponentialRampToValueAtTime(gainVal, now + attackTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + duration + 0.18);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration + 0.28);
 
         osc.connect(filter);
         overtone.connect(overtoneGain).connect(filter);
@@ -907,57 +1057,59 @@
 
         osc.start(now);
         overtone.start(now);
-        osc.stop(now + duration + 0.22);
-        overtone.stop(now + duration + 0.22);
+        osc.stop(now + duration + 0.32);
+        overtone.stop(now + duration + 0.32);
 
         step++;
-        const tId = setTimeout(playNote, duration * 1000);
+        const tId = setTimeout(playNote, duration * spacingMult * 1000);
         activeTimers.push(tId);
       };
       playNote();
     }
 
-    function schedulePercussionVoice(ctx, dest, style, beatMs, gainVal) {
+    function schedulePercussionVoice(ctx, dest, style, beatMs, gainVal, softOrchestral = false) {
       let beat = 0;
       const hitDrum = () => {
         if (!isPlaying || !audioCtx) return;
         const step = beat % 8;
-        const now = ctx.currentTime;
 
-        // Treble Dayan / Valanthalai
-        const oscHi = ctx.createOscillator();
-        const gainHi = ctx.createGain();
-        oscHi.type = "triangle";
-        oscHi.frequency.setValueAtTime(selectedTonicHz * 2, now);
-        oscHi.frequency.exponentialRampToValueAtTime(selectedTonicHz * 1.96, now + 0.18);
-        const accent = (step === 0 || step === 4 || step === 6) ? gainVal : gainVal * 0.6;
-        gainHi.gain.setValueAtTime(accent, now);
-        gainHi.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
-        oscHi.connect(gainHi).connect(dest);
-        oscHi.start(now);
-        oscHi.stop(now + 0.24);
+        // In soothing orchestral modes, play gentle accents only on Sam (0) and Khali/Arudi (4, 6)
+        if (!softOrchestral || [0, 4, 6].includes(step)) {
+          const now = ctx.currentTime;
 
-        // Bass Bayan / Thoppi on Adi Tala bass beats
-        if ([0, 1, 2, 3, 4, 7].includes(step)) {
-          const oscLo = ctx.createOscillator();
-          const gainLo = ctx.createGain();
-          oscLo.type = "sine";
-          const startBass = selectedTonicHz * (style === "tabla" ? 0.65 : 0.55);
-          const endBass = selectedTonicHz * ([1, 2, 7].includes(step) ? 0.92 : 0.60);
-          oscLo.frequency.setValueAtTime(startBass, now);
-          oscLo.frequency.exponentialRampToValueAtTime(endBass, now + 0.25);
-          gainLo.gain.setValueAtTime(gainVal * 1.15, now);
-          gainLo.gain.exponentialRampToValueAtTime(0.001, now + 0.30);
-          oscLo.connect(gainLo).connect(dest);
-          oscLo.start(now);
-          oscLo.stop(now + 0.32);
+          const oscHi = ctx.createOscillator();
+          const gainHi = ctx.createGain();
+          oscHi.type = "sine";
+          oscHi.frequency.setValueAtTime(selectedTonicHz * 2, now);
+          oscHi.frequency.exponentialRampToValueAtTime(selectedTonicHz * 1.97, now + 0.22);
+          const accent = (step === 0 || step === 4 || step === 6) ? gainVal : gainVal * 0.55;
+          gainHi.gain.setValueAtTime(accent, now);
+          gainHi.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+          oscHi.connect(gainHi).connect(dest);
+          oscHi.start(now);
+          oscHi.stop(now + 0.28);
+
+          if ([0, 1, 2, 3, 4, 7].includes(step)) {
+            const oscLo = ctx.createOscillator();
+            const gainLo = ctx.createGain();
+            oscLo.type = "sine";
+            const startBass = selectedTonicHz * (style === "tabla" ? 0.65 : 0.55);
+            const endBass = selectedTonicHz * ([1, 2, 7].includes(step) ? 0.90 : 0.60);
+            oscLo.frequency.setValueAtTime(startBass, now);
+            oscLo.frequency.exponentialRampToValueAtTime(endBass, now + 0.28);
+            gainLo.gain.setValueAtTime(gainVal * 1.1, now);
+            gainLo.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+            oscLo.connect(gainLo).connect(dest);
+            oscLo.start(now);
+            oscLo.stop(now + 0.36);
+          }
         }
 
         beat++;
         const tId = setTimeout(hitDrum, beatMs);
         activeTimers.push(tId);
       };
-      const initId = setTimeout(hitDrum, 600);
+      const initId = setTimeout(hitDrum, 700);
       activeTimers.push(initId);
     }
 
@@ -971,9 +1123,14 @@
       document.getElementById("playBtn").textContent = "Stop Soundscape";
       audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 
-      const masterGain = audioCtx.createGain();
-      masterGain.gain.value = 1.0;
-      masterGain.connect(audioCtx.destination);
+      // Separate gain buses for independent real-time volume control
+      instBusGain = audioCtx.createGain();
+      instBusGain.gain.value = instGainVal;
+      instBusGain.connect(audioCtx.destination);
+
+      bgBusGain = audioCtx.createGain();
+      bgBusGain.gain.value = bgGainVal;
+      bgBusGain.connect(audioCtx.destination);
 
       const rawName = document.getElementById("nameInput").value.trim() || "Ananya";
       const { ragaNum } = decodeKatapayadi(rawName);
@@ -984,12 +1141,12 @@
       const mood = document.getElementById("moodSelector").value;
 
       const moodConfig = {
-        alapana:  { choices: [0.95, 1.35, 1.85], hold: 2.2, glide: 0.28, beatMs: 1100 },
-        balanced: { choices: [0.42, 0.58, 0.58, 1.1], hold: 1.15, glide: 0.14, beatMs: 650 },
-        tillana:  { choices: [0.24, 0.24, 0.36, 0.48], hold: 0.55, glide: 0.06, beatMs: 380 }
-      }[mood] || { choices: [0.42, 0.58, 1.1], hold: 1.15, glide: 0.14, beatMs: 650 };
+        alapana:  { choices: [1.1, 1.5, 2.1], hold: 2.5, glide: 0.32, beatMs: 1250 },
+        balanced: { choices: [0.55, 0.75, 0.75, 1.25], hold: 1.4, glide: 0.18, beatMs: 780 },
+        tillana:  { choices: [0.32, 0.32, 0.45, 0.60], hold: 0.75, glide: 0.08, beatMs: 450 }
+      }[mood] || { choices: [0.55, 0.75, 1.25], hold: 1.4, glide: 0.18, beatMs: 780 };
 
-      // 1. Always start Tanpura Drone (Sa + Pa + Upper Sa)
+      // 1. Always start Tanpura Drone (Sa + Pa + Upper Sa) on Instrument Bus
       [1, 1.5, 2].forEach((ratio, idx) => {
         const osc = audioCtx.createOscillator();
         const filter = audioCtx.createBiquadFilter();
@@ -997,39 +1154,41 @@
         osc.type = "sawtooth";
         osc.frequency.value = selectedTonicHz * ratio;
         filter.type = "lowpass";
-        filter.frequency.value = 420;
-        gain.gain.value = idx === 0 ? 0.048 : 0.026;
-        osc.connect(filter).connect(gain).connect(masterGain);
+        filter.frequency.value = 410;
+        gain.gain.value = idx === 0 ? 0.045 : 0.025;
+        osc.connect(filter).connect(gain).connect(instBusGain);
         osc.start();
       });
 
-      // 2. Start Ambient Background Layer
-      startBackgroundLayer(audioCtx, masterGain, bgMode, selectedTonicHz);
+      // 2. Start Ambient Background / Binaural Layer on Background Bus
+      startBackgroundLayer(audioCtx, bgBusGain, bgMode, selectedTonicHz);
 
-      // 3. Start Selected Instrument(s) / Symphony
+      // 3. Start Selected Instrument(s) / Soothing Violin-Pedal Symphony on Instrument Bus
       const { motif, nextRand } = buildSeededMotif(rawName, scale.length);
 
       if (instrument === "tanpura_only") {
         // Pure Tanpura drone
       } else if (["flute", "sitar", "veena", "santoor"].includes(instrument)) {
-        scheduleMelodicVoice(audioCtx, masterGain, scale, motif, nextRand, instrument, 1.0, 0.16, moodConfig);
+        scheduleMelodicVoice(audioCtx, instBusGain, scale, motif, nextRand, instrument, 1.0, 0.15, moodConfig, 1.05);
       } else if (["tabla", "mridangam"].includes(instrument)) {
-        schedulePercussionVoice(audioCtx, masterGain, instrument, moodConfig.beatMs, 0.14);
+        schedulePercussionVoice(audioCtx, instBusGain, instrument, moodConfig.beatMs, 0.13, false);
       } else if (instrument === "ensemble") {
-        scheduleMelodicVoice(audioCtx, masterGain, scale, motif, nextRand, "flute", 1.0, 0.13, moodConfig);
-        scheduleMelodicVoice(audioCtx, masterGain, scale, motif.slice().reverse(), nextRand, "sitar", 0.5, 0.10, moodConfig);
-        schedulePercussionVoice(audioCtx, masterGain, "tabla", moodConfig.beatMs, 0.11);
+        startViolinPedalSa(audioCtx, instBusGain, selectedTonicHz, 0.075);
+        scheduleMelodicVoice(audioCtx, instBusGain, scale, motif, nextRand, "flute", 1.0, 0.12, moodConfig, 1.25);
+        scheduleMelodicVoice(audioCtx, instBusGain, scale, motif.slice().reverse(), nextRand, "sitar", 0.5, 0.08, moodConfig, 1.55);
+        schedulePercussionVoice(audioCtx, instBusGain, "tabla", moodConfig.beatMs, 0.065, true);
       } else if (instrument === "symphony") {
-        scheduleMelodicVoice(audioCtx, masterGain, scale, motif, nextRand, "flute", 1.0, 0.11, moodConfig);
-        scheduleMelodicVoice(audioCtx, masterGain, scale, motif.slice().reverse(), nextRand, "sitar", 1.0, 0.09, moodConfig);
-        scheduleMelodicVoice(audioCtx, masterGain, scale, motif, nextRand, "veena", 0.5, 0.11, moodConfig);
-        scheduleMelodicVoice(audioCtx, masterGain, scale, motif, nextRand, "santoor", 2.0, 0.06, moodConfig);
-        schedulePercussionVoice(audioCtx, masterGain, "tabla", moodConfig.beatMs, 0.09);
-        schedulePercussionVoice(audioCtx, masterGain, "mridangam", moodConfig.beatMs * 2, 0.09);
+        startViolinPedalSa(audioCtx, instBusGain, selectedTonicHz, 0.095);
+        scheduleMelodicVoice(audioCtx, instBusGain, scale, motif, nextRand, "flute", 1.0, 0.105, moodConfig, 1.35);
+        scheduleMelodicVoice(audioCtx, instBusGain, scale, motif.slice().reverse(), nextRand, "sitar", 1.0, 0.065, moodConfig, 1.75);
+        scheduleMelodicVoice(audioCtx, instBusGain, scale, motif, nextRand, "veena", 0.5, 0.085, moodConfig, 1.60);
+        scheduleMelodicVoice(audioCtx, instBusGain, scale, motif, nextRand, "santoor", 2.0, 0.045, moodConfig, 2.0);
+        schedulePercussionVoice(audioCtx, instBusGain, "tabla", moodConfig.beatMs, 0.055, true);
+        schedulePercussionVoice(audioCtx, instBusGain, "mridangam", moodConfig.beatMs * 2, 0.055, true);
       }
 
       // 4. Start Voice Guidance & Meditation Timer
-      scheduleVoiceGuidance(masterGain, audioCtx);
+      scheduleVoiceGuidance();
       startSessionTimer();
     }
 
@@ -1092,11 +1251,11 @@
       } else if (selectedJourneyLvl === 3) {
         instEl.value = "ensemble";
         bgEl.value = "river";
-        moodEl.value = "balanced";
+        moodEl.value = "alapana";
       } else if (selectedJourneyLvl === 4) {
         instEl.value = "symphony";
         bgEl.value = "rain";
-        moodEl.value = "balanced";
+        moodEl.value = "alapana";
       } else if (selectedJourneyLvl === 5) {
         instEl.value = "symphony";
         bgEl.value = hasPro ? "theta_meditation" : "river";
@@ -1159,9 +1318,10 @@
       }
       saveJourneyState(state);
 
-      if (document.getElementById("voiceGuideToggle").checked && "speechSynthesis" in window) {
+      if (document.getElementById("voiceGuideToggle").checked && "speechSynthesis" in window && voiceGainVal > 0.01) {
         const endUtter = new SpeechSynthesisUtterance("Your meditation session is complete. Gently bring your awareness back and open your eyes.");
         endUtter.rate = 0.85;
+        endUtter.volume = Math.max(0, Math.min(1, voiceGainVal));
         window.speechSynthesis.speak(endUtter);
       }
 
@@ -1191,6 +1351,8 @@
         params.set("binaural", bgMode);
         params.set("mood", mood);
         params.set("instrument", instrument);
+        params.set("inst_vol", String(instGainVal));
+        params.set("bg_vol", String(bgGainVal));
       }
       if (licenseKey) {
         params.set("key", licenseKey);
