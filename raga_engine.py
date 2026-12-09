@@ -1,7 +1,8 @@
 """
-Katapayadi Sankhya & 72 Melakarta Raga Engine (v3)
-Accurate phonetic parsing (ITRANS / Harvard-Kyoto / Devanagari / Kannada / Tamil / Telugu / Malayalam),
-Melakarta calculation, Swara mapping, stereo DSP WAV synthesis, and Story Card rendering.
+Katapayadi Sankhya & 72 Melakarta Raga Engine (v4)
+Multi-script phonetic parsing (Roman ITRANS/HK, Devanagari, Kannada, Tamil, Telugu, Malayalam),
+72-Melakarta derivation, Multi-Instrument & Carnatic Symphony stereo DSP synthesis,
+Ambient Nature/Binaural soundscapes, Story Card PNG rendering, and HMAC license verification.
 """
 import hashlib
 import hmac
@@ -10,6 +11,7 @@ import os
 import re
 import numpy as np
 from scipy.io.wavfile import write
+from scipy.signal import butter, lfilter
 from PIL import Image, ImageDraw, ImageFont
 
 SECRET_KEY = os.getenv("RAGA_LICENSE_SECRET", "dev-secret-change-in-prod").encode("utf-8")
@@ -161,34 +163,14 @@ def get_raga_details(index_1_to_72: int):
     }
 
 
-BINAURAL_MODES = {
-    "none": 0.0,
-    "gamma_focus": 40.0,
-    "theta_meditation": 6.0,
-}
-
 MOOD_TEMPOS = {
-    "alapana": {"dur_range": (2.8, 4.6), "gap_range": (0.4, 1.5), "glide": 0.40},
-    "balanced": {"dur_range": (2.0, 3.6), "gap_range": (0.25, 1.1), "glide": 0.28},
-    "tillana": {"dur_range": (0.7, 1.4), "gap_range": (0.08, 0.3), "glide": 0.12},
+    "alapana": {"dur_range": (2.6, 4.4), "gap_range": (0.35, 1.3), "glide": 0.38, "beat_sec": 1.1},
+    "balanced": {"dur_range": (1.8, 3.2), "gap_range": (0.20, 0.9), "glide": 0.24, "beat_sec": 0.65},
+    "tillana": {"dur_range": (0.65, 1.3), "gap_range": (0.06, 0.25), "glide": 0.10, "beat_sec": 0.38},
 }
 
 
-def synthesize_soundscape(
-    scale: list,
-    base_hz: float = 146.83,
-    duration_sec: int = 30,
-    binaural_mode: str = "none",
-    mood: str = "alapana",
-    seed: int = 42,
-) -> io.BytesIO:
-    sr = 44100
-    total_samples = sr * duration_sec
-    t = np.linspace(0, duration_sec, total_samples, endpoint=False)
-    rng = np.random.default_rng(seed)
-
-    tempo_cfg = MOOD_TEMPOS.get(mood, MOOD_TEMPOS["alapana"])
-
+def _render_tanpura(t: np.ndarray, base_hz: float) -> np.ndarray:
     drone_freqs = [base_hz * 0.75, base_hz * 2.0, base_hz * 2.0018, base_hz * 1.0]
     drone = np.zeros_like(t)
     for i, f in enumerate(drone_freqs):
@@ -199,77 +181,270 @@ def synthesize_soundscape(
             + 0.12 * np.sin(2 * np.pi * 3 * f * t)
         )
         drone += wave * lfo
+    peak = np.max(np.abs(drone))
+    return (drone / peak) * 0.22 if peak > 0 else drone
 
-    drone_max = np.max(np.abs(drone))
-    if drone_max > 0:
-        drone = (drone / drone_max) * 0.20
 
-    melody_L = np.zeros_like(t)
-    melody_R = np.zeros_like(t)
+def _render_melodic_voice(
+    total_samples: int,
+    sr: int,
+    ratios: list,
+    base_hz: float,
+    tempo_cfg: dict,
+    rng: np.random.Generator,
+    profile: str = "flute",
+    octave_mult: float = 1.0,
+    gain_scale: float = 0.34,
+    pan_center: float = 0.5,
+):
+    L = np.zeros(total_samples)
+    R = np.zeros(total_samples)
+    duration_sec = total_samples / sr
+
+    # Profile synthesis parameters
+    cfg = {
+        "flute":   {"attack": 0.28, "release": 0.65, "decay_exp": 0.0, "glide_mult": 1.0, "vib": 0.0038, "harm": [0.85, 0.12, 0.03, 0.0]},
+        "sitar":   {"attack": 0.015, "release": 0.45, "decay_exp": 1.6, "glide_mult": 1.35, "vib": 0.005, "harm": [0.45, 0.30, 0.15, 0.10]},
+        "veena":   {"attack": 0.03, "release": 0.55, "decay_exp": 1.1, "glide_mult": 1.25, "vib": 0.0045, "harm": [0.60, 0.26, 0.10, 0.04]},
+        "santoor": {"attack": 0.006, "release": 0.35, "decay_exp": 2.4, "glide_mult": 0.0, "vib": 0.001, "harm": [0.55, 0.32, 0.09, 0.04]},
+    }.get(profile, {"attack": 0.25, "release": 0.6, "decay_exp": 0.0, "glide_mult": 1.0, "vib": 0.0035, "harm": [0.82, 0.18, 0.0, 0.0]})
+
+    cursor = float(rng.uniform(0.6, 1.4))
+    prev_freq = base_hz * octave_mult
+
+    while cursor < duration_sec - 1.2:
+        dur_lo, dur_hi = tempo_cfg["dur_range"]
+        if profile == "santoor":
+            dur_lo, dur_hi = dur_lo * 0.55, dur_hi * 0.65
+
+        note_dur = float(rng.uniform(dur_lo, dur_hi))
+        gap = float(rng.uniform(*tempo_cfg["gap_range"]))
+        ratio = float(rng.choice(ratios))
+        target_freq = base_hz * ratio * octave_mult
+
+        start_idx = int(cursor * sr)
+        n_samples = min(int(note_dur * sr), total_samples - start_idx)
+        if n_samples < int(0.18 * sr):
+            break
+
+        nt = np.linspace(0, n_samples / sr, n_samples, endpoint=False)
+        glide_sec = tempo_cfg["glide"] * cfg["glide_mult"]
+        glide_samples = min(int(glide_sec * sr), n_samples)
+        freq_env = np.full(n_samples, target_freq)
+        if glide_samples > 0:
+            freq_env[:glide_samples] = np.linspace(prev_freq, target_freq, glide_samples)
+
+        vibrato = 1.0 + cfg["vib"] * np.sin(2 * np.pi * 4.8 * nt) * np.clip(nt / 0.8, 0, 1)
+        phase = 2 * np.pi * np.cumsum(freq_env * vibrato) / sr
+
+        h1, h2, h3, h4 = cfg["harm"]
+        wave = (
+            h1 * np.sin(phase)
+            + h2 * np.sin(2 * phase)
+            + h3 * np.sin(3 * phase)
+            + h4 * np.sin(4 * phase)
+        )
+
+        # Subtle breath noise on Flute attack
+        if profile == "flute":
+            breath = rng.normal(0, 0.035, n_samples) * np.exp(-nt * 6.0)
+            wave += breath
+
+        # Plucked/hammered decay + ADSR envelope
+        env = np.ones(n_samples)
+        if cfg["decay_exp"] > 0:
+            env *= np.exp(-nt * cfg["decay_exp"])
+        attack = min(int(cfg["attack"] * sr), n_samples // 3)
+        release = min(int(cfg["release"] * sr), n_samples // 2)
+        if attack > 0:
+            env[:attack] *= np.linspace(0, 1, attack) ** 1.3
+        if release > 0:
+            env[-release:] *= np.linspace(1, 0, release) ** 1.5
+
+        note_wave = wave * env * gain_scale
+        pan = float(np.clip(pan_center + rng.uniform(-0.15, 0.15), 0.15, 0.85))
+        L[start_idx:start_idx + n_samples] += note_wave * (1.0 - pan)
+        R[start_idx:start_idx + n_samples] += note_wave * pan
+
+        prev_freq = target_freq
+        cursor += (n_samples / sr) + gap
+
+    return L, R
+
+
+def _render_percussion(
+    total_samples: int,
+    sr: int,
+    base_hz: float,
+    beat_sec: float,
+    rng: np.random.Generator,
+    style: str = "tabla",
+    gain_scale: float = 0.24,
+):
+    L = np.zeros(total_samples)
+    R = np.zeros(total_samples)
+    duration_sec = total_samples / sr
+    cursor = 1.0
+    beat_idx = 0
+
+    # Adi Tala (8-beat cycle): 1(Dha), 2(Dhin), 3(Dhin), 4(Dha), 5(Dha), 6(Tin), 7(Ta), 8(Dhin)
+    while cursor < duration_sec - 0.5:
+        step = beat_idx % 8
+        start_idx = int(cursor * sr)
+        hit_len = min(int(0.32 * sr), total_samples - start_idx)
+        if hit_len < int(0.05 * sr):
+            break
+
+        nt = np.linspace(0, hit_len / sr, hit_len, endpoint=False)
+        hit = np.zeros(hit_len)
+
+        # Treble Dayan / Valanthalai tuned to Tonic Sa (base_hz * 2)
+        dayan_hz = base_hz * 2.0
+        if step in (0, 1, 2, 3, 4, 5, 6, 7):
+            click = rng.normal(0, 0.25, hit_len) * np.exp(-nt * 95.0)
+            ring_decay = 14.0 if style == "tabla" else 20.0
+            ring = (
+                0.65 * np.sin(2 * np.pi * dayan_hz * nt)
+                + 0.25 * np.sin(2 * np.pi * (dayan_hz * 1.5) * nt)
+            ) * np.exp(-nt * ring_decay)
+            hit += (click + ring) * (0.85 if step in (0, 4, 6) else 0.55)
+
+        # Bass Bayan / Thoppi pitch-modulated membrane on beats 0, 1, 2, 3, 4, 7
+        if step in (0, 1, 2, 3, 4, 7):
+            bass_start = base_hz * (0.65 if style == "tabla" else 0.55)
+            bass_end = base_hz * (0.95 if step in (1, 2, 7) else 0.62)
+            freq_curve = np.linspace(bass_start, bass_end, hit_len)
+            phase = 2 * np.pi * np.cumsum(freq_curve) / sr
+            bass_decay = 9.5 if style == "tabla" else 13.0
+            bass = 0.9 * np.sin(phase) * np.exp(-nt * bass_decay)
+            hit += bass * (1.0 if step in (0, 4) else 0.65)
+
+        hit *= gain_scale
+        pan = 0.42 if style == "tabla" else 0.58
+        L[start_idx:start_idx + hit_len] += hit * (1.0 - pan)
+        R[start_idx:start_idx + hit_len] += hit * pan
+
+        cursor += beat_sec
+        beat_idx += 1
+
+    return L, R
+
+
+def _render_background_layer(
+    t: np.ndarray,
+    sr: int,
+    base_hz: float,
+    bg_mode: str,
+    rng: np.random.Generator,
+):
+    total_samples = len(t)
+    bg_L = np.zeros_like(t)
+    bg_R = np.zeros_like(t)
+
+    if bg_mode in ("gamma_focus", "theta_meditation"):
+        beat_hz = 40.0 if bg_mode == "gamma_focus" else 6.0
+        fade = np.ones_like(t)
+        fade_len = min(int(2.0 * sr), total_samples // 3)
+        if fade_len > 0:
+            fade[:fade_len] = np.linspace(0, 1, fade_len)
+            fade[-fade_len:] = np.linspace(1, 0, fade_len)
+        bg_L = 0.065 * np.sin(2 * np.pi * base_hz * t) * fade
+        bg_R = 0.065 * np.sin(2 * np.pi * (base_hz + beat_hz) * t) * fade
+
+    elif bg_mode == "white_noise":
+        b, a = butter(2, 1800 / (0.5 * sr), btype="low")
+        bg_L = lfilter(b, a, rng.normal(0, 0.04, total_samples))
+        bg_R = lfilter(b, a, rng.normal(0, 0.04, total_samples))
+
+    elif bg_mode == "river":
+        b, a = butter(2, [180 / (0.5 * sr), 1100 / (0.5 * sr)], btype="band")
+        lfo_l = 0.65 + 0.35 * np.sin(2 * np.pi * 0.14 * t)
+        lfo_r = 0.65 + 0.35 * np.sin(2 * np.pi * 0.19 * t + 1.2)
+        bg_L = lfilter(b, a, rng.normal(0, 0.09, total_samples)) * lfo_l
+        bg_R = lfilter(b, a, rng.normal(0, 0.09, total_samples)) * lfo_r
+
+    elif bg_mode == "rain":
+        b, a = butter(2, [400 / (0.5 * sr), 4200 / (0.5 * sr)], btype="band")
+        bed_l = lfilter(b, a, rng.normal(0, 0.055, total_samples))
+        bed_r = lfilter(b, a, rng.normal(0, 0.055, total_samples))
+        drops_l = (rng.random(total_samples) < 0.0012).astype(float) * rng.normal(0, 0.14, total_samples)
+        drops_r = (rng.random(total_samples) < 0.0012).astype(float) * rng.normal(0, 0.14, total_samples)
+        bg_L = bed_l + drops_l
+        bg_R = bed_r + drops_r
+
+    elif bg_mode == "fire":
+        b_low, a_low = butter(2, 160 / (0.5 * sr), btype="low")
+        rumble_l = lfilter(b_low, a_low, rng.normal(0, 0.11, total_samples))
+        rumble_r = lfilter(b_low, a_low, rng.normal(0, 0.11, total_samples))
+        b_hi, a_hi = butter(2, 2400 / (0.5 * sr), btype="high")
+        crackle_l = lfilter(b_hi, a_hi, (rng.random(total_samples) < 0.0007).astype(float) * rng.normal(0, 0.35, total_samples))
+        crackle_r = lfilter(b_hi, a_hi, (rng.random(total_samples) < 0.0007).astype(float) * rng.normal(0, 0.35, total_samples))
+        bg_L = rumble_l + crackle_l
+        bg_R = rumble_r + crackle_r
+
+    return bg_L, bg_R
+
+
+def synthesize_soundscape(
+    scale: list,
+    base_hz: float = 146.83,
+    duration_sec: int = 30,
+    binaural_mode: str = "none",
+    mood: str = "alapana",
+    instrument: str = "flute",
+    seed: int = 42,
+) -> io.BytesIO:
+    sr = 44100
+    total_samples = sr * duration_sec
+    t = np.linspace(0, duration_sec, total_samples, endpoint=False)
+    rng = np.random.default_rng(seed)
+
+    tempo_cfg = MOOD_TEMPOS.get(mood, MOOD_TEMPOS["alapana"])
+    drone = _render_tanpura(t, base_hz)
 
     extended_ratios = [
         SWARA_RATIOS[scale[5]] * 0.5,
         SWARA_RATIOS[scale[6]] * 0.5,
     ] + [SWARA_RATIOS[s] for s in scale]
 
-    cursor = 1.0
-    prev_freq = base_hz * 1.0
+    melody_L = np.zeros_like(t)
+    melody_R = np.zeros_like(t)
 
-    while cursor < duration_sec - 1.5:
-        note_dur = float(rng.uniform(*tempo_cfg["dur_range"]))
-        gap = float(rng.uniform(*tempo_cfg["gap_range"]))
-        ratio = float(rng.choice(extended_ratios))
-        target_freq = base_hz * ratio
+    if instrument == "tanpura_only":
+        pass
+    elif instrument in ("sitar", "veena", "flute", "santoor"):
+        melody_L, melody_R = _render_melodic_voice(
+            total_samples, sr, extended_ratios, base_hz, tempo_cfg, rng, profile=instrument
+        )
+    elif instrument in ("tabla", "mridangam"):
+        melody_L, melody_R = _render_percussion(
+            total_samples, sr, base_hz, tempo_cfg["beat_sec"], rng, style=instrument
+        )
+    elif instrument == "ensemble":
+        fL, fR = _render_melodic_voice(total_samples, sr, extended_ratios, base_hz, tempo_cfg, rng, profile="flute", gain_scale=0.28, pan_center=0.45)
+        sL, sR = _render_melodic_voice(total_samples, sr, extended_ratios, base_hz, tempo_cfg, rng, profile="sitar", octave_mult=0.5, gain_scale=0.22, pan_center=0.60)
+        tL, tR = _render_percussion(total_samples, sr, base_hz, tempo_cfg["beat_sec"], rng, style="tabla", gain_scale=0.20)
+        melody_L = fL + sL + tL
+        melody_R = fR + sR + tR
+    elif instrument == "symphony":
+        fL, fR = _render_melodic_voice(total_samples, sr, extended_ratios, base_hz, tempo_cfg, rng, profile="flute", gain_scale=0.24, pan_center=0.40)
+        sL, sR = _render_melodic_voice(total_samples, sr, extended_ratios, base_hz, tempo_cfg, rng, profile="sitar", gain_scale=0.20, pan_center=0.62)
+        vL, vR = _render_melodic_voice(total_samples, sr, extended_ratios, base_hz, tempo_cfg, rng, profile="veena", octave_mult=0.5, gain_scale=0.22, pan_center=0.35)
+        sanL, sanR = _render_melodic_voice(total_samples, sr, extended_ratios, base_hz, tempo_cfg, rng, profile="santoor", octave_mult=2.0, gain_scale=0.14, pan_center=0.68)
+        tabL, tabR = _render_percussion(total_samples, sr, base_hz, tempo_cfg["beat_sec"], rng, style="tabla", gain_scale=0.18)
+        mriL, mriR = _render_percussion(total_samples, sr, base_hz, tempo_cfg["beat_sec"] * 2.0, rng, style="mridangam", gain_scale=0.18)
+        melody_L = fL + sL + vL + sanL + tabL + mriL
+        melody_R = fR + sR + vR + sanR + tabR + mriR
 
-        start_idx = int(cursor * sr)
-        n_samples = min(int(note_dur * sr), total_samples - start_idx)
-        if n_samples < int(0.25 * sr):
-            break
+    # Cross-channel hall delay on melodic/percussion bus
+    delay_samples = int(0.36 * sr)
+    if delay_samples < total_samples and instrument != "tanpura_only":
+        orig_L, orig_R = melody_L.copy(), melody_R.copy()
+        melody_L[delay_samples:] += 0.30 * orig_R[:-delay_samples]
+        melody_R[delay_samples:] += 0.30 * orig_L[:-delay_samples]
 
-        nt = np.linspace(0, n_samples / sr, n_samples, endpoint=False)
-        glide_samples = min(int(tempo_cfg["glide"] * sr), n_samples)
-        freq_env = np.full(n_samples, target_freq)
-        if glide_samples > 0:
-            freq_env[:glide_samples] = np.linspace(prev_freq, target_freq, glide_samples)
-
-        vibrato = 1.0 + 0.0035 * np.sin(2 * np.pi * 4.5 * nt) * np.clip(nt / 1.0, 0, 1)
-        phase = 2 * np.pi * np.cumsum(freq_env * vibrato) / sr
-
-        attack = min(int(0.35 * sr), n_samples // 3)
-        release = min(int(0.8 * sr), n_samples // 2)
-        env = np.ones(n_samples)
-        if attack > 0:
-            env[:attack] = np.linspace(0, 1, attack) ** 1.5
-        if release > 0:
-            env[-release:] = np.linspace(1, 0, release) ** 1.5
-
-        note_wave = (0.82 * np.sin(phase) + 0.18 * np.sin(2 * phase)) * env * 0.36
-
-        pan = float(rng.uniform(0.3, 0.7))
-        melody_L[start_idx:start_idx + n_samples] += note_wave * (1 - pan)
-        melody_R[start_idx:start_idx + n_samples] += note_wave * pan
-
-        prev_freq = target_freq
-        cursor += (n_samples / sr) + gap
-
-    delay_samples = int(0.38 * sr)
-    if delay_samples < total_samples:
-        melody_L[delay_samples:] += 0.35 * melody_R[:-delay_samples]
-        melody_R[delay_samples:] += 0.35 * melody_L[:-delay_samples]
-
-    beat_hz = BINAURAL_MODES.get(binaural_mode, 0.0)
-    binaural_L = np.zeros_like(t)
-    binaural_R = np.zeros_like(t)
-    if beat_hz > 0.0:
-        fade = np.ones_like(t)
-        fade_len = min(int(2.0 * sr), total_samples // 3)
-        if fade_len > 0:
-            fade[:fade_len] = np.linspace(0, 1, fade_len)
-            fade[-fade_len:] = np.linspace(1, 0, fade_len)
-        binaural_L = 0.06 * np.sin(2 * np.pi * base_hz * t) * fade
-        binaural_R = 0.06 * np.sin(2 * np.pi * (base_hz + beat_hz) * t) * fade
-
-    stereo = np.vstack([drone + melody_L + binaural_L, drone + melody_R + binaural_R]).T
+    bg_L, bg_R = _render_background_layer(t, sr, base_hz, binaural_mode, rng)
+    stereo = np.vstack([drone + melody_L + bg_L, drone + melody_R + bg_R]).T
 
     peak = np.max(np.abs(stereo))
     if peak > 0:
