@@ -1,8 +1,8 @@
 """
-FastAPI Backend for Katapayadi Raga Engine v4
+FastAPI Backend for Katapayadi Raga Engine v4.1
 Exposes REST endpoints for decoding Raga names, synthesizing multi-instrument &
-symphony WAV soundscapes with ambient/binaural layers, generating Story cards,
-and verifying HMAC Pro license keys.
+symphony WAV soundscapes with Violin Pedal Sa sustains, ambient/binaural layers,
+independent bus volume mixing, Story cards, and HMAC Pro license verification.
 """
 
 from fastapi import FastAPI, HTTPException, Query
@@ -17,7 +17,7 @@ from raga_engine import (
     verify_license_key,
 )
 
-app = FastAPI(title="Kaṭapayādi Melakarta Raga API", version="2.0.0")
+app = FastAPI(title="Kaṭapayādi Melakarta Raga API", version="2.1.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -34,7 +34,7 @@ class LicenseRequest(BaseModel):
 
 @app.get("/")
 def root():
-    return {"service": "Kaṭapayādi Melakarta Raga API", "version": "2.0.0", "status": "ok"}
+    return {"service": "Kaṭapayādi Melakarta Raga API", "version": "2.1.0", "status": "ok"}
 
 
 @app.get("/health")
@@ -76,6 +76,8 @@ def stream_raga_audio(
         pattern="^(tanpura_only|sitar|veena|flute|santoor|tabla|mridangam|ensemble|symphony)$",
         description="Lead instrument, percussion, or full Carnatic symphony",
     ),
+    inst_vol: float = Query(0.85, ge=0.0, le=1.5, description="Instrument / Symphony bus gain"),
+    bg_vol: float = Query(0.75, ge=0.0, le=1.5, description="Background / Entrainment bus gain"),
     key: str = Query("", description="Pro license key for binaural modes and extended duration"),
 ):
     is_pro = verify_license_key(key)
@@ -99,6 +101,8 @@ def stream_raga_audio(
         binaural_mode=binaural,
         mood=mood,
         instrument=instrument,
+        inst_vol=inst_vol,
+        bg_vol=bg_vol,
         seed=raw_val,
     )
     headers = {
