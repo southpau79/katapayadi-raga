@@ -1,7 +1,8 @@
 """
-FastAPI Backend for Katapayadi Raga Engine v3
-Exposes REST endpoints for decoding Raga names, synthesizing WAV soundscapes,
-generating Story cards, and verifying HMAC Pro license keys.
+FastAPI Backend for Katapayadi Raga Engine v4
+Exposes REST endpoints for decoding Raga names, synthesizing multi-instrument &
+symphony WAV soundscapes with ambient/binaural layers, generating Story cards,
+and verifying HMAC Pro license keys.
 """
 
 from fastapi import FastAPI, HTTPException, Query
@@ -16,7 +17,7 @@ from raga_engine import (
     verify_license_key,
 )
 
-app = FastAPI(title="Kaṭapayādi Melakarta Raga API", version="1.2.0")
+app = FastAPI(title="Kaṭapayādi Melakarta Raga API", version="2.0.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -33,7 +34,7 @@ class LicenseRequest(BaseModel):
 
 @app.get("/")
 def root():
-    return {"service": "Kaṭapayādi Melakarta Raga API", "status": "ok"}
+    return {"service": "Kaṭapayādi Melakarta Raga API", "version": "2.0.0", "status": "ok"}
 
 
 @app.get("/health")
@@ -64,12 +65,21 @@ def stream_raga_audio(
     q: str = Query(..., description="Name or birth date"),
     base_hz: float = Query(146.83, ge=50.0, le=880.0, description="Tonic frequency in Hz"),
     duration: int = Query(30, ge=5, le=120, description="Duration in seconds"),
-    binaural: str = Query("none", pattern="^(none|gamma_focus|theta_meditation)$"),
+    binaural: str = Query(
+        "none",
+        pattern="^(none|gamma_focus|theta_meditation|white_noise|river|rain|fire)$",
+        description="Background ambient soundscape or binaural carrier",
+    ),
     mood: str = Query("alapana", pattern="^(alapana|balanced|tillana)$"),
+    instrument: str = Query(
+        "flute",
+        pattern="^(tanpura_only|sitar|veena|flute|santoor|tabla|mridangam|ensemble|symphony)$",
+        description="Lead instrument, percussion, or full Carnatic symphony",
+    ),
     key: str = Query("", description="Pro license key for binaural modes and extended duration"),
 ):
     is_pro = verify_license_key(key)
-    if binaural != "none" and not is_pro:
+    if binaural in ("gamma_focus", "theta_meditation") and not is_pro:
         raise HTTPException(
             status_code=403,
             detail="Valid Pro license key required for Binaural modes.",
@@ -88,10 +98,11 @@ def stream_raga_audio(
         duration_sec=duration,
         binaural_mode=binaural,
         mood=mood,
+        instrument=instrument,
         seed=raw_val,
     )
     headers = {
-        "Content-Disposition": f'attachment; filename="raga-{raga_num}-{raga["name"].lower()}.wav"'
+        "Content-Disposition": f'attachment; filename="raga-{raga_num}-{raga["name"].lower()}-{instrument}.wav"'
     }
     return StreamingResponse(wav_io, media_type="audio/wav", headers=headers)
 
