@@ -1,8 +1,9 @@
 """
-Katapayadi Sankhya & 72 Melakarta Raga Engine (v4.1)
+Katapayadi Sankhya & 72 Melakarta Raga Engine (v4.2)
 Multi-script phonetic parsing (Roman ITRANS/HK, Devanagari, Kannada, Tamil, Telugu, Malayalam),
-72-Melakarta derivation, Soothing Orchestral Violin Pedal Sustains + Multi-Instrument DSP,
-independent bus gain mixing, Ambient Nature/Binaural soundscapes, Story Card PNG, & HMAC auth.
+72-Melakarta derivation, Personal Sonic Shruti octave-folding (R * 2^12 -> audible Mandra Sa),
+Soothing Orchestral Violin Pedal Sustains + Multi-Instrument DSP, independent bus gain mixing,
+Ambient Nature/Binaural soundscapes, Story Card PNG, & HMAC auth.
 """
 import hashlib
 import hmac
@@ -109,6 +110,36 @@ def decode_katapayadi(user_input: str):
     return raga_idx, breakdown, raw_num
 
 
+def compute_personal_sonic_shruti(raga_num: int, raw_val: int) -> dict:
+    """
+    Derives the user's Personal Sonic Shruti from their Melakarta remainder R (1..72):
+    - Projects through the 12-Chakra / 12-Swarasthana octave tier (R * 2^12)
+    - Folds down by octaves (powers of 2) into the audible Mandra-Madhya tonic register [110 Hz, 220 Hz)
+      e.g. R = 52 -> 52 * 2^12 = 212,992 -> folded to tonic Sa = 208.0 Hz (52 * 2^2),
+      spanning audible octaves: 104 Hz, 208 Hz, 416 Hz, 832 Hz, 1,664 Hz.
+    """
+    full_cycles = raw_val // 72
+    ultrasonic_12th_octave = raga_num * (2 ** 12)
+
+    # Fold R upward by powers of 2 into the [110 Hz, 220 Hz) vocal/instrumental tonic register
+    tonic_hz = float(raga_num)
+    octave_pow = 0
+    while tonic_hz < 110.0:
+        tonic_hz *= 2.0
+        octave_pow += 1
+
+    audible_octaves = [round(tonic_hz * (2 ** k), 2) for k in range(-1, 4)]
+
+    return {
+        "remainder": raga_num,
+        "full_cycles": full_cycles,
+        "twelfth_octave_hz": ultrasonic_12th_octave,
+        "octave_multiplier": 2 ** octave_pow,
+        "tonic_hz": round(tonic_hz, 2),
+        "audible_octaves_hz": audible_octaves,
+    }
+
+
 MELAKARTA_NAMES = [
     "Kanakangi", "Ratnangi", "Ganamurti", "Vanaspati", "Manavati", "Tanarupi",
     "Senavati", "Hanumatodi", "Dhenuka", "Natakapriya", "Kokilapriya", "Rupavati",
@@ -191,7 +222,6 @@ def _render_violin_pedal_sa(t: np.ndarray, sr: int, base_hz: float, gain_scale: 
     Long, breathing bowed-string swells holding only the root note (Sa)
     with warm detuned ensemble chorus and slow asynchronous breathing LFOs.
     """
-    # Bowed string ensemble voices tuned strictly to Root Sa (1x and 2x) with subtle chorus detuning
     voices_L = [
         (base_hz * 0.9985, 0.09, 0.0),
         (base_hz * 1.0012, 0.13, 1.4),
@@ -206,12 +236,9 @@ def _render_violin_pedal_sa(t: np.ndarray, sr: int, base_hz: float, gain_scale: 
     def build_channel(voice_list):
         raw = np.zeros_like(t)
         for freq, breath_hz, phase_offset in voice_list:
-            # Slow breathing swell envelope (0.25 to 1.0)
             swell = 0.25 + 0.75 * (0.5 + 0.5 * np.sin(2 * np.pi * breath_hz * t + phase_offset)) ** 1.6
-            # Subtle expressive string vibrato (4.6 Hz)
             vib = 1.0 + 0.0025 * np.sin(2 * np.pi * 4.6 * t + phase_offset)
             phase = 2 * np.pi * np.cumsum(freq * vib) / sr
-            # Bowed string harmonic spectrum (rich fundamental + warm 2nd/3rd/4th partials)
             bowed = (
                 0.62 * np.sin(phase)
                 + 0.24 * np.sin(2 * phase)
@@ -219,10 +246,8 @@ def _render_violin_pedal_sa(t: np.ndarray, sr: int, base_hz: float, gain_scale: 
                 + 0.04 * np.sin(4 * phase)
             )
             raw += bowed * swell
-        # Smooth lowpass filter to remove any harshness and create orchestral warmth
         b, a = butter(2, 950 / (0.5 * sr), btype="low")
         filtered = lfilter(b, a, raw)
-        # Gentle global fade-in/out
         fade_len = min(int(2.5 * sr), len(t) // 4)
         if fade_len > 0:
             filtered[:fade_len] *= np.linspace(0, 1, fade_len)
@@ -337,7 +362,6 @@ def _render_percussion(
 
     while cursor < duration_sec - 0.6:
         step = beat_idx % 8
-        # In soothing orchestral modes, play sparse, gentle accents on Sam (0) and Khali/Arudi (4)
         if soft_orchestral and step not in (0, 4, 6):
             cursor += beat_sec
             beat_idx += 1
@@ -479,7 +503,6 @@ def synthesize_soundscape(
             total_samples, sr, base_hz, tempo_cfg["beat_sec"], rng, style=instrument
         )
     elif instrument == "ensemble":
-        # Continuous Violin Sustains (Pedal Sa) + spacious Flute & Sitar + gentle Tabla pulse
         vL, vR = _render_violin_pedal_sa(t, sr, base_hz, gain_scale=0.22)
         fL, fR = _render_melodic_voice(total_samples, sr, extended_ratios, base_hz, tempo_cfg, rng, profile="flute", gain_scale=0.26, pan_center=0.44, spacing_mult=1.35)
         sL, sR = _render_melodic_voice(total_samples, sr, extended_ratios, base_hz, tempo_cfg, rng, profile="sitar", octave_mult=0.5, gain_scale=0.18, pan_center=0.58, spacing_mult=1.6)
@@ -487,7 +510,6 @@ def synthesize_soundscape(
         melody_L = vL + fL + sL + tL
         melody_R = vR + fR + sR + tR
     elif instrument == "symphony":
-        # Rich Violin Sustains (Pedal Sa) + serene layered Carnatic orchestra with generous breathing space
         v_pad_L, v_pad_R = _render_violin_pedal_sa(t, sr, base_hz, gain_scale=0.26)
         fL, fR = _render_melodic_voice(total_samples, sr, extended_ratios, base_hz, tempo_cfg, rng, profile="flute", gain_scale=0.22, pan_center=0.42, spacing_mult=1.45)
         sL, sR = _render_melodic_voice(total_samples, sr, extended_ratios, base_hz, tempo_cfg, rng, profile="sitar", gain_scale=0.15, pan_center=0.60, spacing_mult=1.8)
@@ -498,7 +520,6 @@ def synthesize_soundscape(
         melody_L = v_pad_L + fL + sL + vL + sanL + tabL + mriL
         melody_R = v_pad_R + fR + sR + vR + sanR + tabR + mriR
 
-    # Cross-channel hall delay on melodic/orchestral bus
     delay_samples = int(0.42 * sr)
     if delay_samples < total_samples and instrument != "tanpura_only":
         orig_L, orig_R = melody_L.copy(), melody_R.copy()
@@ -577,6 +598,8 @@ def generate_story_card(
         text_width = bbox[2] - bbox[0]
         draw.text(((W - text_width) // 2, y_pos), text, font=font, fill=fill)
 
+    sonic = compute_personal_sonic_shruti(raga["number"], raw_val)
+
     draw_centered(150, "KATAPAYADI BIRTH RAGA", font_tag, gold)
     draw_centered(500, f"#{raga['number']}", font_title, gold)
     draw_centered(840, user_text.strip()[:28].upper(), font_title, cream)
@@ -588,8 +611,8 @@ def generate_story_card(
     draw_centered(1250, "   ".join(raga["scale"]), font_scale, cream)
 
     chips = "  •  ".join([f"{c}:{v}" for c, v in breakdown[:8]])
-    draw_centered(1420, f"Katapayadi: {chips}", font_small, muted)
-    draw_centered(1475, f"Reversed Value: {raw_val}  →  Index #{raga['number']}", font_small, gold)
+    draw_centered(1410, f"Katapayadi: {chips}", font_small, muted)
+    draw_centered(1465, f"Value: {raw_val}  →  Raga #{raga['number']}  •  Personal Sa: {sonic['tonic_hz']} Hz", font_small, gold)
 
     draw.line([(240, 1660), (W - 240, 1660)], fill=soft_gold, width=2)
     draw_centered(1710, "Discover your personal Carnatic Raga soundscape", font_small, cream)
