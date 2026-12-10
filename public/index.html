@@ -29,7 +29,7 @@
     }
     .container {
       width: 100%;
-      max-width: 750px;
+      max-width: 760px;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 16px;
@@ -79,7 +79,7 @@
       color: var(--muted);
       margin-bottom: 0.4rem;
     }
-    input[type="text"], select {
+    input[type="text"], textarea, select {
       width: 100%;
       background: var(--card-alt);
       border: 1px solid var(--border);
@@ -88,8 +88,9 @@
       border-radius: 10px;
       font-size: 0.95rem;
       outline: none;
+      font-family: inherit;
     }
-    input[type="text"]:focus, select:focus { border-color: var(--gold); }
+    input[type="text"]:focus, textarea:focus, select:focus { border-color: var(--gold); }
     .row {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -197,6 +198,120 @@
       margin-top: 0.45rem;
       line-height: 1.35;
     }
+
+    /* Visual Focus Portal (Trataka Optical Illusion + Mantra Overlay) */
+    .visual-portal {
+      background: var(--card-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.15rem;
+      margin-bottom: 1.1rem;
+    }
+    .portal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.8rem;
+      flex-wrap: wrap;
+    }
+    .portal-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--gold);
+      font-weight: 700;
+    }
+    .portal-controls {
+      display: flex;
+      gap: 0.45rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .mini-btn {
+      background: #1e2433;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.35rem 0.65rem;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .mini-btn:hover { border-color: var(--gold); color: var(--gold); }
+    .portal-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.9rem;
+      background: #07090e;
+      border: 1px solid #1e2433;
+      border-radius: 12px;
+      padding: 1.1rem;
+      text-align: center;
+    }
+    .illusion-frame {
+      position: relative;
+      width: 240px;
+      height: 240px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid rgba(229, 184, 75, 0.45);
+      box-shadow: 0 0 28px rgba(229, 184, 75, 0.14);
+      background: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .illusion-frame canvas,
+    .illusion-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .focus-dot {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 10px var(--gold), 0 0 20px #fff;
+      pointer-events: none;
+    }
+    .mantra-box {
+      max-width: 620px;
+    }
+    .mantra-devanagari {
+      font-size: 1.05rem;
+      color: var(--gold);
+      line-height: 1.65;
+      font-weight: 600;
+      white-space: pre-line;
+    }
+    .mantra-translit {
+      font-size: 0.86rem;
+      color: var(--accent);
+      font-style: italic;
+      margin-top: 0.35rem;
+      line-height: 1.45;
+      white-space: pre-line;
+    }
+    .mantra-meaning {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 0.4rem;
+      line-height: 1.45;
+    }
+    .custom-drawer {
+      display: none;
+      margin-top: 0.85rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--border);
+      text-align: left;
+    }
+    .custom-drawer.open { display: block; }
+
     .guidance-bar {
       display: flex;
       justify-content: space-between;
@@ -372,8 +487,8 @@
   <div class="container">
     <header>
       <div>
-        <h1>AkṣaraNāda अक्षरनाद | Kaṭapayādi Melakarta Raga</h1>
-        <p class="subtitle">Multi-script Kaṭapayādi decoding into Personal Sonic Shruti, Violin Sa pedal symphony, ambient soundscapes, and guided meditation.</p>
+        <h1>AkṣaraNāda अक्षरनाद | Kaṭapayādi Melakarta Raga Wellness Sanctuary</h1>
+        <p class="subtitle">Multi-script Kaṭapayādi decoding into Personal Sonic Shruti, Violin Sa pedal symphony, Trāṭaka optical focus, and guided meditation.</p>
       </div>
       <button id="proBadgeBtn" class="badge-btn" type="button" onclick="openLicenseModal()">Unlock Pro</button>
     </header>
@@ -468,8 +583,56 @@
       <div id="chakraLabel" class="chakra-tag">Chakra 9 • Brahma</div>
       <div id="ragaTitle" class="raga-title">Raga #52 — Ramapriya</div>
       <div id="swaraLabel" class="swaras">S R1 G3 M2 P D2 N2 S'</div>
-      <div id="breakdownDisplay" style="color: var(--muted); font-size: 0.88rem; margin-top: 0.45rem;">Kaṭapayādi: र:2 → शा:5 → त:6 → पा:1 → ध्या:1 → य:1 | Reversed: 111652</div>
+      <div id="breakdownDisplay" style="color: var(--muted); font-size: 0.88rem; margin-top: 0.45rem;">Kaṭapayādi: र:2 → शा:5 → त:6 → पा:1 → ध्या:1 → य:1 | Reversed: 111,652</div>
       <div id="sonicShrutiDisplay" class="sonic-info">Personal Sonic Shruti: 52 × 2¹² = 212,992 Hz → Folded Audible Octaves: 104 Hz • 208 Hz (Sa) • 416 Hz • 832 Hz • 1,664 Hz</div>
+    </div>
+
+    <!-- Visual Focus Portal (Trāṭaka Optical Illusion Loop + Mantra + Custom Upload) -->
+    <div class="visual-portal">
+      <div class="portal-header">
+        <div class="portal-title">Visual Focus Portal (Trāṭaka Loop &amp; Sacred Verse)</div>
+        <div class="portal-controls">
+          <button type="button" class="mini-btn" id="illusionMotionBtn" onclick="toggleIllusionMotion()">Pause Loop</button>
+          <button type="button" class="mini-btn" onclick="toggleCustomDrawer()">Upload Custom Image &amp; Text</button>
+        </div>
+      </div>
+
+      <div class="portal-stage">
+        <div class="illusion-frame" id="illusionFrame">
+          <canvas id="torusCanvas" width="320" height="320"></canvas>
+          <img id="customVisualImg" alt="Custom Visual Focus" style="display:none;" />
+          <div class="focus-dot" title="Soft Gaze Focal Point"></div>
+        </div>
+
+        <div class="mantra-box">
+          <div id="mantraDevanagari" class="mantra-devanagari">अन्तरिक्षेण पतति विश्वा रूपावचाकशत् ।
+मुनिर्देवस्यदेवस्य सौकृत्याय सखा हितः ॥</div>
+          <div id="mantraTranslit" class="mantra-translit">Antarikṣeṇa patati viśvā rūpāvacākaśat |
+Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
+          <div id="mantraMeaning" class="mantra-meaning"><strong>Meaning (Ṛgveda 10.136.4):</strong> He flies through the mid-space of the cosmos (<em>antarikṣeṇa patati</em>), looking down upon all forms; the silent sage (<em>Muni</em>) is the friend of every cosmic force, moving with the winds.</div>
+        </div>
+      </div>
+
+      <!-- Custom Image / GIF & Text Upload Drawer -->
+      <div id="customDrawer" class="custom-drawer">
+        <div class="row">
+          <div class="field">
+            <label for="customImageInput">Upload Custom GIF / Optical Illusion Image</label>
+            <input type="file" id="customImageInput" accept="image/*" style="font-size:0.84rem; color:var(--muted);" onchange="handleCustomImageUpload(event)" />
+          </div>
+          <div class="field" style="display:flex; align-items:flex-end; gap:0.5rem;">
+            <button type="button" class="mini-btn" style="padding:0.65rem 0.9rem;" onclick="resetVisualPortal()">Restore Default Cosmic Illusion &amp; Verse</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="customVerseInput">Custom Sanskrit / Meditation Text (Primary Display)</label>
+          <textarea id="customVerseInput" rows="2" placeholder="Enter custom Sanskrit verse, mantra, or personal sankalpa..." oninput="applyCustomText()"></textarea>
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label for="customMeaningInput">Custom Transliteration or Meaning (Optional)</label>
+          <input type="text" id="customMeaningInput" placeholder="Enter translation, meaning, or breath focus note..." oninput="applyCustomText()" />
+        </div>
+      </div>
     </div>
 
     <div class="guidance-bar">
@@ -550,7 +713,140 @@
     // === 1. LIVE RENDER FASTAPI URL ===
     const API_BASE_URL = "https://katapayadi-api.onrender.com";
 
-    // === 2. 72 MELAKARTA RAGAS & CHAKRAS ===
+    // === 2. VISUAL FOCUS PORTAL (COSMIC TORUS OPTICAL ILLUSION + CUSTOM UPLOAD) ===
+    const DEFAULT_MANTRA = {
+      devanagari: "अन्तरिक्षेण पतति विश्वा रूपावचाकशत् ।\nमुनिर्देवस्यदेवस्य सौकृत्याय सखा हितः ॥",
+      translit: "Antarikṣeṇa patati viśvā rūpāvacākaśat |\nMunirdevasyadevasya saukṛtyāya sakhā hitaḥ ||",
+      meaning: "Meaning (Ṛgveda 10.136.4): He flies through the mid-space of the cosmos (antarikṣeṇa patati), looking down upon all forms; the silent sage (Muni) is the friend of every cosmic force, moving with the winds."
+    };
+
+    let illusionRunning = true;
+    let illusionPhase = 0;
+    let customImageObjectUrl = null;
+
+    function renderCosmicTorusFrame() {
+      const canvas = document.getElementById("torusCanvas");
+      if (!canvas || canvas.style.display === "none") return;
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      const cx = w / 2;
+      const cy = h * 0.36;
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, w, h);
+
+      // Outer vaulted torus chamber rings
+      const numRings = 24;
+      for (let i = numRings; i >= 1; i--) {
+        const t = ((i + (illusionPhase % 1)) / numRings);
+        const radius = Math.pow(t, 1.35) * (w * 0.72);
+        const yOffset = cy + Math.pow(t, 1.7) * (h * 0.16);
+        ctx.beginPath();
+        ctx.ellipse(cx, yOffset, radius, radius * 0.72, 0, 0, Math.PI * 2);
+        ctx.fillStyle = (i % 2 === 0) ? "#0b0d13" : "#f8fafc";
+        ctx.fill();
+      }
+
+      // Central ascending cosmic pillar with opposing stripe motion
+      const pillarSteps = 28;
+      for (let j = 0; j < pillarSteps; j++) {
+        const p0 = j / pillarSteps;
+        const p1 = (j + 1) / pillarSteps;
+        const y0 = h * (0.04 + 0.96 * p0);
+        const y1 = h * (0.04 + 0.96 * p1);
+        const halfW0 = w * (0.11 + 0.36 * Math.pow(p0, 1.75));
+        const halfW1 = w * (0.11 + 0.36 * Math.pow(p1, 1.75));
+
+        const stripeIdx = Math.floor(j - illusionPhase * 2);
+        ctx.fillStyle = (Math.abs(stripeIdx) % 2 === 0) ? "#0b0d13" : "#f8fafc";
+
+        ctx.beginPath();
+        ctx.moveTo(cx - halfW0, y0);
+        ctx.lineTo(cx + halfW0, y0);
+        ctx.lineTo(cx + halfW1, y1);
+        ctx.lineTo(cx - halfW1, y1);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      if (illusionRunning) {
+        illusionPhase += 0.022;
+        requestAnimationFrame(renderCosmicTorusFrame);
+      }
+    }
+
+    function toggleIllusionMotion() {
+      illusionRunning = !illusionRunning;
+      document.getElementById("illusionMotionBtn").textContent = illusionRunning ? "Pause Loop" : "Resume Loop";
+      if (illusionRunning) {
+        renderCosmicTorusFrame();
+      }
+    }
+
+    function toggleCustomDrawer() {
+      document.getElementById("customDrawer").classList.toggle("open");
+    }
+
+    function handleCustomImageUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      if (customImageObjectUrl) {
+        URL.revokeObjectURL(customImageObjectUrl);
+      }
+      customImageObjectUrl = URL.createObjectURL(file);
+      const canvas = document.getElementById("torusCanvas");
+      const img = document.getElementById("customVisualImg");
+      canvas.style.display = "none";
+      img.src = customImageObjectUrl;
+      img.style.display = "block";
+      document.getElementById("statusBar").textContent = `Loaded custom visual focus image: ${file.name}`;
+    }
+
+    function applyCustomText() {
+      const customVerse = document.getElementById("customVerseInput").value.trim();
+      const customMeaning = document.getElementById("customMeaningInput").value.trim();
+      const devEl = document.getElementById("mantraDevanagari");
+      const transEl = document.getElementById("mantraTranslit");
+      const meanEl = document.getElementById("mantraMeaning");
+
+      if (customVerse) {
+        devEl.textContent = customVerse;
+        transEl.style.display = "none";
+        meanEl.textContent = customMeaning || "Custom meditation focus text";
+      } else {
+        devEl.textContent = DEFAULT_MANTRA.devanagari;
+        transEl.style.display = "block";
+        transEl.textContent = DEFAULT_MANTRA.translit;
+        meanEl.textContent = customMeaning || DEFAULT_MANTRA.meaning;
+      }
+    }
+
+    function resetVisualPortal() {
+      if (customImageObjectUrl) {
+        URL.revokeObjectURL(customImageObjectUrl);
+        customImageObjectUrl = null;
+      }
+      document.getElementById("customImageInput").value = "";
+      document.getElementById("customVerseInput").value = "";
+      document.getElementById("customMeaningInput").value = "";
+
+      const canvas = document.getElementById("torusCanvas");
+      const img = document.getElementById("customVisualImg");
+      img.style.display = "none";
+      img.src = "";
+      canvas.style.display = "block";
+
+      applyCustomText();
+      if (!illusionRunning) {
+        illusionRunning = true;
+        document.getElementById("illusionMotionBtn").textContent = "Pause Loop";
+      }
+      renderCosmicTorusFrame();
+      document.getElementById("statusBar").textContent = "Restored default Cosmic Torus Illusion & Ṛgveda 10.136.4";
+    }
+
+    // === 3. 72 MELAKARTA RAGAS & CHAKRAS ===
     const CHAKRAS = [
       "Indu", "Netra", "Agni", "Veda", "Bana", "Rutu",
       "Rishi", "Vasu", "Brahma", "Disi", "Rudra", "Aditya"
@@ -696,7 +992,7 @@
       };
     }
 
-    // === 3. SHRUTI, VOLUME MIXER & LICENSE STATE ===
+    // === 4. SHRUTI, VOLUME MIXER & LICENSE STATE ===
     let shrutiMode = "fixed";
     let selectedTonicHz = 146.83;
     let currentPersonalSonic = computePersonalSonicShruti(52, 111652);
@@ -707,7 +1003,6 @@
       const info = getRagaDetails(ragaNum);
       currentPersonalSonic = computePersonalSonicShruti(ragaNum, rawNum);
 
-      // Keep Personal Shruti button label & live frequency synced with input
       const pBtn = document.getElementById("personalShrutiBtn");
       pBtn.dataset.hz = String(currentPersonalSonic.tonicHz);
       pBtn.innerHTML = `Personal<br/>${currentPersonalSonic.tonicHz} Hz`;
@@ -825,13 +1120,13 @@
       }
     }
 
-    // === 4. VOICE-GUIDED MEDITATION ENGINE ===
+    // === 5. VOICE-GUIDED MEDITATION ENGINE ===
     let guidanceTimers = [];
 
     const GUIDANCE_SCRIPT = [
-      { delaySec: 1, text: "Sit or lie down in a comfortable, relaxed position. Gently close your eyes." },
-      { delaySec: 16, text: "Observe your natural breath... inhale slowly... and exhale any tension from your shoulders." },
-      { delaySec: 36, text: "Now flow effortlessly with the warm violin swells and the resonance of your birth raga." },
+      { delaySec: 1, text: "Sit or lie down in a comfortable, relaxed position. Softly focus on the center point, or gently close your eyes." },
+      { delaySec: 18, text: "Observe your natural breath... inhale slowly... and exhale any tension from your shoulders." },
+      { delaySec: 38, text: "Now flow effortlessly with the warm violin swells and the resonance of your birth raga." },
       { delaySec: 90, text: "If your mind wanders, softly return your awareness to the root Sa drone and your breath." },
       { delaySec: 180, text: "Let every swara dissolve stress, anchoring you in deep stillness." }
     ];
@@ -889,7 +1184,7 @@
       }
     }
 
-    // === 5. CLIENT WEB AUDIO ENGINE (VIOLIN PEDAL SA + MULTI-INSTRUMENT + SYMPHONY + AMBIENT BG) ===
+    // === 6. CLIENT WEB AUDIO ENGINE ===
     function stopAllAudio() {
       isPlaying = false;
       activeTimers.forEach(id => clearTimeout(id));
@@ -1201,10 +1496,9 @@
         tillana:  { choices: [0.32, 0.32, 0.45, 0.60], hold: 0.75, glide: 0.08, beatMs: 450 }
       }[mood] || { choices: [0.55, 0.75, 1.25], hold: 1.4, glide: 0.18, beatMs: 780 };
 
-      // 1. Tanpura Drone (Sa + Pa + Upper Sa) on Instrument Bus
       [1, 1.5, 2].forEach((ratio, idx) => {
         const osc = audioCtx.createOscillator();
-        const filter = audioCtx.createBiquadFilter();
+        const filter = ctxFilter = audioCtx.createBiquadFilter();
         const gain = audioCtx.createGain();
         osc.type = "sawtooth";
         osc.frequency.value = selectedTonicHz * ratio;
@@ -1215,10 +1509,8 @@
         osc.start();
       });
 
-      // 2. Ambient Background / Binaural Layer on Background Bus
       startBackgroundLayer(audioCtx, bgBusGain, bgMode, selectedTonicHz);
 
-      // 3. Selected Instrument(s) / Soothing Violin-Pedal Symphony on Instrument Bus
       const { motif, nextRand } = buildSeededMotif(rawName, scale.length);
 
       if (instrument === "tanpura_only") {
@@ -1242,12 +1534,11 @@
         schedulePercussionVoice(audioCtx, instBusGain, "mridangam", moodConfig.beatMs * 2, 0.055, true);
       }
 
-      // 4. Voice Guidance & Meditation Timer
       scheduleVoiceGuidance();
       startSessionTimer();
     }
 
-    // === 6. 5-LEVEL MEDITATION JOURNEY TRACKER ===
+    // === 7. 5-LEVEL MEDITATION JOURNEY TRACKER ===
     const JOURNEY_KEY = "katapayadi_meditation_journey_v1";
     let selectedJourneyLvl = 1;
     let timerInterval = null;
@@ -1386,7 +1677,7 @@
       document.getElementById("statusBar").textContent = `Session Complete! +${minutesCompleted} mins logged to your Meditation Journey.`;
     }
 
-    // === 7. SERVER DOWNLOADS (RENDER FASTAPI) ===
+    // === 8. SERVER DOWNLOADS (RENDER FASTAPI) ===
     async function downloadServerFile(apiPath, filename, btn) {
       const origText = btn.textContent;
       const status = document.getElementById("statusBar");
@@ -1446,6 +1737,7 @@
     refreshProBadge();
     renderJourneyUI();
     resetSessionTimer();
+    renderCosmicTorusFrame();
   </script>
 </body>
 </html>
