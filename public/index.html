@@ -29,7 +29,7 @@
     }
     .container {
       width: 100%;
-      max-width: 740px;
+      max-width: 750px;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 16px;
@@ -95,21 +95,23 @@
       grid-template-columns: 1fr 1fr;
       gap: 0.9rem;
     }
-    @media (max-width: 580px) { .row { grid-template-columns: 1fr; } }
+    @media (max-width: 600px) { .row { grid-template-columns: 1fr; } }
     .shruti-group {
-      display: flex;
-      gap: 0.45rem;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.38rem;
     }
     .shruti-btn {
-      flex: 1;
       background: var(--card-alt);
       border: 1px solid var(--border);
       color: var(--muted);
-      padding: 0.65rem 0.4rem;
+      padding: 0.55rem 0.3rem;
       border-radius: 10px;
-      font-size: 0.82rem;
+      font-size: 0.76rem;
+      line-height: 1.25;
       cursor: pointer;
       transition: all 0.15s;
+      text-align: center;
     }
     .shruti-btn.active {
       border-color: var(--gold);
@@ -188,6 +190,12 @@
       font-size: 0.95rem;
       letter-spacing: 0.08em;
       margin-top: 0.35rem;
+    }
+    .sonic-info {
+      font-size: 0.82rem;
+      color: var(--success);
+      margin-top: 0.45rem;
+      line-height: 1.35;
     }
     .guidance-bar {
       display: flex;
@@ -365,23 +373,24 @@
     <header>
       <div>
         <h1>AkṣaraNāda अक्षरनाद | Kaṭapayādi Melakarta Raga</h1>
-        <p class="subtitle">Multi-script Kaṭapayādi decoding into Carnatic Melakarta instruments, Violin Sa pedal symphony, ambient soundscapes, and guided meditation.</p>
+        <p class="subtitle">Multi-script Kaṭapayādi decoding into Personal Sonic Shruti, Violin Sa pedal symphony, ambient soundscapes, and guided meditation.</p>
       </div>
       <button id="proBadgeBtn" class="badge-btn" type="button" onclick="openLicenseModal()">Unlock Pro</button>
     </header>
 
     <div class="field">
       <label for="nameInput">Name or Birth Date (YYYY-MM-DD)</label>
-      <input id="nameInput" type="text" value="Ananya" placeholder="e.g., Ananya, प्रशान्त, ಶಂಕರ, 1995-08-15" oninput="updateRagaDisplay()" />
+      <input id="nameInput" type="text" value="प्रशान्त उपाध्याय" placeholder="e.g., प्रशान्त उपाध्याय, Ananya, ಶಂಕರ, 1995-08-15" oninput="updateRagaDisplay()" />
     </div>
 
     <div class="row">
       <div class="field">
         <label>Shruti (Tonic Pitch)</label>
         <div class="shruti-group">
-          <button type="button" class="shruti-btn" data-hz="138.59" onclick="selectShruti(this)">C# (138.6 Hz)</button>
-          <button type="button" class="shruti-btn active" data-hz="146.83" onclick="selectShruti(this)">D (146.8 Hz)</button>
-          <button type="button" class="shruti-btn" data-hz="164.81" onclick="selectShruti(this)">E (164.8 Hz)</button>
+          <button type="button" class="shruti-btn" data-mode="fixed" data-hz="138.59" onclick="selectShruti(this)">C#<br/>138.6 Hz</button>
+          <button type="button" class="shruti-btn active" data-mode="fixed" data-hz="146.83" onclick="selectShruti(this)">D<br/>146.8 Hz</button>
+          <button type="button" class="shruti-btn" data-mode="fixed" data-hz="164.81" onclick="selectShruti(this)">E<br/>164.8 Hz</button>
+          <button type="button" id="personalShrutiBtn" class="shruti-btn" data-mode="personal" data-hz="208.0" onclick="selectShruti(this)">Personal<br/>208 Hz</button>
         </div>
       </div>
 
@@ -456,10 +465,11 @@
     </div>
 
     <div class="raga-card">
-      <div id="chakraLabel" class="chakra-tag">Chakra 1 • Indu</div>
-      <div id="ragaTitle" class="raga-title">Raga #1 — Kanakangi</div>
-      <div id="swaraLabel" class="swaras">S R1 G1 M1 P D1 N1 S'</div>
-      <div id="breakdownDisplay" style="color: var(--muted); font-size: 0.88rem; margin-top: 0.45rem;">Kaṭapayādi: n:0 → n:0 → y:1 | Reversed: 100</div>
+      <div id="chakraLabel" class="chakra-tag">Chakra 9 • Brahma</div>
+      <div id="ragaTitle" class="raga-title">Raga #52 — Ramapriya</div>
+      <div id="swaraLabel" class="swaras">S R1 G3 M2 P D2 N2 S'</div>
+      <div id="breakdownDisplay" style="color: var(--muted); font-size: 0.88rem; margin-top: 0.45rem;">Kaṭapayādi: र:2 → शा:5 → त:6 → पा:1 → ध्या:1 → य:1 | Reversed: 111652</div>
+      <div id="sonicShrutiDisplay" class="sonic-info">Personal Sonic Shruti: 52 × 2¹² = 212,992 Hz → Folded Audible Octaves: 104 Hz • 208 Hz (Sa) • 416 Hz • 832 Hz • 1,664 Hz</div>
     </div>
 
     <div class="guidance-bar">
@@ -587,7 +597,7 @@
 
     function decodeKatapayadi(input) {
       const cleaned = (input || "").trim();
-      if (!cleaned) return { ragaNum: 29, breakdownText: "Default: #29" };
+      if (!cleaned) return { ragaNum: 29, rawNum: 29, breakdownText: "Default: #29" };
 
       const digitsOnly = cleaned.replace(/\D/g, "");
       if (digitsOnly && digitsOnly.length === cleaned.replace(/[\s\-/.]/g, "").length) {
@@ -595,6 +605,7 @@
         const ragaNum = ((rawNum - 1) % 72) + 1;
         return {
           ragaNum,
+          rawNum,
           breakdownText: `Digits: ${digitsOnly.split("").join(" → ")} | Value: ${rawNum}`
         };
       }
@@ -631,7 +642,7 @@
         }
       }
 
-      if (!breakdown.length) return { ragaNum: 29, breakdownText: "Default: #29" };
+      if (!breakdown.length) return { ragaNum: 29, rawNum: 29, breakdownText: "Default: #29" };
 
       const reversedDigits = breakdown.slice().reverse().map(([, v]) => v).join("");
       const rawNum = parseInt(reversedDigits, 10);
@@ -639,7 +650,24 @@
       const chips = breakdown.map(([c, v]) => `${c}:${v}`).join(" → ");
       return {
         ragaNum,
-        breakdownText: `Kaṭapayādi: ${chips} | Reversed: ${rawNum}`
+        rawNum,
+        breakdownText: `Kaṭapayādi: ${chips} | Reversed: ${rawNum.toLocaleString()}`
+      };
+    }
+
+    function computePersonalSonicShruti(ragaNum, rawNum) {
+      const fullCycles = Math.floor(rawNum / 72);
+      const twelfthOctaveHz = ragaNum * 4096;
+      let tonicHz = ragaNum;
+      while (tonicHz < 110) {
+        tonicHz *= 2;
+      }
+      const octaves = [0.5, 1, 2, 4, 8].map(m => Number((tonicHz * m).toFixed(2)));
+      return {
+        fullCycles,
+        twelfthOctaveHz,
+        tonicHz: Number(tonicHz.toFixed(2)),
+        octaves
       };
     }
 
@@ -668,18 +696,38 @@
       };
     }
 
+    // === 3. SHRUTI, VOLUME MIXER & LICENSE STATE ===
+    let shrutiMode = "fixed";
+    let selectedTonicHz = 146.83;
+    let currentPersonalSonic = computePersonalSonicShruti(52, 111652);
+
     function updateRagaDisplay() {
       const val = document.getElementById("nameInput").value;
-      const { ragaNum, breakdownText } = decodeKatapayadi(val);
+      const { ragaNum, rawNum, breakdownText } = decodeKatapayadi(val);
       const info = getRagaDetails(ragaNum);
+      currentPersonalSonic = computePersonalSonicShruti(ragaNum, rawNum);
+
+      // Keep Personal Shruti button label & live frequency synced with input
+      const pBtn = document.getElementById("personalShrutiBtn");
+      pBtn.dataset.hz = String(currentPersonalSonic.tonicHz);
+      pBtn.innerHTML = `Personal<br/>${currentPersonalSonic.tonicHz} Hz`;
+
+      if (shrutiMode === "personal") {
+        selectedTonicHz = currentPersonalSonic.tonicHz;
+      }
+
       document.getElementById("chakraLabel").textContent = `Chakra ${info.chakraNumber} • ${info.chakraName}`;
       document.getElementById("ragaTitle").textContent = `Raga #${info.number} — ${info.name}`;
       document.getElementById("swaraLabel").textContent = info.swaraText;
       document.getElementById("breakdownDisplay").textContent = breakdownText;
+
+      const octText = currentPersonalSonic.octaves
+        .map(hz => hz === currentPersonalSonic.tonicHz ? `${hz} Hz (Sa)` : `${hz} Hz`)
+        .join(" • ");
+      document.getElementById("sonicShrutiDisplay").textContent =
+        `Personal Sonic Shruti: ${ragaNum} × 2¹² = ${currentPersonalSonic.twelfthOctaveHz.toLocaleString()} Hz → Folded Octaves: ${octText}`;
     }
 
-    // === 3. SHRUTI, VOLUME MIXER & LICENSE STATE ===
-    let selectedTonicHz = 146.83;
     let instGainVal = 0.85;
     let bgGainVal = 0.75;
     let voiceGainVal = 0.90;
@@ -716,7 +764,16 @@
     function selectShruti(btn) {
       document.querySelectorAll(".shruti-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
-      selectedTonicHz = parseFloat(btn.dataset.hz);
+      shrutiMode = btn.dataset.mode || "fixed";
+      if (shrutiMode === "personal") {
+        selectedTonicHz = currentPersonalSonic.tonicHz;
+      } else {
+        selectedTonicHz = parseFloat(btn.dataset.hz);
+      }
+      document.getElementById("statusBar").textContent =
+        shrutiMode === "personal"
+          ? `Personal Sonic Shruti active (${selectedTonicHz} Hz derived from Raga remainder)`
+          : `Fixed Shruti selected (${selectedTonicHz} Hz)`;
     }
 
     function refreshProBadge() {
@@ -875,8 +932,6 @@
     }
 
     function startViolinPedalSa(ctx, dest, tonicHz, padLevel) {
-      // Continuous Violin Sustains (Pedal Tones):
-      // Long, breathing bowed-string swells holding only the root note (Sa)
       const voices = [
         { freq: tonicHz * 0.9985, lfoHz: 0.09, baseGain: padLevel * 0.55 },
         { freq: tonicHz * 1.0015, lfoHz: 0.13, baseGain: padLevel * 0.55 },
@@ -893,14 +948,12 @@
         osc.type = "sawtooth";
         osc.frequency.value = v.freq;
 
-        // Warm lowpass filter to shape rich bowed-string warmth without harsh upper partials
         filter.type = "lowpass";
         filter.frequency.value = 680;
         filter.Q.value = 0.7;
 
         swellGain.gain.value = v.baseGain * 0.65;
 
-        // Slow asynchronous breathing swell LFO
         lfo.type = "sine";
         lfo.frequency.value = v.lfoHz;
         lfoDepth.gain.value = v.baseGain * 0.45;
@@ -1073,7 +1126,6 @@
         if (!isPlaying || !audioCtx) return;
         const step = beat % 8;
 
-        // In soothing orchestral modes, play gentle accents only on Sam (0) and Khali/Arudi (4, 6)
         if (!softOrchestral || [0, 4, 6].includes(step)) {
           const now = ctx.currentTime;
 
@@ -1123,7 +1175,6 @@
       document.getElementById("playBtn").textContent = "Stop Soundscape";
       audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 
-      // Separate gain buses for independent real-time volume control
       instBusGain = audioCtx.createGain();
       instBusGain.gain.value = instGainVal;
       instBusGain.connect(audioCtx.destination);
@@ -1133,8 +1184,12 @@
       bgBusGain.connect(audioCtx.destination);
 
       const rawName = document.getElementById("nameInput").value.trim() || "Ananya";
-      const { ragaNum } = decodeKatapayadi(rawName);
+      const { ragaNum, rawNum } = decodeKatapayadi(rawName);
       const raga = getRagaDetails(ragaNum);
+      if (shrutiMode === "personal") {
+        selectedTonicHz = computePersonalSonicShruti(ragaNum, rawNum).tonicHz;
+      }
+
       const scale = raga.semitones;
       const instrument = document.getElementById("instrumentSelect").value;
       const bgMode = document.getElementById("bgSelect").value;
@@ -1146,7 +1201,7 @@
         tillana:  { choices: [0.32, 0.32, 0.45, 0.60], hold: 0.75, glide: 0.08, beatMs: 450 }
       }[mood] || { choices: [0.55, 0.75, 1.25], hold: 1.4, glide: 0.18, beatMs: 780 };
 
-      // 1. Always start Tanpura Drone (Sa + Pa + Upper Sa) on Instrument Bus
+      // 1. Tanpura Drone (Sa + Pa + Upper Sa) on Instrument Bus
       [1, 1.5, 2].forEach((ratio, idx) => {
         const osc = audioCtx.createOscillator();
         const filter = audioCtx.createBiquadFilter();
@@ -1160,10 +1215,10 @@
         osc.start();
       });
 
-      // 2. Start Ambient Background / Binaural Layer on Background Bus
+      // 2. Ambient Background / Binaural Layer on Background Bus
       startBackgroundLayer(audioCtx, bgBusGain, bgMode, selectedTonicHz);
 
-      // 3. Start Selected Instrument(s) / Soothing Violin-Pedal Symphony on Instrument Bus
+      // 3. Selected Instrument(s) / Soothing Violin-Pedal Symphony on Instrument Bus
       const { motif, nextRand } = buildSeededMotif(rawName, scale.length);
 
       if (instrument === "tanpura_only") {
@@ -1187,7 +1242,7 @@
         schedulePercussionVoice(audioCtx, instBusGain, "mridangam", moodConfig.beatMs * 2, 0.055, true);
       }
 
-      // 4. Start Voice Guidance & Meditation Timer
+      // 4. Voice Guidance & Meditation Timer
       scheduleVoiceGuidance();
       startSessionTimer();
     }
@@ -1257,6 +1312,7 @@
         bgEl.value = "rain";
         moodEl.value = "alapana";
       } else if (selectedJourneyLvl === 5) {
+        selectShruti(document.getElementById("personalShrutiBtn"));
         instEl.value = "symphony";
         bgEl.value = hasPro ? "theta_meditation" : "river";
         moodEl.value = "alapana";
@@ -1346,6 +1402,7 @@
 
       const params = new URLSearchParams({ q: textInput });
       if (apiPath === "/api/audio") {
+        params.set("shruti_mode", shrutiMode);
         params.set("base_hz", String(selectedTonicHz));
         params.set("duration", licenseKey ? "60" : "30");
         params.set("binaural", bgMode);
