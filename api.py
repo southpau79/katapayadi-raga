@@ -1,8 +1,8 @@
 """
-FastAPI Backend for Katapayadi Raga Engine v4.1
-Exposes REST endpoints for decoding Raga names, synthesizing multi-instrument &
-symphony WAV soundscapes with Violin Pedal Sa sustains, ambient/binaural layers,
-independent bus volume mixing, Story cards, and HMAC Pro license verification.
+FastAPI Backend for Katapayadi Raga Engine v4.2
+Exposes REST endpoints for decoding Raga names, deriving Personal Sonic Shruti
+octaves, synthesizing multi-instrument & symphony WAV soundscapes, generating
+Story cards, and verifying HMAC Pro license keys.
 """
 
 from fastapi import FastAPI, HTTPException, Query
@@ -12,12 +12,13 @@ from pydantic import BaseModel
 from raga_engine import (
     decode_katapayadi,
     get_raga_details,
+    compute_personal_sonic_shruti,
     synthesize_soundscape,
     generate_story_card,
     verify_license_key,
 )
 
-app = FastAPI(title="Kaṭapayādi Melakarta Raga API", version="2.1.0")
+app = FastAPI(title="Kaṭapayādi Melakarta Raga API", version="2.2.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -34,7 +35,7 @@ class LicenseRequest(BaseModel):
 
 @app.get("/")
 def root():
-    return {"service": "Kaṭapayādi Melakarta Raga API", "version": "2.1.0", "status": "ok"}
+    return {"service": "Kaṭapayādi Melakarta Raga API", "version": "2.2.0", "status": "ok"}
 
 
 @app.get("/health")
@@ -52,18 +53,21 @@ def verify_license(body: LicenseRequest):
 def get_raga_metadata(q: str = Query(..., description="Name or birth date")):
     raga_num, breakdown, raw_val = decode_katapayadi(q)
     raga = get_raga_details(raga_num)
+    sonic_shruti = compute_personal_sonic_shruti(raga_num, raw_val)
     return {
         "input": q,
         "katapayadi_breakdown": [{"token": c, "digit": v} for c, v in breakdown],
         "reversed_number": raw_val,
         "raga": raga,
+        "personal_sonic_shruti": sonic_shruti,
     }
 
 
 @app.get("/api/audio")
 def stream_raga_audio(
     q: str = Query(..., description="Name or birth date"),
-    base_hz: float = Query(146.83, ge=50.0, le=880.0, description="Tonic frequency in Hz"),
+    shruti_mode: str = Query("fixed", pattern="^(fixed|personal)$", description="Fixed pitch or Personal Sonic Shruti"),
+    base_hz: float = Query(146.83, ge=50.0, le=880.0, description="Tonic frequency in Hz (used when shruti_mode=fixed)"),
     duration: int = Query(30, ge=5, le=120, description="Duration in seconds"),
     binaural: str = Query(
         "none",
@@ -94,9 +98,16 @@ def stream_raga_audio(
 
     raga_num, _, raw_val = decode_katapayadi(q)
     raga = get_raga_details(raga_num)
+
+    if shruti_mode == "personal":
+        sonic = compute_personal_sonic_shruti(raga_num, raw_val)
+        effective_hz = sonic["tonic_hz"]
+    else:
+        effective_hz = base_hz
+
     wav_io = synthesize_soundscape(
         scale=raga["scale"],
-        base_hz=base_hz,
+        base_hz=effective_hz,
         duration_sec=duration,
         binaural_mode=binaural,
         mood=mood,
