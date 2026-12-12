@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AkṣaraNāda अक्षरनाद | Kaṭapayādi Melakarta Raga Wellness Sanctuary</title>
+  <title>Kaṭapayādi Melakarta Raga Wellness Sanctuary</title>
   <style>
     :root {
       --bg: #0c0e14;
@@ -71,6 +71,13 @@
       border-color: var(--success);
     }
     .field { margin-bottom: 1rem; }
+    .label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.4rem;
+    }
     label {
       display: block;
       font-size: 0.76rem;
@@ -78,6 +85,18 @@
       letter-spacing: 0.06em;
       color: var(--muted);
       margin-bottom: 0.4rem;
+    }
+    .label-row label { margin-bottom: 0; }
+    .char-counter {
+      font-size: 0.74rem;
+      font-family: "Courier New", monospace;
+      color: var(--muted);
+    }
+    .field-caption {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 0.35rem;
+      line-height: 1.35;
     }
     input[type="text"], textarea, select {
       width: 100%;
@@ -172,6 +191,7 @@
       border-radius: 12px;
       padding: 1.15rem;
       margin: 1rem 0;
+      overflow: hidden;
     }
     .chakra-tag {
       font-size: 0.75rem;
@@ -192,14 +212,79 @@
       letter-spacing: 0.08em;
       margin-top: 0.35rem;
     }
+    .breakdown-box {
+      margin-top: 0.65rem;
+      padding: 0.65rem 0.8rem;
+      background: #080a10;
+      border: 1px solid #1e2433;
+      border-radius: 8px;
+      color: var(--muted);
+      font-size: 0.82rem;
+      line-height: 1.48;
+      max-height: 92px;
+      overflow-y: auto;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    .reversed-pill {
+      margin-top: 0.5rem;
+      padding: 0.45rem 0.75rem;
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 8px;
+      font-family: "Courier New", monospace;
+      font-size: 0.8rem;
+      color: var(--accent);
+      max-height: 58px;
+      overflow-y: auto;
+      overflow-wrap: anywhere;
+      word-break: break-all;
+    }
     .sonic-info {
       font-size: 0.82rem;
       color: var(--success);
-      margin-top: 0.45rem;
-      line-height: 1.35;
+      margin-top: 0.55rem;
+      line-height: 1.38;
+    }
+    .pattern-box {
+      margin-top: 0.65rem;
+      padding: 0.65rem 0.8rem;
+      background: rgba(229, 184, 75, 0.07);
+      border: 1px solid rgba(229, 184, 75, 0.28);
+      border-radius: 8px;
+      font-size: 0.8rem;
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .pattern-header {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--gold);
+      font-weight: 700;
+      margin-bottom: 0.3rem;
+    }
+    .pattern-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 0.3rem;
+    }
+    .p-tag {
+      background: #151924;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.22rem 0.55rem;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      text-decoration: none;
+    }
+    .p-tag:hover {
+      border-color: var(--gold);
+      color: var(--gold);
     }
 
-    /* Visual Focus Portal (Smooth 3D Torus Shader + Mantra Overlay) */
+    /* Visual Focus Portal */
     .visual-portal {
       background: var(--card-alt);
       border: 1px solid var(--border);
@@ -488,14 +573,18 @@
     <header>
       <div>
         <h1>AkṣaraNāda अक्षरनाद | Kaṭapayādi Melakarta Raga</h1>
-        <p class="subtitle">Multi-script Kaṭapayādi decoding into Personal Sonic Shruti, Prāṇāyāma Violin Sa symphony, Trāṭaka optical focus, and guided meditation. Project by Prashant Upadhyaya, Bhagyashree Joshi & Vanishri Manjunath for PGD in Sanskrit Computational Linguisitics</p>
+        <p class="subtitle">Multi-script Kaṭapayādi decoding into Personal Sonic Shruti, Prāṇāyāma Violin Sa symphony, mathematical sequence analysis, and guided meditation. Project by Prashant Upadhyaya, Bhagyashree Joshi & Vanishri Manjunath for PGD in Sanskrit Computational Linguisitics</p>
       </div>
       <button id="proBadgeBtn" class="badge-btn" type="button" onclick="openLicenseModal()">Unlock Pro</button>
     </header>
 
     <div class="field">
-      <label for="nameInput">Name or Birth Date (YYYY-MM-DD)</label>
-      <input id="nameInput" type="text" value="प्रशान्त उपाध्याय" placeholder="e.g., प्रशान्त उपाध्याय, Ananya, ಶಂಕರ, 1995-08-15" oninput="updateRagaDisplay()" />
+      <div class="label-row">
+        <label for="nameInput">Name, Verse, or Birth Date (YYYY-MM-DD)</label>
+        <span id="charCounter" class="char-counter">17 / 2,000 chars</span>
+      </div>
+      <input id="nameInput" type="text" maxlength="2000" value="प्रशान्त उपाध्याय" placeholder="e.g., प्रशान्त उपाध्याय, Ananya, ಶಂಕರ, 1995-08-15" oninput="updateRagaDisplay()" />
+      <div class="field-caption">Character limit: up to <strong>2,000 characters</strong> (supports full Vedic sūktas, multi-line mantras, Roman ITRANS/HK, 5 Indic scripts, or numeric dates).</div>
     </div>
 
     <div class="row">
@@ -579,12 +668,22 @@
       </div>
     </div>
 
+    <!-- Raga, Contained Katapayadi Output & Mathematical Pattern Card -->
     <div class="raga-card">
       <div id="chakraLabel" class="chakra-tag">Chakra 9 • Brahma</div>
       <div id="ragaTitle" class="raga-title">Raga #52 — Ramapriya</div>
       <div id="swaraLabel" class="swaras">S R1 G3 M2 P D2 N2 S'</div>
-      <div id="breakdownDisplay" style="color: var(--muted); font-size: 0.88rem; margin-top: 0.45rem;">Kaṭapayādi: र:2 → शा:5 → त:6 → पा:1 → ध्या:1 → य:1 | Reversed: 111,652</div>
+
+      <div id="breakdownDisplay" class="breakdown-box">Kaṭapayādi: र:2 → शा:5 → त:6 → पा:1 → ध्या:1 → य:1</div>
+      <div id="reversedDisplay" class="reversed-pill">Reversed Value (6 digits): 111,652</div>
+
       <div id="sonicShrutiDisplay" class="sonic-info">Personal Sonic Shruti: 52 × 2¹² = 212,992 Hz → Folded Audible Octaves: 104 Hz • 208 Hz (Sa) • 416 Hz • 832 Hz • 1,664 Hz</div>
+
+      <div id="patternBox" class="pattern-box">
+        <div class="pattern-header">Mathematical Constants &amp; OEIS Sequence Identifier</div>
+        <div id="patternSummary" style="color: var(--muted);">Scanning mathematical constants (π, e, φ, Feigenbaum, Catalan) &amp; OEIS...</div>
+        <div id="patternTags" class="pattern-tags"></div>
+      </div>
     </div>
 
     <!-- Visual Focus Portal (Smooth 3D Torus Shader + Mantra + Custom Upload) -->
@@ -734,9 +833,7 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
 
       for (let py = 0; py < h; py++) {
         const ny = (py - cy) / (h * 0.5);
-        const yNorm = py / h; // 0 at top, 1 at bottom
-
-        // Central rising flared column profile matching Cosmic-travel.jpg
+        const yNorm = py / h;
         const pillarHalfW = 0.135 + 0.62 * Math.pow(Math.max(0, yNorm), 1.95);
 
         for (let px = 0; px < w; px++) {
@@ -744,14 +841,12 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
           const nx = (px - cx) / (w * 0.5);
 
           if (Math.abs(nx) < pillarHalfW && yNorm > 0.04) {
-            // Inside central ascending pillar: curved perspective bands flowing upward
             const u = nx / pillarHalfW;
             const arch = Math.sqrt(Math.max(0, 1 - u * u)) * 0.065;
             const depth = Math.pow(yNorm, 0.72) * 16.0 - arch * 12.0;
             bandCoord[idx] = depth;
             dirSign[idx] = 1.0;
           } else {
-            // Surrounding vaulted torus chamber: smooth hyperbolic/toroidal depth
             const r = Math.hypot(nx * 0.92, ny * 1.15);
             const theta = Math.atan2(ny, nx);
             const warp = 0.14 * Math.cos(theta * 2.0);
@@ -782,7 +877,6 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
       for (let i = 0; i < total; i++) {
         const phase = bandCoord[i] + dirSign[i] * illusionPhase;
         const s = Math.sin(phase * Math.PI);
-        // Anti-aliased smoothstep transition between deep obsidian (#0a0c12) and warm ivory (#f8fafc)
         const t = Math.max(0, Math.min(1, (s + 0.16) / 0.32));
         const smooth = t * t * (3 - 2 * t);
 
@@ -916,20 +1010,34 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
     };
     const VIRAMAS = new Set(["्", "್", "்", "్", "്"]);
 
+    // BigInt-safe Katapayadi decoder (preserves arbitrary digit length without float rounding)
     function decodeKatapayadi(input) {
       const cleaned = (input || "").trim();
-      if (!cleaned) return { ragaNum: 29, rawNum: 29, digits: [2, 9], breakdownText: "Default: #29" };
+      if (!cleaned) {
+        return {
+          ragaNum: 29,
+          rawNum: 29,
+          reversedStr: "29",
+          digits: [2, 9],
+          breakdownText: "Default: #29",
+          reversedText: "Reversed Value (2 digits): 29"
+        };
+      }
 
       const digitsOnly = cleaned.replace(/\D/g, "");
       if (digitsOnly && digitsOnly.length === cleaned.replace(/[\s\-/.]/g, "").length) {
-        const rawNum = parseInt(digitsOnly, 10);
-        const ragaNum = ((rawNum - 1) % 72) + 1;
+        const bigVal = BigInt(digitsOnly);
+        const ragaNum = Number(((bigVal - 1n) % 72n) + 1n);
+        const rawNum = Number(bigVal % 1000000000n);
         const digits = digitsOnly.split("").map(Number);
+        const formattedVal = digitsOnly.length <= 18 ? bigVal.toLocaleString() : digitsOnly;
         return {
           ragaNum,
           rawNum,
+          reversedStr: digitsOnly,
           digits,
-          breakdownText: `Digits: ${digitsOnly.split("").join(" → ")} | Value: ${rawNum}`
+          breakdownText: `Digits (${digitsOnly.length}): ${digitsOnly.split("").join(" → ")}`,
+          reversedText: `Numeric Value (${digitsOnly.length} digits): ${formattedVal}`
         };
       }
 
@@ -965,18 +1073,32 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
         }
       }
 
-      if (!breakdown.length) return { ragaNum: 29, rawNum: 29, digits: [2, 9], breakdownText: "Default: #29" };
+      if (!breakdown.length) {
+        return {
+          ragaNum: 29,
+          rawNum: 29,
+          reversedStr: "29",
+          digits: [2, 9],
+          breakdownText: "Default: #29",
+          reversedText: "Reversed Value (2 digits): 29"
+        };
+      }
 
       const digits = breakdown.map(([, v]) => v);
-      const reversedDigits = digits.slice().reverse().join("");
-      const rawNum = parseInt(reversedDigits, 10);
-      const ragaNum = ((rawNum - 1) % 72) + 1;
+      const reversedStr = digits.slice().reverse().join("");
+      const bigVal = BigInt(reversedStr);
+      const ragaNum = Number(((bigVal - 1n) % 72n) + 1n);
+      const rawNum = Number(bigVal % 1000000000n);
       const chips = breakdown.map(([c, v]) => `${c}:${v}`).join(" → ");
+      const formattedVal = reversedStr.length <= 18 ? bigVal.toLocaleString() : reversedStr;
+
       return {
         ragaNum,
         rawNum,
+        reversedStr,
         digits,
-        breakdownText: `Kaṭapayādi: ${chips} | Reversed: ${rawNum.toLocaleString()}`
+        breakdownText: `Kaṭapayādi (${breakdown.length} tokens): ${chips}`,
+        reversedText: `Reversed Value (${reversedStr.length} digits): ${formattedVal}`
       };
     }
 
@@ -1021,14 +1143,133 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
       };
     }
 
-    // === 4. SHRUTI, VOLUME MIXER & LICENSE STATE ===
+    // === 4. MULTI-PATTERN MATHEMATICAL & OEIS IDENTIFIER (CLIENT + FASTAPI/MPMATH) ===
+    const LOCAL_CONSTANTS = {
+      "Pi (π)": { oeis: "A000796", digits: "314159265358979323846264338327950288419716939937510" },
+      "Euler's e": { oeis: "A001113", digits: "271828182845904523536028747135266249775724709369995" },
+      "Golden Ratio (φ)": { oeis: "A001622", digits: "161803398874989484820458683436563811772030917980576" },
+      "Feigenbaum δ": { oeis: "A006890", digits: "466920160910299067185320382046620161725818557747576" },
+      "Feigenbaum α": { oeis: "A006891", digits: "250290787509589282228390287321821578638127137672714" },
+      "Catalan G": { oeis: "A006752", digits: "091596559417721901505460351493238411077414937428167" },
+      "√2": { oeis: "A002193", digits: "141421356237309504880168872420969807856967187537694" }
+    };
+
+    const LOCAL_SEQUENCES = [
+      { name: "Fibonacci", oeis: "A000045", terms: new Set(["13","21","34","55","89","144","233","377","610","987","1597","2584","4181","6765","10946","17711","28657","46368","75025","121393","196418","317811"]) },
+      { name: "Catalan Number", oeis: "A000108", terms: new Set(["14","42","132","429","1430","4862","16796","58786","208012","742900","2674440"]) },
+      { name: "Mandelbrot Period-2ⁿ", oeis: "A000079", terms: new Set(["16","32","64","128","256","512","1024","2048","4096","8192","16384","32768","65536"]) }
+    ];
+
+    let patternFetchTimer = null;
+
+    function detectLocalPatterns(reversedStr) {
+      const tags = [];
+      for (const seq of LOCAL_SEQUENCES) {
+        if (seq.terms.has(reversedStr)) {
+          tags.push({ label: `${seq.name} (${seq.oeis})`, url: `https://oeis.org/${seq.oeis}` });
+        }
+      }
+      if (reversedStr.length >= 2 && reversedStr === reversedStr.split("").reverse().join("")) {
+        tags.push({ label: "Palindrome (A002113)", url: "https://oeis.org/A002113" });
+      }
+      for (const [cName, meta] of Object.entries(LOCAL_CONSTANTS)) {
+        if (reversedStr.length >= 4 && reversedStr.length <= 16 && meta.digits.includes(reversedStr)) {
+          tags.push({ label: `${cName} prefix/fragment (${meta.oeis})`, url: `https://oeis.org/${meta.oeis}` });
+        } else if (reversedStr.length > 16) {
+          for (let i = 0; i <= reversedStr.length - 5; i++) {
+            const sub = reversedStr.slice(i, i + 5);
+            const pos = meta.digits.indexOf(sub);
+            if (pos !== -1) {
+              tags.push({ label: `${cName} digits [${sub}] @ #${pos + 1} (${meta.oeis})`, url: `https://oeis.org/${meta.oeis}` });
+              break;
+            }
+          }
+        }
+      }
+      return tags;
+    }
+
+    function renderPatternTags(tags, summaryText) {
+      const summaryEl = document.getElementById("patternSummary");
+      const tagsEl = document.getElementById("patternTags");
+      summaryEl.textContent = summaryText;
+      tagsEl.innerHTML = "";
+      tags.forEach(t => {
+        const a = document.createElement("a");
+        a.className = "p-tag";
+        a.href = t.url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.textContent = t.label;
+        tagsEl.appendChild(a);
+      });
+    }
+
+    function scheduleRemotePatternLookup(inputText, localTags) {
+      clearTimeout(patternFetchTimer);
+      patternFetchTimer = setTimeout(async () => {
+        try {
+          const res = await fetch(`${API_BASE_URL}/api/pattern?q=${encodeURIComponent(inputText)}`);
+          if (!res.ok) return;
+          const data = await res.json();
+          const merged = [...localTags];
+          const seen = new Set(merged.map(x => x.label));
+
+          (data.exact_matches || []).forEach(m => {
+            const lbl = `${m.name} (${m.oeis})`;
+            if (!seen.has(lbl)) {
+              seen.add(lbl);
+              merged.push({ label: lbl, url: `https://oeis.org/${m.oeis}` });
+            }
+          });
+          (data.properties || []).forEach(p => {
+            const lbl = `${p.name} (${p.oeis})`;
+            if (!seen.has(lbl)) {
+              seen.add(lbl);
+              merged.push({ label: lbl, url: `https://oeis.org/${p.oeis}` });
+            }
+          });
+          (data.constant_substrings || []).forEach(c => {
+            const lbl = `${c.constant} [${c.fragment}] @ digit #${c.digit_offset} (${c.oeis})`;
+            if (!seen.has(lbl)) {
+              seen.add(lbl);
+              merged.push({ label: lbl, url: `https://oeis.org/${c.oeis}` });
+            }
+          });
+          (data.oeis_results || []).forEach(o => {
+            const shortName = o.name.length > 48 ? `${o.name.slice(0, 48)}...` : o.name;
+            const lbl = `OEIS ${o.id}: ${shortName}`;
+            if (!seen.has(lbl)) {
+              seen.add(lbl);
+              merged.push({ label: lbl, url: o.url });
+            }
+          });
+
+          if (merged.length > 0) {
+            renderPatternTags(merged, `Matched ${merged.length} mathematical / OEIS pattern(s) across ${data.digit_count} digits:`);
+          } else {
+            renderPatternTags(
+              [{ label: `Search "${data.reversed_digits.slice(0, 12)}" on OEIS ↗`, url: `https://oeis.org/search?q=${data.reversed_digits.slice(0, 12)}` }],
+              `Unique ${data.digit_count}-digit Katapayadi sequence (no exact constant prefix match).`
+            );
+          }
+        } catch {
+          // Keep local matches if backend is sleeping
+        }
+      }, 650);
+    }
+
+    // === 5. SHRUTI, VOLUME MIXER & LICENSE STATE ===
     let shrutiMode = "fixed";
     let selectedTonicHz = 146.83;
     let currentPersonalSonic = computePersonalSonicShruti(52, 111652);
 
     function updateRagaDisplay() {
-      const val = document.getElementById("nameInput").value;
-      const { ragaNum, rawNum, breakdownText } = decodeKatapayadi(val);
+      const inputEl = document.getElementById("nameInput");
+      const val = inputEl.value;
+      document.getElementById("charCounter").textContent = `${val.length.toLocaleString()} / 2,000 chars`;
+
+      const { ragaNum, rawNum, reversedStr, breakdownText, reversedText } = decodeKatapayadi(val);
       const info = getRagaDetails(ragaNum);
       currentPersonalSonic = computePersonalSonicShruti(ragaNum, rawNum);
 
@@ -1044,12 +1285,22 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
       document.getElementById("ragaTitle").textContent = `Raga #${info.number} — ${info.name}`;
       document.getElementById("swaraLabel").textContent = info.swaraText;
       document.getElementById("breakdownDisplay").textContent = breakdownText;
+      document.getElementById("reversedDisplay").textContent = reversedText;
 
       const octText = currentPersonalSonic.octaves
         .map(hz => hz === currentPersonalSonic.tonicHz ? `${hz} Hz (Sa)` : `${hz} Hz`)
         .join(" • ");
       document.getElementById("sonicShrutiDisplay").textContent =
         `Personal Sonic Shruti: ${ragaNum} × 2¹² = ${currentPersonalSonic.twelfthOctaveHz.toLocaleString()} Hz → Folded Octaves: ${octText}`;
+
+      const localTags = detectLocalPatterns(reversedStr);
+      renderPatternTags(
+        localTags,
+        localTags.length
+          ? `Detected ${localTags.length} local mathematical pattern(s) — querying mpmath & OEIS API...`
+          : "Querying mpmath high-precision constants & OEIS API..."
+      );
+      scheduleRemotePatternLookup(val.trim() || "Ananya", localTags);
     }
 
     let instGainVal = 0.85;
@@ -1149,7 +1400,7 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
       }
     }
 
-    // === 5. VOICE-GUIDED MEDITATION ENGINE ===
+    // === 6. VOICE-GUIDED MEDITATION ENGINE ===
     let guidanceTimers = [];
 
     const GUIDANCE_SCRIPT = [
@@ -1213,7 +1464,7 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
       }
     }
 
-    // === 6. CLIENT WEB AUDIO ENGINE (CARNATIC SANCHARA + KAMPITA GAMAKA + 0.1 HZ PRANAYAMA VIOLIN SA) ===
+    // === 7. CLIENT WEB AUDIO ENGINE ===
     function stopAllAudio() {
       isPlaying = false;
       activeTimers.forEach(id => clearTimeout(id));
@@ -1240,16 +1491,14 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
         return seed / 4294967296;
       };
 
-      // 1. Open with the user's Katapayadi digits mapped onto scale degrees (Pallavi hook)
       const motif = [0];
       if (katapayadiDigits && katapayadiDigits.length) {
         for (const d of katapayadiDigits.slice(0, 8)) {
           motif.push(d % scaleLength);
         }
-        motif.push(0); // Resolve signature name motif back to Sa
+        motif.push(0);
       }
 
-      // 2. Stepwise Arohana (ascent) and Avarohana (descent) phrases resting on Nyasa swaras
       let pos = 0;
       let dir = 1;
       for (let i = 0; i < 20; i++) {
@@ -1266,7 +1515,6 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
         }
         motif.push(pos);
         if (i % 4 === 3) {
-          // Nyasa resting cadence on Sa (0), Ga (2), Pa (4), or Tara Sa (7)
           const nyasaChoices = [0, 2, 4, 7];
           const nyasa = nyasaChoices[Math.floor(nextRand() * nyasaChoices.length)];
           motif.push(nyasa);
@@ -1278,7 +1526,6 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
     }
 
     function startViolinPedalSa(ctx, dest, tonicHz, padLevel) {
-      // Continuous Violin Sustains paced to a 0.1 Hz Pranayama breathing swell (10s cycle)
       const voices = [
         { freq: tonicHz * 0.9985, lfoHz: 0.10, baseGain: padLevel * 0.58 },
         { freq: tonicHz * 1.0015, lfoHz: 0.10, baseGain: padLevel * 0.58 },
@@ -1438,7 +1685,6 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
           filter.frequency.value = 1900;
         }
 
-        // Jaru slide on Ga (2), Ma (3), and Ni (6)
         if (profile !== "santoor" && [2, 3, 6].includes(scalePos)) {
           const prevSemi = scale[Math.max(0, scalePos - 1)];
           const startFreq = selectedTonicHz * 2 * octaveMult * SEMITONE_RATIOS[prevSemi];
@@ -1448,7 +1694,6 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
           osc.frequency.setValueAtTime(targetFreq, now);
         }
 
-        // Authentic Kampita Gamaka oscillation on Gandharam (2) & Nishadam (6)
         let kampitaLfo = null;
         if (profile !== "santoor" && [2, 6].includes(scalePos)) {
           kampitaLfo = ctx.createOscillator();
@@ -1605,7 +1850,7 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
       startSessionTimer();
     }
 
-    // === 7. 5-LEVEL MEDITATION JOURNEY TRACKER ===
+    // === 8. 5-LEVEL MEDITATION JOURNEY TRACKER ===
     const JOURNEY_KEY = "katapayadi_meditation_journey_v1";
     let selectedJourneyLvl = 1;
     let timerInterval = null;
@@ -1744,7 +1989,7 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
       document.getElementById("statusBar").textContent = `Session Complete! +${minutesCompleted} mins logged to your Meditation Journey.`;
     }
 
-    // === 8. SERVER DOWNLOADS (RENDER FASTAPI) ===
+    // === 9. SERVER DOWNLOADS (RENDER FASTAPI) ===
     async function downloadServerFile(apiPath, filename, btn) {
       const origText = btn.textContent;
       const status = document.getElementById("statusBar");
