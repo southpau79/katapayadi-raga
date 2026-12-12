@@ -1,7 +1,8 @@
 """
-Katapayadi Sankhya & 72 Melakarta Raga Engine (v5.0)
+Katapayadi Sankhya & 72 Melakarta Raga Engine (v5.1)
 - Multi-script phonetic parsing (Roman ITRANS/HK, Devanagari, Kannada, Tamil, Telugu, Malayalam)
 - 72-Melakarta derivation & Personal Sonic Shruti octave-folding (R * 2^12 -> Mandra Sa)
+- High-precision mpmath mathematical constant & sequence identification
 - Syllable-derived Pallavi opening motif + Arohana/Avarohana Raga grammar
 - Kampita Gamaka oscillations, Karplus-Strong plucked string physical modeling (Sitar/Veena/Santoor),
   embouchure-shaped Bansuri Flute, and 0.1 Hz Pranayama-paced Violin Sa pedal sustains
@@ -10,8 +11,11 @@ Katapayadi Sankhya & 72 Melakarta Raga Engine (v5.0)
 import hashlib
 import hmac
 import io
+import math
 import os
 import re
+from functools import lru_cache
+import mpmath as mp
 import numpy as np
 from scipy.io.wavfile import write
 from scipy.signal import butter, lfilter
@@ -66,14 +70,14 @@ VIRAMAS = {'्', '್', '்', '్', '്'}
 def decode_katapayadi(user_input: str):
     cleaned = user_input.strip()
     if not cleaned:
-        return 29, [("Default", 29)], 29
+        return 29, [("Default", 29)], 29, "29"
 
     digits_only = re.sub(r"\D", "", cleaned)
     if digits_only and len(digits_only) == len(re.sub(r"[\s\-/.]", "", cleaned)):
         raw_num = int(digits_only)
         raga_idx = ((raw_num - 1) % 72) + 1
         breakdown = [(d, int(d)) for d in digits_only]
-        return raga_idx, breakdown, raw_num
+        return raga_idx, breakdown, raw_num, digits_only
 
     has_indic = any(ch in INDIC_CONSONANT_MAPS for ch in cleaned)
     breakdown = []
@@ -104,12 +108,154 @@ def decode_katapayadi(user_input: str):
                 i += 1
 
     if not breakdown:
-        return 29, [("Default", 29)], 29
+        return 29, [("Default", 29)], 29, "29"
 
     reversed_digits = "".join(str(val) for _, val in reversed(breakdown))
     raw_num = int(reversed_digits)
     raga_idx = ((raw_num - 1) % 72) + 1
-    return raga_idx, breakdown, raw_num
+    return raga_idx, breakdown, raw_num, reversed_digits
+
+
+@lru_cache(maxsize=1)
+def _get_mpmath_constant_banks() -> dict:
+    """Computes 600-digit decimal expansions of fundamental mathematical constants via mpmath."""
+    mp.mp.dps = 620
+
+    def digits_of(val) -> str:
+        s = mp.nstr(val, 605, strip_zeros=False)
+        return re.sub(r"\D", "", s)[:600]
+
+    # Feigenbaum delta and alpha (high-precision decimal expansions)
+    feigenbaum_delta = (
+        "4669201609102990671853203820466201617258185577475768632745651343004134330211314737138689744023948013"
+        "8171659848551898151344086271420279325223124429888908908599449354632367134115324817142199474556443658"
+    )
+    feigenbaum_alpha = (
+        "2502907875095892822283902873218215786381271376727149977336192056779235463179590206703299649746433834"
+        "1295952318699959656647154162888943918850469103247775101866196331572293326243227739945063636899573634"
+    )
+
+    return {
+        "Pi (π)": {"oeis": "A000796", "digits": digits_of(mp.pi)},
+        "Euler's e": {"oeis": "A001113", "digits": digits_of(mp.e)},
+        "Golden Ratio (φ)": {"oeis": "A001622", "digits": digits_of(mp.phi)},
+        "Catalan Constant (G)": {"oeis": "A006752", "digits": digits_of(mp.catalan)},
+        "Apéry's Constant ζ(3)": {"oeis": "A002117", "digits": digits_of(mp.zeta(3))},
+        "√2 (Pythagoras)": {"oeis": "A002193", "digits": digits_of(mp.sqrt(2))},
+        "ln(2)": {"oeis": "A002162", "digits": digits_of(mp.log(2))},
+        "Feigenbaum δ": {"oeis": "A006890", "digits": feigenbaum_delta},
+        "Feigenbaum α": {"oeis": "A006891", "digits": feigenbaum_alpha},
+    }
+
+
+def _is_fibonacci(n: int) -> bool:
+    if n < 0:
+        return False
+    a = 5 * n * n + 4
+    b = 5 * n * n - 4
+    sa = math.isqrt(a)
+    sb = math.isqrt(b)
+    return sa * sa == a or sb * sb == b
+
+
+def _is_catalan_number(n: int) -> bool:
+    if n < 1:
+        return False
+    c = 1
+    k = 0
+    while c < n:
+        c = c * 2 * (2 * k + 1) // (k + 2)
+        k += 1
+    return c == n
+
+
+def _is_prime_small(n: int) -> bool:
+    if n < 2 or n > 10 ** 12:
+        return False
+    if n % 2 == 0:
+        return n == 2
+    r = math.isqrt(n)
+    for d in range(3, r + 1, 2):
+        if n % d == 0:
+            return False
+    return True
+
+
+def identify_mathematical_patterns(reversed_str: str) -> dict:
+    """
+    Identifies exact sequence membership, number-theoretic properties, and
+    mpmath constant substring matches for a Katapayadi digit string.
+    """
+    digits = re.sub(r"\D", "", reversed_str or "")
+    if not digits:
+        return {
+            "exact_matches": [],
+            "constant_substrings": [],
+            "properties": [],
+            "oeis_query": "",
+        }
+
+    exact_matches = []
+    constant_substrings = []
+    properties = []
+
+    n = int(digits)
+    if _is_fibonacci(n):
+        exact_matches.append({"name": "Fibonacci Number", "oeis": "A000045"})
+    if _is_catalan_number(n):
+        exact_matches.append({"name": "Catalan Number", "oeis": "A000108"})
+    if n > 0 and (n & (n - 1)) == 0:
+        exact_matches.append({"name": "Power of 2 (Mandelbrot Period-2ⁿ)", "oeis": "A000079"})
+    if _is_prime_small(n):
+        properties.append({"name": "Prime Number", "oeis": "A000040"})
+    if len(digits) >= 2 and digits == digits[::-1]:
+        properties.append({"name": "Palindromic Number", "oeis": "A002113"})
+
+    banks = _get_mpmath_constant_banks()
+    for const_name, meta in banks.items():
+        seq_digits = meta["digits"]
+        oeis_id = meta["oeis"]
+        if 4 <= len(digits) <= 20 and digits in seq_digits:
+            offset = seq_digits.index(digits) + 1
+            constant_substrings.append({
+                "constant": const_name,
+                "fragment": digits,
+                "digit_offset": offset,
+                "oeis": oeis_id,
+            })
+        elif len(digits) > 20:
+            # Scan 6-digit (fallback 5-digit) windows across long texts like Vedic hymns
+            found = False
+            for win_len in (6, 5):
+                for idx in range(len(digits) - win_len + 1):
+                    frag = digits[idx:idx + win_len]
+                    pos = seq_digits.find(frag)
+                    if pos != -1:
+                        constant_substrings.append({
+                            "constant": const_name,
+                            "fragment": frag,
+                            "digit_offset": pos + 1,
+                            "oeis": oeis_id,
+                        })
+                        found = True
+                        break
+                if found:
+                    break
+
+    # Build comma-separated digit chunk query for OEIS search API
+    stripped = digits.lstrip("0") or "0"
+    if len(stripped) <= 12:
+        oeis_query = stripped
+    else:
+        chunks = [stripped[i:i + 3] for i in range(0, min(len(stripped), 18), 3)]
+        oeis_query = ",".join(chunks)
+
+    return {
+        "exact_matches": exact_matches,
+        "constant_substrings": constant_substrings[:6],
+        "properties": properties,
+        "oeis_query": oeis_query,
+    }
 
 
 def compute_personal_sonic_shruti(raga_num: int, raw_val: int) -> dict:
@@ -211,11 +357,6 @@ def _render_tanpura(t: np.ndarray, base_hz: float) -> np.ndarray:
 
 
 def _render_violin_pedal_sa(t: np.ndarray, sr: int, base_hz: float, gain_scale: float = 0.24):
-    """
-    Continuous Violin Sustains (Pedal Tones) paced to a 0.1 Hz Pranayama breathing cycle
-    (10-second cycle: ~4s inhale swell, ~6s exhale release) holding Root Sa (1x & 2x).
-    """
-    # Asymmetric 0.1 Hz breath envelope (4s rise, 6s fall)
     cycle_phase = (0.1 * t) % 1.0
     breath_curve = np.where(
         cycle_phase < 0.4,
@@ -261,17 +402,12 @@ def _render_violin_pedal_sa(t: np.ndarray, sr: int, base_hz: float, gain_scale: 
 
 
 def _karplus_strong_note(freq: float, n_samples: int, sr: int, rng: np.random.Generator, brightness: float = 0.494, body_warmth: float = 0.25) -> np.ndarray:
-    """
-    Physical-modeling Karplus-Strong plucked/hammered string synthesis for Sitar, Veena, and Santoor.
-    """
     period = max(2, int(round(sr / max(freq, 40.0))))
-    # Shaped noise excitation burst
     burst = rng.uniform(-1.0, 1.0, period)
     burst = burst - np.mean(burst)
 
     out = np.zeros(n_samples)
     out[:period] = burst
-    # Vectorized block-wise delay-line decay with two-point averaging lowpass
     idx = period
     while idx < n_samples:
         chunk = min(period, n_samples - idx)
@@ -281,29 +417,22 @@ def _karplus_strong_note(freq: float, n_samples: int, sr: int, rng: np.random.Ge
         out[idx:idx + chunk] = brightness * (prev + prev_shift)
         idx += chunk
 
-    # Add subtle jawari / sympathetic harmonic shimmer
     nt = np.linspace(0, n_samples / sr, n_samples, endpoint=False)
     sympathetic = body_warmth * np.sin(2 * np.pi * (freq * 2.0) * nt) * np.exp(-nt * 2.2)
     return out + sympathetic
 
 
 def _build_carnatic_sanchara_sequence(scale: list, katapayadi_digits: list, rng: np.random.Generator, length: int = 32) -> list:
-    """
-    Constructs an authentic Carnatic Raga sequence:
-    1. Opens with the user's Katapayadi syllable digits mapped to scale degrees (Pallavi hook), resolving to Sa.
-    2. Continues with stepwise Arohana (ascent) and Avarohana (descent) phrases resting on Nyasa swaras (Sa/Pa/Ga).
-    """
-    # Extended 10-note scale: [Mandra D, Mandra N, S, R, G, M, P, D, N, Tara S']
     seq = []
     if katapayadi_digits:
-        seq.append(2)  # Anchor on Madhya Sa (index 2 in extended scale)
+        seq.append(2)
         for d in katapayadi_digits[:8]:
             degree_idx = 2 + (d % 8)
             seq.append(degree_idx)
-        seq.append(2)  # Resolve signature name motif back to Sa
+        seq.append(2)
 
     pos = 2
-    direction = 1  # +1 Arohana (ascent), -1 Avarohana (descent)
+    direction = 1
     while len(seq) < length:
         step = int(rng.choice([1, 1, 1, 2], p=[0.55, 0.25, 0.10, 0.10]))
         pos += direction * step
@@ -316,7 +445,6 @@ def _build_carnatic_sanchara_sequence(scale: list, katapayadi_digits: list, rng:
         elif rng.random() < 0.18:
             direction *= -1
         seq.append(pos)
-        # Every 4th note, cadence toward a Nyasa resting swara (Sa=2, Ga=4, Pa=6, Tara Sa=9)
         if len(seq) % 4 == 0:
             nyasa = int(rng.choice([2, 4, 6, 9], p=[0.40, 0.20, 0.25, 0.15]))
             seq.append(nyasa)
@@ -354,7 +482,6 @@ def _render_melodic_voice(
         ratio = ratios[scale_pos]
         target_freq = base_hz * ratio * octave_mult
 
-        # Nyasa resting notes (Sa=2, Pa=6, Tara Sa=9) get a longer meditative hold
         is_nyasa = (note_idx % 4 == 3) and (scale_pos in (2, 4, 6, 9))
         dur_lo, dur_hi = tempo_cfg["dur_range"]
         if profile == "santoor":
@@ -372,11 +499,9 @@ def _render_melodic_voice(
         nt = np.linspace(0, n_samples / sr, n_samples, endpoint=False)
 
         if profile in ("sitar", "veena", "santoor"):
-            # Karplus-Strong physical string modeling
             brightness = {"sitar": 0.4965, "veena": 0.4955, "santoor": 0.4945}[profile]
             warmth = {"sitar": 0.28, "veena": 0.20, "santoor": 0.32}[profile]
             raw_string = _karplus_strong_note(target_freq, n_samples, sr, rng, brightness=brightness, body_warmth=warmth)
-            # Gentle lowpass body resonance filter
             cutoff = {"sitar": 2400, "veena": 1400, "santoor": 3100}[profile]
             b, a = butter(2, cutoff / (0.5 * sr), btype="low")
             wave = lfilter(b, a, raw_string)
@@ -384,19 +509,16 @@ def _render_melodic_voice(
             if peak > 0:
                 wave = wave / peak
         else:
-            # Embouchure-shaped Bansuri Flute with Jaru slide & Kampita Gamaka on Ga (4) / Ni (8)
             glide_samples = min(int(tempo_cfg["glide"] * sr), n_samples)
             freq_env = np.full(n_samples, target_freq)
             if glide_samples > 0:
                 freq_env[:glide_samples] = np.linspace(prev_freq, target_freq, glide_samples)
 
-            # Authentic Kampita Gamaka oscillation on Gandharam (4) and Nishadam (8)
             if scale_pos in (4, 8):
                 kampita = 1.0 + 0.0085 * np.sin(2 * np.pi * 3.4 * nt) * np.clip(nt / 0.6, 0, 1)
             else:
                 kampita = 1.0 + 0.0030 * np.sin(2 * np.pi * 4.5 * nt) * np.clip(nt / 0.9, 0, 1)
 
-            # Subtle initial embouchure pitch settle (+12 cents -> 0 over 120ms)
             embouchure = 1.0 + 0.007 * np.exp(-nt * 22.0)
             phase = 2 * np.pi * np.cumsum(freq_env * kampita * embouchure) / sr
 
@@ -404,7 +526,6 @@ def _render_melodic_voice(
             breath = rng.normal(0, 0.025, n_samples) * np.exp(-nt * 4.5)
             wave += breath
 
-        # Smooth ADSR envelope
         env = np.ones(n_samples)
         attack_sec = 0.34 if profile == "flute" else (0.045 if profile == "veena" else 0.022)
         release_sec = 0.85 if profile == "flute" else 0.65
@@ -563,7 +684,7 @@ def synthesize_soundscape(
     sr = 44100
     total_samples = sr * duration_sec
     t = np.linspace(0, duration_sec, total_samples, endpoint=False)
-    rng = np.random.default_rng(seed)
+    rng = np.random.default_rng(int(seed) % (2 ** 63))
     digits = katapayadi_digits or []
 
     tempo_cfg = MOOD_TEMPOS.get(mood, MOOD_TEMPOS["alapana"])
@@ -684,6 +805,8 @@ def generate_story_card(
         draw.text(((W - text_width) // 2, y_pos), text, font=font, fill=fill)
 
     sonic = compute_personal_sonic_shruti(raga["number"], raw_val)
+    raw_str = str(raw_val)
+    display_val = f"{raw_str[:14]}... ({len(raw_str)} digits)" if len(raw_str) > 18 else raw_str
 
     draw_centered(150, "KATAPAYADI BIRTH RAGA", font_tag, gold)
     draw_centered(500, f"#{raga['number']}", font_title, gold)
@@ -697,7 +820,7 @@ def generate_story_card(
 
     chips = "  •  ".join([f"{c}:{v}" for c, v in breakdown[:8]])
     draw_centered(1410, f"Katapayadi: {chips}", font_small, muted)
-    draw_centered(1465, f"Value: {raw_val}  →  Raga #{raga['number']}  •  Personal Sa: {sonic['tonic_hz']} Hz", font_small, gold)
+    draw_centered(1465, f"Value: {display_val}  →  Raga #{raga['number']}  •  Personal Sa: {sonic['tonic_hz']} Hz", font_small, gold)
 
     draw.line([(240, 1660), (W - 240, 1660)], fill=soft_gold, width=2)
     draw_centered(1710, "Discover your personal Carnatic Raga soundscape", font_small, cream)
