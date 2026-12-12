@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AkṣaraNāda अक्षरनाद | Kaṭapayādi Melakarta Raga Wellness Sanctuary</title>
+  <title>Kaṭapayādi Melakarta Raga Wellness Sanctuary</title>
   <style>
     :root {
       --bg: #0c0e14;
@@ -199,7 +199,7 @@
       line-height: 1.35;
     }
 
-    /* Visual Focus Portal (Trataka Optical Illusion + Mantra Overlay) */
+    /* Visual Focus Portal (Smooth 3D Torus Shader + Mantra Overlay) */
     .visual-portal {
       background: var(--card-alt);
       border: 1px solid var(--border);
@@ -243,21 +243,21 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 0.9rem;
+      gap: 0.95rem;
       background: #07090e;
       border: 1px solid #1e2433;
       border-radius: 12px;
-      padding: 1.1rem;
+      padding: 1.15rem;
       text-align: center;
     }
     .illusion-frame {
       position: relative;
-      width: 240px;
-      height: 240px;
-      border-radius: 14px;
+      width: 260px;
+      height: 260px;
+      border-radius: 16px;
       overflow: hidden;
       border: 2px solid rgba(229, 184, 75, 0.45);
-      box-shadow: 0 0 28px rgba(229, 184, 75, 0.14);
+      box-shadow: 0 0 32px rgba(229, 184, 75, 0.16);
       background: #000;
       display: flex;
       align-items: center;
@@ -272,11 +272,11 @@
     }
     .focus-dot {
       position: absolute;
-      width: 10px;
-      height: 10px;
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
       background: var(--gold);
-      box-shadow: 0 0 10px var(--gold), 0 0 20px #fff;
+      box-shadow: 0 0 10px var(--gold), 0 0 18px #fff;
       pointer-events: none;
     }
     .mantra-box {
@@ -487,8 +487,8 @@
   <div class="container">
     <header>
       <div>
-        <h1>AkṣaraNāda अक्षरनाद | Kaṭapayādi Melakarta Raga Wellness Sanctuary</h1>
-        <p class="subtitle">Multi-script Kaṭapayādi decoding into Personal Sonic Shruti, Violin Sa pedal symphony, Trāṭaka optical focus, and guided meditation.</p>
+        <h1>Kaṭapayādi Melakarta Raga</h1>
+        <p class="subtitle">Multi-script Kaṭapayādi decoding into Personal Sonic Shruti, Prāṇāyāma Violin Sa symphony, Trāṭaka optical focus, and guided meditation. Project by Prashant Upadhyaya, Bhagyashree Joshi & Vanishri Manjunath for PGD in Sanskrit Computational Linguisitics</p>
       </div>
       <button id="proBadgeBtn" class="badge-btn" type="button" onclick="openLicenseModal()">Unlock Pro</button>
     </header>
@@ -587,7 +587,7 @@
       <div id="sonicShrutiDisplay" class="sonic-info">Personal Sonic Shruti: 52 × 2¹² = 212,992 Hz → Folded Audible Octaves: 104 Hz • 208 Hz (Sa) • 416 Hz • 832 Hz • 1,664 Hz</div>
     </div>
 
-    <!-- Visual Focus Portal (Trāṭaka Optical Illusion Loop + Mantra + Custom Upload) -->
+    <!-- Visual Focus Portal (Smooth 3D Torus Shader + Mantra + Custom Upload) -->
     <div class="visual-portal">
       <div class="portal-header">
         <div class="portal-title">Visual Focus Portal (Trāṭaka Loop &amp; Sacred Verse)</div>
@@ -599,7 +599,7 @@
 
       <div class="portal-stage">
         <div class="illusion-frame" id="illusionFrame">
-          <canvas id="torusCanvas" width="320" height="320"></canvas>
+          <canvas id="torusCanvas" width="260" height="260"></canvas>
           <img id="customVisualImg" alt="Custom Visual Focus" style="display:none;" />
           <div class="focus-dot" title="Soft Gaze Focal Point"></div>
         </div>
@@ -713,7 +713,7 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
     // === 1. LIVE RENDER FASTAPI URL ===
     const API_BASE_URL = "https://katapayadi-api.onrender.com";
 
-    // === 2. VISUAL FOCUS PORTAL (COSMIC TORUS OPTICAL ILLUSION + CUSTOM UPLOAD) ===
+    // === 2. SILKY-SMOOTH 60FPS 3D TORUS OPTICAL ILLUSION (PRECOMPUTED UV LUT) ===
     const DEFAULT_MANTRA = {
       devanagari: "अन्तरिक्षेण पतति विश्वा रूपावचाकशत् ।\nमुनिर्देवस्यदेवस्य सौकृत्याय सखा हितः ॥",
       translit: "Antarikṣeṇa patati viśvā rūpāvacākaśat |\nMunirdevasyadevasya saukṛtyāya sakhā hitaḥ ||",
@@ -723,55 +723,80 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
     let illusionRunning = true;
     let illusionPhase = 0;
     let customImageObjectUrl = null;
+    let torusLUT = null;
+
+    function initTorusLUT(w, h) {
+      const size = w * h;
+      const bandCoord = new Float32Array(size);
+      const dirSign = new Float32Array(size);
+      const cx = w * 0.5;
+      const cy = h * 0.34;
+
+      for (let py = 0; py < h; py++) {
+        const ny = (py - cy) / (h * 0.5);
+        const yNorm = py / h; // 0 at top, 1 at bottom
+
+        // Central rising flared column profile matching Cosmic-travel.jpg
+        const pillarHalfW = 0.135 + 0.62 * Math.pow(Math.max(0, yNorm), 1.95);
+
+        for (let px = 0; px < w; px++) {
+          const idx = py * w + px;
+          const nx = (px - cx) / (w * 0.5);
+
+          if (Math.abs(nx) < pillarHalfW && yNorm > 0.04) {
+            // Inside central ascending pillar: curved perspective bands flowing upward
+            const u = nx / pillarHalfW;
+            const arch = Math.sqrt(Math.max(0, 1 - u * u)) * 0.065;
+            const depth = Math.pow(yNorm, 0.72) * 16.0 - arch * 12.0;
+            bandCoord[idx] = depth;
+            dirSign[idx] = 1.0;
+          } else {
+            // Surrounding vaulted torus chamber: smooth hyperbolic/toroidal depth
+            const r = Math.hypot(nx * 0.92, ny * 1.15);
+            const theta = Math.atan2(ny, nx);
+            const warp = 0.14 * Math.cos(theta * 2.0);
+            const toroid = Math.log(Math.max(0.04, r + warp)) * 8.5;
+            bandCoord[idx] = toroid;
+            dirSign[idx] = -1.0;
+          }
+        }
+      }
+      torusLUT = { w, h, bandCoord, dirSign };
+    }
 
     function renderCosmicTorusFrame() {
       const canvas = document.getElementById("torusCanvas");
       if (!canvas || canvas.style.display === "none") return;
-      const ctx = canvas.getContext("2d");
       const w = canvas.width;
       const h = canvas.height;
-      const cx = w / 2;
-      const cy = h * 0.36;
-
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, w, h);
-
-      // Outer vaulted torus chamber rings
-      const numRings = 24;
-      for (let i = numRings; i >= 1; i--) {
-        const t = ((i + (illusionPhase % 1)) / numRings);
-        const radius = Math.pow(t, 1.35) * (w * 0.72);
-        const yOffset = cy + Math.pow(t, 1.7) * (h * 0.16);
-        ctx.beginPath();
-        ctx.ellipse(cx, yOffset, radius, radius * 0.72, 0, 0, Math.PI * 2);
-        ctx.fillStyle = (i % 2 === 0) ? "#0b0d13" : "#f8fafc";
-        ctx.fill();
+      if (!torusLUT || torusLUT.w !== w || torusLUT.h !== h) {
+        initTorusLUT(w, h);
       }
 
-      // Central ascending cosmic pillar with opposing stripe motion
-      const pillarSteps = 28;
-      for (let j = 0; j < pillarSteps; j++) {
-        const p0 = j / pillarSteps;
-        const p1 = (j + 1) / pillarSteps;
-        const y0 = h * (0.04 + 0.96 * p0);
-        const y1 = h * (0.04 + 0.96 * p1);
-        const halfW0 = w * (0.11 + 0.36 * Math.pow(p0, 1.75));
-        const halfW1 = w * (0.11 + 0.36 * Math.pow(p1, 1.75));
+      const ctx = canvas.getContext("2d");
+      const imgData = ctx.createImageData(w, h);
+      const data = imgData.data;
+      const { bandCoord, dirSign } = torusLUT;
+      const total = w * h;
 
-        const stripeIdx = Math.floor(j - illusionPhase * 2);
-        ctx.fillStyle = (Math.abs(stripeIdx) % 2 === 0) ? "#0b0d13" : "#f8fafc";
+      for (let i = 0; i < total; i++) {
+        const phase = bandCoord[i] + dirSign[i] * illusionPhase;
+        const s = Math.sin(phase * Math.PI);
+        // Anti-aliased smoothstep transition between deep obsidian (#0a0c12) and warm ivory (#f8fafc)
+        const t = Math.max(0, Math.min(1, (s + 0.16) / 0.32));
+        const smooth = t * t * (3 - 2 * t);
 
-        ctx.beginPath();
-        ctx.moveTo(cx - halfW0, y0);
-        ctx.lineTo(cx + halfW0, y0);
-        ctx.lineTo(cx + halfW1, y1);
-        ctx.lineTo(cx - halfW1, y1);
-        ctx.closePath();
-        ctx.fill();
+        const p = i * 4;
+        data[p]     = 10 + smooth * 238;
+        data[p + 1] = 12 + smooth * 238;
+        data[p + 2] = 18 + smooth * 234;
+        data[p + 3] = 255;
       }
+
+      ctx.putImageData(imgData, 0, 0);
 
       if (illusionRunning) {
-        illusionPhase += 0.022;
+        illusionPhase += 0.024;
         requestAnimationFrame(renderCosmicTorusFrame);
       }
     }
@@ -893,15 +918,17 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
 
     function decodeKatapayadi(input) {
       const cleaned = (input || "").trim();
-      if (!cleaned) return { ragaNum: 29, rawNum: 29, breakdownText: "Default: #29" };
+      if (!cleaned) return { ragaNum: 29, rawNum: 29, digits: [2, 9], breakdownText: "Default: #29" };
 
       const digitsOnly = cleaned.replace(/\D/g, "");
       if (digitsOnly && digitsOnly.length === cleaned.replace(/[\s\-/.]/g, "").length) {
         const rawNum = parseInt(digitsOnly, 10);
         const ragaNum = ((rawNum - 1) % 72) + 1;
+        const digits = digitsOnly.split("").map(Number);
         return {
           ragaNum,
           rawNum,
+          digits,
           breakdownText: `Digits: ${digitsOnly.split("").join(" → ")} | Value: ${rawNum}`
         };
       }
@@ -938,15 +965,17 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
         }
       }
 
-      if (!breakdown.length) return { ragaNum: 29, rawNum: 29, breakdownText: "Default: #29" };
+      if (!breakdown.length) return { ragaNum: 29, rawNum: 29, digits: [2, 9], breakdownText: "Default: #29" };
 
-      const reversedDigits = breakdown.slice().reverse().map(([, v]) => v).join("");
+      const digits = breakdown.map(([, v]) => v);
+      const reversedDigits = digits.slice().reverse().join("");
       const rawNum = parseInt(reversedDigits, 10);
       const ragaNum = ((rawNum - 1) % 72) + 1;
       const chips = breakdown.map(([c, v]) => `${c}:${v}`).join(" → ");
       return {
         ragaNum,
         rawNum,
+        digits,
         breakdownText: `Kaṭapayādi: ${chips} | Reversed: ${rawNum.toLocaleString()}`
       };
     }
@@ -1184,7 +1213,7 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
       }
     }
 
-    // === 6. CLIENT WEB AUDIO ENGINE ===
+    // === 6. CLIENT WEB AUDIO ENGINE (CARNATIC SANCHARA + KAMPITA GAMAKA + 0.1 HZ PRANAYAMA VIOLIN SA) ===
     function stopAllAudio() {
       isPlaying = false;
       activeTimers.forEach(id => clearTimeout(id));
@@ -1201,7 +1230,7 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
       document.getElementById("guidanceCaption").textContent = "Voice cues ready when playback begins";
     }
 
-    function buildSeededMotif(rawName, scaleLength) {
+    function buildCarnaticSanchara(rawName, katapayadiDigits, scaleLength) {
       let seed = 0;
       for (let i = 0; i < rawName.length; i++) {
         seed = (seed * 37 + rawName.charCodeAt(i)) >>> 0;
@@ -1211,15 +1240,37 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
         return seed / 4294967296;
       };
 
+      // 1. Open with the user's Katapayadi digits mapped onto scale degrees (Pallavi hook)
       const motif = [0];
-      const jivaIndices = [2, 3, 4, 6];
-      for (let i = 1; i < 15; i++) {
-        if (i % 4 === 0) {
-          motif.push(jivaIndices[Math.floor(nextRand() * jivaIndices.length)]);
-        } else {
-          const prev = motif[i - 1];
-          const jump = Math.floor(nextRand() * 5) - 2;
-          motif.push(Math.max(0, Math.min(scaleLength - 1, prev + jump)));
+      if (katapayadiDigits && katapayadiDigits.length) {
+        for (const d of katapayadiDigits.slice(0, 8)) {
+          motif.push(d % scaleLength);
+        }
+        motif.push(0); // Resolve signature name motif back to Sa
+      }
+
+      // 2. Stepwise Arohana (ascent) and Avarohana (descent) phrases resting on Nyasa swaras
+      let pos = 0;
+      let dir = 1;
+      for (let i = 0; i < 20; i++) {
+        const step = nextRand() < 0.78 ? 1 : 2;
+        pos += dir * step;
+        if (pos >= scaleLength - 1) {
+          pos = scaleLength - 1;
+          dir = -1;
+        } else if (pos <= 0) {
+          pos = 0;
+          dir = 1;
+        } else if (nextRand() < 0.2) {
+          dir *= -1;
+        }
+        motif.push(pos);
+        if (i % 4 === 3) {
+          // Nyasa resting cadence on Sa (0), Ga (2), Pa (4), or Tara Sa (7)
+          const nyasaChoices = [0, 2, 4, 7];
+          const nyasa = nyasaChoices[Math.floor(nextRand() * nyasaChoices.length)];
+          motif.push(nyasa);
+          pos = nyasa;
         }
       }
       motif.push(0);
@@ -1227,10 +1278,11 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
     }
 
     function startViolinPedalSa(ctx, dest, tonicHz, padLevel) {
+      // Continuous Violin Sustains paced to a 0.1 Hz Pranayama breathing swell (10s cycle)
       const voices = [
-        { freq: tonicHz * 0.9985, lfoHz: 0.09, baseGain: padLevel * 0.55 },
-        { freq: tonicHz * 1.0015, lfoHz: 0.13, baseGain: padLevel * 0.55 },
-        { freq: tonicHz * 2.0008, lfoHz: 0.11, baseGain: padLevel * 0.30 }
+        { freq: tonicHz * 0.9985, lfoHz: 0.10, baseGain: padLevel * 0.58 },
+        { freq: tonicHz * 1.0015, lfoHz: 0.10, baseGain: padLevel * 0.58 },
+        { freq: tonicHz * 2.0008, lfoHz: 0.10, baseGain: padLevel * 0.30 }
       ];
 
       voices.forEach((v, idx) => {
@@ -1244,19 +1296,19 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
         osc.frequency.value = v.freq;
 
         filter.type = "lowpass";
-        filter.frequency.value = 680;
+        filter.frequency.value = 660;
         filter.Q.value = 0.7;
 
-        swellGain.gain.value = v.baseGain * 0.65;
+        swellGain.gain.value = v.baseGain * 0.62;
 
         lfo.type = "sine";
         lfo.frequency.value = v.lfoHz;
-        lfoDepth.gain.value = v.baseGain * 0.45;
+        lfoDepth.gain.value = v.baseGain * 0.48;
 
         lfo.connect(lfoDepth).connect(swellGain.gain);
         osc.connect(filter).connect(swellGain).connect(dest);
 
-        osc.start(ctx.currentTime + idx * 0.25);
+        osc.start(ctx.currentTime + idx * 0.18);
         lfo.start();
       });
     }
@@ -1340,10 +1392,11 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
         const scalePos = motif[step % motif.length];
         const semi = scale[scalePos];
         const targetFreq = selectedTonicHz * 2 * octaveMult * SEMITONE_RATIOS[semi];
+        const isNyasa = (step % 4 === 3) && [0, 2, 4, 7].includes(scalePos);
 
-        const baseDur = step % 4 === 3
+        const baseDur = (step % 4 === 3
           ? moodConfig.hold
-          : moodConfig.choices[Math.floor(nextRand() * moodConfig.choices.length)];
+          : moodConfig.choices[Math.floor(nextRand() * moodConfig.choices.length)]) * (isNyasa ? 1.25 : 1.0);
         const duration = profile === "santoor" ? baseDur * 0.72 : baseDur;
 
         const now = ctx.currentTime;
@@ -1385,6 +1438,7 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
           filter.frequency.value = 1900;
         }
 
+        // Jaru slide on Ga (2), Ma (3), and Ni (6)
         if (profile !== "santoor" && [2, 3, 6].includes(scalePos)) {
           const prevSemi = scale[Math.max(0, scalePos - 1)];
           const startFreq = selectedTonicHz * 2 * octaveMult * SEMITONE_RATIOS[prevSemi];
@@ -1392,6 +1446,19 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
           osc.frequency.exponentialRampToValueAtTime(targetFreq, now + moodConfig.glide);
         } else {
           osc.frequency.setValueAtTime(targetFreq, now);
+        }
+
+        // Authentic Kampita Gamaka oscillation on Gandharam (2) & Nishadam (6)
+        let kampitaLfo = null;
+        if (profile !== "santoor" && [2, 6].includes(scalePos)) {
+          kampitaLfo = ctx.createOscillator();
+          const kampitaDepth = ctx.createGain();
+          kampitaLfo.type = "sine";
+          kampitaLfo.frequency.value = 3.5;
+          kampitaDepth.gain.value = targetFreq * 0.0085;
+          kampitaLfo.connect(kampitaDepth).connect(osc.frequency);
+          kampitaLfo.start(now + moodConfig.glide * 0.5);
+          kampitaLfo.stop(now + duration + 0.32);
         }
 
         const attackTime = (profile === "sitar" || profile === "santoor") ? 0.035 : (profile === "veena" ? 0.055 : 0.18);
@@ -1479,7 +1546,7 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
       bgBusGain.connect(audioCtx.destination);
 
       const rawName = document.getElementById("nameInput").value.trim() || "Ananya";
-      const { ragaNum, rawNum } = decodeKatapayadi(rawName);
+      const { ragaNum, rawNum, digits } = decodeKatapayadi(rawName);
       const raga = getRagaDetails(ragaNum);
       if (shrutiMode === "personal") {
         selectedTonicHz = computePersonalSonicShruti(ragaNum, rawNum).tonicHz;
@@ -1498,7 +1565,7 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
 
       [1, 1.5, 2].forEach((ratio, idx) => {
         const osc = audioCtx.createOscillator();
-        const filter = ctxFilter = audioCtx.createBiquadFilter();
+        const filter = audioCtx.createBiquadFilter();
         const gain = audioCtx.createGain();
         osc.type = "sawtooth";
         osc.frequency.value = selectedTonicHz * ratio;
@@ -1511,7 +1578,7 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
 
       startBackgroundLayer(audioCtx, bgBusGain, bgMode, selectedTonicHz);
 
-      const { motif, nextRand } = buildSeededMotif(rawName, scale.length);
+      const { motif, nextRand } = buildCarnaticSanchara(rawName, digits, scale.length);
 
       if (instrument === "tanpura_only") {
         // Pure Tanpura drone
