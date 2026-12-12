@@ -1,9 +1,11 @@
 """
-Katapayadi Sankhya & 72 Melakarta Raga Engine (v4.2)
-Multi-script phonetic parsing (Roman ITRANS/HK, Devanagari, Kannada, Tamil, Telugu, Malayalam),
-72-Melakarta derivation, Personal Sonic Shruti octave-folding (R * 2^12 -> audible Mandra Sa),
-Soothing Orchestral Violin Pedal Sustains + Multi-Instrument DSP, independent bus gain mixing,
-Ambient Nature/Binaural soundscapes, Story Card PNG, & HMAC auth.
+Katapayadi Sankhya & 72 Melakarta Raga Engine (v5.0)
+- Multi-script phonetic parsing (Roman ITRANS/HK, Devanagari, Kannada, Tamil, Telugu, Malayalam)
+- 72-Melakarta derivation & Personal Sonic Shruti octave-folding (R * 2^12 -> Mandra Sa)
+- Syllable-derived Pallavi opening motif + Arohana/Avarohana Raga grammar
+- Kampita Gamaka oscillations, Karplus-Strong plucked string physical modeling (Sitar/Veena/Santoor),
+  embouchure-shaped Bansuri Flute, and 0.1 Hz Pranayama-paced Violin Sa pedal sustains
+- Ambient Nature/Binaural soundscapes, independent bus volume mixing, Story Card PNG, & HMAC auth
 """
 import hashlib
 import hmac
@@ -111,17 +113,9 @@ def decode_katapayadi(user_input: str):
 
 
 def compute_personal_sonic_shruti(raga_num: int, raw_val: int) -> dict:
-    """
-    Derives the user's Personal Sonic Shruti from their Melakarta remainder R (1..72):
-    - Projects through the 12-Chakra / 12-Swarasthana octave tier (R * 2^12)
-    - Folds down by octaves (powers of 2) into the audible Mandra-Madhya tonic register [110 Hz, 220 Hz)
-      e.g. R = 52 -> 52 * 2^12 = 212,992 -> folded to tonic Sa = 208.0 Hz (52 * 2^2),
-      spanning audible octaves: 104 Hz, 208 Hz, 416 Hz, 832 Hz, 1,664 Hz.
-    """
     full_cycles = raw_val // 72
     ultrasonic_12th_octave = raga_num * (2 ** 12)
 
-    # Fold R upward by powers of 2 into the [110 Hz, 220 Hz) vocal/instrumental tonic register
     tonic_hz = float(raga_num)
     octave_pow = 0
     while tonic_hz < 110.0:
@@ -195,9 +189,9 @@ def get_raga_details(index_1_to_72: int):
 
 
 MOOD_TEMPOS = {
-    "alapana": {"dur_range": (3.2, 5.2), "gap_range": (0.65, 1.8), "glide": 0.45, "beat_sec": 1.25},
-    "balanced": {"dur_range": (2.2, 3.8), "gap_range": (0.40, 1.25), "glide": 0.30, "beat_sec": 0.78},
-    "tillana": {"dur_range": (0.9, 1.6), "gap_range": (0.15, 0.45), "glide": 0.14, "beat_sec": 0.45},
+    "alapana": {"dur_range": (2.8, 4.8), "gap_range": (0.45, 1.4), "glide": 0.42, "beat_sec": 1.25},
+    "balanced": {"dur_range": (1.9, 3.4), "gap_range": (0.30, 1.0), "glide": 0.28, "beat_sec": 0.78},
+    "tillana": {"dur_range": (0.85, 1.45), "gap_range": (0.12, 0.38), "glide": 0.14, "beat_sec": 0.45},
 }
 
 
@@ -216,28 +210,35 @@ def _render_tanpura(t: np.ndarray, base_hz: float) -> np.ndarray:
     return (drone / peak) * 0.20 if peak > 0 else drone
 
 
-def _render_violin_pedal_sa(t: np.ndarray, sr: int, base_hz: float, gain_scale: float = 0.22):
+def _render_violin_pedal_sa(t: np.ndarray, sr: int, base_hz: float, gain_scale: float = 0.24):
     """
-    Continuous Violin Sustains (Pedal Tones):
-    Long, breathing bowed-string swells holding only the root note (Sa)
-    with warm detuned ensemble chorus and slow asynchronous breathing LFOs.
+    Continuous Violin Sustains (Pedal Tones) paced to a 0.1 Hz Pranayama breathing cycle
+    (10-second cycle: ~4s inhale swell, ~6s exhale release) holding Root Sa (1x & 2x).
     """
+    # Asymmetric 0.1 Hz breath envelope (4s rise, 6s fall)
+    cycle_phase = (0.1 * t) % 1.0
+    breath_curve = np.where(
+        cycle_phase < 0.4,
+        0.5 - 0.5 * np.cos(np.pi * (cycle_phase / 0.4)),
+        0.5 + 0.5 * np.cos(np.pi * ((cycle_phase - 0.4) / 0.6)),
+    )
+    pranayama_swell = 0.28 + 0.72 * (breath_curve ** 1.3)
+
     voices_L = [
-        (base_hz * 0.9985, 0.09, 0.0),
-        (base_hz * 1.0012, 0.13, 1.4),
-        (base_hz * 2.0000, 0.11, 2.7),
+        (base_hz * 0.9985, 0.0),
+        (base_hz * 1.0014, 1.3),
+        (base_hz * 2.0000, 2.5),
     ]
     voices_R = [
-        (base_hz * 1.0015, 0.10, 0.8),
-        (base_hz * 0.9988, 0.14, 2.1),
-        (base_hz * 2.0022, 0.12, 3.6),
+        (base_hz * 1.0016, 0.7),
+        (base_hz * 0.9986, 2.0),
+        (base_hz * 2.0020, 3.2),
     ]
 
     def build_channel(voice_list):
         raw = np.zeros_like(t)
-        for freq, breath_hz, phase_offset in voice_list:
-            swell = 0.25 + 0.75 * (0.5 + 0.5 * np.sin(2 * np.pi * breath_hz * t + phase_offset)) ** 1.6
-            vib = 1.0 + 0.0025 * np.sin(2 * np.pi * 4.6 * t + phase_offset)
+        for freq, phase_offset in voice_list:
+            vib = 1.0 + 0.0025 * np.sin(2 * np.pi * 4.5 * t + phase_offset)
             phase = 2 * np.pi * np.cumsum(freq * vib) / sr
             bowed = (
                 0.62 * np.sin(phase)
@@ -245,8 +246,9 @@ def _render_violin_pedal_sa(t: np.ndarray, sr: int, base_hz: float, gain_scale: 
                 + 0.10 * np.sin(3 * phase)
                 + 0.04 * np.sin(4 * phase)
             )
-            raw += bowed * swell
-        b, a = butter(2, 950 / (0.5 * sr), btype="low")
+            raw += bowed
+        raw *= pranayama_swell
+        b, a = butter(2, 920 / (0.5 * sr), btype="low")
         filtered = lfilter(b, a, raw)
         fade_len = min(int(2.5 * sr), len(t) // 4)
         if fade_len > 0:
@@ -258,6 +260,71 @@ def _render_violin_pedal_sa(t: np.ndarray, sr: int, base_hz: float, gain_scale: 
     return build_channel(voices_L), build_channel(voices_R)
 
 
+def _karplus_strong_note(freq: float, n_samples: int, sr: int, rng: np.random.Generator, brightness: float = 0.494, body_warmth: float = 0.25) -> np.ndarray:
+    """
+    Physical-modeling Karplus-Strong plucked/hammered string synthesis for Sitar, Veena, and Santoor.
+    """
+    period = max(2, int(round(sr / max(freq, 40.0))))
+    # Shaped noise excitation burst
+    burst = rng.uniform(-1.0, 1.0, period)
+    burst = burst - np.mean(burst)
+
+    out = np.zeros(n_samples)
+    out[:period] = burst
+    # Vectorized block-wise delay-line decay with two-point averaging lowpass
+    idx = period
+    while idx < n_samples:
+        chunk = min(period, n_samples - idx)
+        prev = out[idx - period:idx - period + chunk]
+        prev_shift = np.roll(prev, 1)
+        prev_shift[0] = out[idx - period - 1]
+        out[idx:idx + chunk] = brightness * (prev + prev_shift)
+        idx += chunk
+
+    # Add subtle jawari / sympathetic harmonic shimmer
+    nt = np.linspace(0, n_samples / sr, n_samples, endpoint=False)
+    sympathetic = body_warmth * np.sin(2 * np.pi * (freq * 2.0) * nt) * np.exp(-nt * 2.2)
+    return out + sympathetic
+
+
+def _build_carnatic_sanchara_sequence(scale: list, katapayadi_digits: list, rng: np.random.Generator, length: int = 32) -> list:
+    """
+    Constructs an authentic Carnatic Raga sequence:
+    1. Opens with the user's Katapayadi syllable digits mapped to scale degrees (Pallavi hook), resolving to Sa.
+    2. Continues with stepwise Arohana (ascent) and Avarohana (descent) phrases resting on Nyasa swaras (Sa/Pa/Ga).
+    """
+    # Extended 10-note scale: [Mandra D, Mandra N, S, R, G, M, P, D, N, Tara S']
+    seq = []
+    if katapayadi_digits:
+        seq.append(2)  # Anchor on Madhya Sa (index 2 in extended scale)
+        for d in katapayadi_digits[:8]:
+            degree_idx = 2 + (d % 8)
+            seq.append(degree_idx)
+        seq.append(2)  # Resolve signature name motif back to Sa
+
+    pos = 2
+    direction = 1  # +1 Arohana (ascent), -1 Avarohana (descent)
+    while len(seq) < length:
+        step = int(rng.choice([1, 1, 1, 2], p=[0.55, 0.25, 0.10, 0.10]))
+        pos += direction * step
+        if pos >= 9:
+            pos = 9
+            direction = -1
+        elif pos <= 0:
+            pos = 0
+            direction = 1
+        elif rng.random() < 0.18:
+            direction *= -1
+        seq.append(pos)
+        # Every 4th note, cadence toward a Nyasa resting swara (Sa=2, Ga=4, Pa=6, Tara Sa=9)
+        if len(seq) % 4 == 0:
+            nyasa = int(rng.choice([2, 4, 6, 9], p=[0.40, 0.20, 0.25, 0.15]))
+            seq.append(nyasa)
+            pos = nyasa
+
+    return seq
+
+
 def _render_melodic_voice(
     total_samples: int,
     sr: int,
@@ -265,6 +332,7 @@ def _render_melodic_voice(
     base_hz: float,
     tempo_cfg: dict,
     rng: np.random.Generator,
+    katapayadi_digits: list,
     profile: str = "flute",
     octave_mult: float = 1.0,
     gain_scale: float = 0.30,
@@ -275,26 +343,26 @@ def _render_melodic_voice(
     R = np.zeros(total_samples)
     duration_sec = total_samples / sr
 
-    cfg = {
-        "flute":   {"attack": 0.35, "release": 0.85, "decay_exp": 0.0, "glide_mult": 1.1, "vib": 0.0032, "harm": [0.88, 0.10, 0.02, 0.0]},
-        "sitar":   {"attack": 0.035, "release": 0.65, "decay_exp": 1.15, "glide_mult": 1.35, "vib": 0.0042, "harm": [0.58, 0.26, 0.11, 0.05]},
-        "veena":   {"attack": 0.05, "release": 0.75, "decay_exp": 0.85, "glide_mult": 1.25, "vib": 0.0038, "harm": [0.68, 0.22, 0.08, 0.02]},
-        "santoor": {"attack": 0.015, "release": 0.55, "decay_exp": 1.75, "glide_mult": 0.0, "vib": 0.001, "harm": [0.65, 0.25, 0.07, 0.03]},
-    }.get(profile, {"attack": 0.30, "release": 0.75, "decay_exp": 0.0, "glide_mult": 1.0, "vib": 0.0032, "harm": [0.85, 0.15, 0.0, 0.0]})
+    sanchara = _build_carnatic_sanchara_sequence(ratios, katapayadi_digits, rng, length=48)
 
-    cursor = float(rng.uniform(0.8, 1.8))
+    cursor = float(rng.uniform(0.7, 1.5))
     prev_freq = base_hz * octave_mult
+    note_idx = 0
 
     while cursor < duration_sec - 1.4:
+        scale_pos = sanchara[note_idx % len(sanchara)]
+        ratio = ratios[scale_pos]
+        target_freq = base_hz * ratio * octave_mult
+
+        # Nyasa resting notes (Sa=2, Pa=6, Tara Sa=9) get a longer meditative hold
+        is_nyasa = (note_idx % 4 == 3) and (scale_pos in (2, 4, 6, 9))
         dur_lo, dur_hi = tempo_cfg["dur_range"]
         if profile == "santoor":
-            dur_lo, dur_hi = dur_lo * 0.65, dur_hi * 0.75
+            dur_lo, dur_hi = dur_lo * 0.65, dur_hi * 0.78
 
-        note_dur = float(rng.uniform(dur_lo, dur_hi))
+        note_dur = float(rng.uniform(dur_lo, dur_hi)) * (1.35 if is_nyasa else 1.0)
         gap_lo, gap_hi = tempo_cfg["gap_range"]
         gap = float(rng.uniform(gap_lo * spacing_mult, gap_hi * spacing_mult))
-        ratio = float(rng.choice(ratios))
-        target_freq = base_hz * ratio * octave_mult
 
         start_idx = int(cursor * sr)
         n_samples = min(int(note_dur * sr), total_samples - start_idx)
@@ -302,34 +370,48 @@ def _render_melodic_voice(
             break
 
         nt = np.linspace(0, n_samples / sr, n_samples, endpoint=False)
-        glide_sec = tempo_cfg["glide"] * cfg["glide_mult"]
-        glide_samples = min(int(glide_sec * sr), n_samples)
-        freq_env = np.full(n_samples, target_freq)
-        if glide_samples > 0:
-            freq_env[:glide_samples] = np.linspace(prev_freq, target_freq, glide_samples)
 
-        vibrato = 1.0 + cfg["vib"] * np.sin(2 * np.pi * 4.5 * nt) * np.clip(nt / 0.9, 0, 1)
-        phase = 2 * np.pi * np.cumsum(freq_env * vibrato) / sr
+        if profile in ("sitar", "veena", "santoor"):
+            # Karplus-Strong physical string modeling
+            brightness = {"sitar": 0.4965, "veena": 0.4955, "santoor": 0.4945}[profile]
+            warmth = {"sitar": 0.28, "veena": 0.20, "santoor": 0.32}[profile]
+            raw_string = _karplus_strong_note(target_freq, n_samples, sr, rng, brightness=brightness, body_warmth=warmth)
+            # Gentle lowpass body resonance filter
+            cutoff = {"sitar": 2400, "veena": 1400, "santoor": 3100}[profile]
+            b, a = butter(2, cutoff / (0.5 * sr), btype="low")
+            wave = lfilter(b, a, raw_string)
+            peak = np.max(np.abs(wave))
+            if peak > 0:
+                wave = wave / peak
+        else:
+            # Embouchure-shaped Bansuri Flute with Jaru slide & Kampita Gamaka on Ga (4) / Ni (8)
+            glide_samples = min(int(tempo_cfg["glide"] * sr), n_samples)
+            freq_env = np.full(n_samples, target_freq)
+            if glide_samples > 0:
+                freq_env[:glide_samples] = np.linspace(prev_freq, target_freq, glide_samples)
 
-        h1, h2, h3, h4 = cfg["harm"]
-        wave = (
-            h1 * np.sin(phase)
-            + h2 * np.sin(2 * phase)
-            + h3 * np.sin(3 * phase)
-            + h4 * np.sin(4 * phase)
-        )
+            # Authentic Kampita Gamaka oscillation on Gandharam (4) and Nishadam (8)
+            if scale_pos in (4, 8):
+                kampita = 1.0 + 0.0085 * np.sin(2 * np.pi * 3.4 * nt) * np.clip(nt / 0.6, 0, 1)
+            else:
+                kampita = 1.0 + 0.0030 * np.sin(2 * np.pi * 4.5 * nt) * np.clip(nt / 0.9, 0, 1)
 
-        if profile == "flute":
-            breath = rng.normal(0, 0.022, n_samples) * np.exp(-nt * 5.0)
+            # Subtle initial embouchure pitch settle (+12 cents -> 0 over 120ms)
+            embouchure = 1.0 + 0.007 * np.exp(-nt * 22.0)
+            phase = 2 * np.pi * np.cumsum(freq_env * kampita * embouchure) / sr
+
+            wave = 0.88 * np.sin(phase) + 0.10 * np.sin(2 * phase) + 0.02 * np.sin(3 * phase)
+            breath = rng.normal(0, 0.025, n_samples) * np.exp(-nt * 4.5)
             wave += breath
 
+        # Smooth ADSR envelope
         env = np.ones(n_samples)
-        if cfg["decay_exp"] > 0:
-            env *= np.exp(-nt * cfg["decay_exp"])
-        attack = min(int(cfg["attack"] * sr), n_samples // 3)
-        release = min(int(cfg["release"] * sr), n_samples // 2)
+        attack_sec = 0.34 if profile == "flute" else (0.045 if profile == "veena" else 0.022)
+        release_sec = 0.85 if profile == "flute" else 0.65
+        attack = min(int(attack_sec * sr), n_samples // 3)
+        release = min(int(release_sec * sr), n_samples // 2)
         if attack > 0:
-            env[:attack] *= np.linspace(0, 1, attack) ** 1.4
+            env[:attack] *= np.linspace(0, 1, attack) ** 1.35
         if release > 0:
             env[-release:] *= np.linspace(1, 0, release) ** 1.6
 
@@ -340,6 +422,7 @@ def _render_melodic_voice(
 
         prev_freq = target_freq
         cursor += (n_samples / sr) + gap
+        note_idx += 1
 
     return L, R
 
@@ -376,7 +459,7 @@ def _render_percussion(
         hit = np.zeros(hit_len)
 
         dayan_hz = base_hz * 2.0
-        click_amp = 0.08 if soft_orchestral else 0.22
+        click_amp = 0.07 if soft_orchestral else 0.22
         click = rng.normal(0, click_amp, hit_len) * np.exp(-nt * 85.0)
         ring_decay = 13.0 if style == "tabla" else 18.0
         ring = (
@@ -403,7 +486,7 @@ def _render_percussion(
         beat_idx += 1
 
     if soft_orchestral:
-        b, a = butter(2, 1100 / (0.5 * sr), btype="low")
+        b, a = butter(2, 1050 / (0.5 * sr), btype="low")
         L = lfilter(b, a, L)
         R = lfilter(b, a, R)
 
@@ -474,12 +557,14 @@ def synthesize_soundscape(
     instrument: str = "flute",
     inst_vol: float = 0.85,
     bg_vol: float = 0.75,
+    katapayadi_digits: list = None,
     seed: int = 42,
 ) -> io.BytesIO:
     sr = 44100
     total_samples = sr * duration_sec
     t = np.linspace(0, duration_sec, total_samples, endpoint=False)
     rng = np.random.default_rng(seed)
+    digits = katapayadi_digits or []
 
     tempo_cfg = MOOD_TEMPOS.get(mood, MOOD_TEMPOS["alapana"])
     drone = _render_tanpura(t, base_hz)
@@ -496,25 +581,25 @@ def synthesize_soundscape(
         pass
     elif instrument in ("sitar", "veena", "flute", "santoor"):
         melody_L, melody_R = _render_melodic_voice(
-            total_samples, sr, extended_ratios, base_hz, tempo_cfg, rng, profile=instrument
+            total_samples, sr, extended_ratios, base_hz, tempo_cfg, rng, digits, profile=instrument
         )
     elif instrument in ("tabla", "mridangam"):
         melody_L, melody_R = _render_percussion(
             total_samples, sr, base_hz, tempo_cfg["beat_sec"], rng, style=instrument
         )
     elif instrument == "ensemble":
-        vL, vR = _render_violin_pedal_sa(t, sr, base_hz, gain_scale=0.22)
-        fL, fR = _render_melodic_voice(total_samples, sr, extended_ratios, base_hz, tempo_cfg, rng, profile="flute", gain_scale=0.26, pan_center=0.44, spacing_mult=1.35)
-        sL, sR = _render_melodic_voice(total_samples, sr, extended_ratios, base_hz, tempo_cfg, rng, profile="sitar", octave_mult=0.5, gain_scale=0.18, pan_center=0.58, spacing_mult=1.6)
+        vL, vR = _render_violin_pedal_sa(t, sr, base_hz, gain_scale=0.23)
+        fL, fR = _render_melodic_voice(total_samples, sr, extended_ratios, base_hz, tempo_cfg, rng, digits, profile="flute", gain_scale=0.26, pan_center=0.44, spacing_mult=1.35)
+        sL, sR = _render_melodic_voice(total_samples, sr, extended_ratios, base_hz, tempo_cfg, rng, digits, profile="sitar", octave_mult=0.5, gain_scale=0.18, pan_center=0.58, spacing_mult=1.6)
         tL, tR = _render_percussion(total_samples, sr, base_hz, tempo_cfg["beat_sec"], rng, style="tabla", gain_scale=0.11, soft_orchestral=True)
         melody_L = vL + fL + sL + tL
         melody_R = vR + fR + sR + tR
     elif instrument == "symphony":
-        v_pad_L, v_pad_R = _render_violin_pedal_sa(t, sr, base_hz, gain_scale=0.26)
-        fL, fR = _render_melodic_voice(total_samples, sr, extended_ratios, base_hz, tempo_cfg, rng, profile="flute", gain_scale=0.22, pan_center=0.42, spacing_mult=1.45)
-        sL, sR = _render_melodic_voice(total_samples, sr, extended_ratios, base_hz, tempo_cfg, rng, profile="sitar", gain_scale=0.15, pan_center=0.60, spacing_mult=1.8)
-        vL, vR = _render_melodic_voice(total_samples, sr, extended_ratios, base_hz, tempo_cfg, rng, profile="veena", octave_mult=0.5, gain_scale=0.18, pan_center=0.38, spacing_mult=1.65)
-        sanL, sanR = _render_melodic_voice(total_samples, sr, extended_ratios, base_hz, tempo_cfg, rng, profile="santoor", octave_mult=2.0, gain_scale=0.10, pan_center=0.64, spacing_mult=2.1)
+        v_pad_L, v_pad_R = _render_violin_pedal_sa(t, sr, base_hz, gain_scale=0.27)
+        fL, fR = _render_melodic_voice(total_samples, sr, extended_ratios, base_hz, tempo_cfg, rng, digits, profile="flute", gain_scale=0.22, pan_center=0.42, spacing_mult=1.45)
+        sL, sR = _render_melodic_voice(total_samples, sr, extended_ratios, base_hz, tempo_cfg, rng, digits, profile="sitar", gain_scale=0.15, pan_center=0.60, spacing_mult=1.8)
+        vL, vR = _render_melodic_voice(total_samples, sr, extended_ratios, base_hz, tempo_cfg, rng, digits, profile="veena", octave_mult=0.5, gain_scale=0.18, pan_center=0.38, spacing_mult=1.65)
+        sanL, sanR = _render_melodic_voice(total_samples, sr, extended_ratios, base_hz, tempo_cfg, rng, digits, profile="santoor", octave_mult=2.0, gain_scale=0.10, pan_center=0.64, spacing_mult=2.1)
         tabL, tabR = _render_percussion(total_samples, sr, base_hz, tempo_cfg["beat_sec"], rng, style="tabla", gain_scale=0.10, soft_orchestral=True)
         mriL, mriR = _render_percussion(total_samples, sr, base_hz, tempo_cfg["beat_sec"] * 2.0, rng, style="mridangam", gain_scale=0.10, soft_orchestral=True)
         melody_L = v_pad_L + fL + sL + vL + sanL + tabL + mriL
