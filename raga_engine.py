@@ -98,7 +98,7 @@ def decode_katapayadi(user_input: str):
         while i < len(chars):
             ch = chars[i]
             if ch in INDIC_CONSONANT_MAPS:
-                if i + 1 < len(chars) and VIRAMAS.has(chars[i + 1]) if isinstance(VIRAMAS, set) and hasattr(VIRAMAS, "has") else chars[i + 1] in VIRAMAS:
+                if i + 1 < len(chars) and chars[i + 1] in VIRAMAS:
                     i += 2
                     continue
                 breakdown.append((ch, INDIC_CONSONANT_MAPS[ch]))
