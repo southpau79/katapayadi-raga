@@ -1,8 +1,8 @@
 """
-FastAPI Backend for Katapayadi Raga Engine v4.2
+FastAPI Backend for Katapayadi Raga Engine v5.0
 Exposes REST endpoints for decoding Raga names, deriving Personal Sonic Shruti
-octaves, synthesizing multi-instrument & symphony WAV soundscapes, generating
-Story cards, and verifying HMAC Pro license keys.
+octaves, synthesizing Carnatic Arohana/Avarohana + Karplus-Strong + Pranayama
+Violin Pedal WAV soundscapes, generating Story cards, and verifying HMAC Pro keys.
 """
 
 from fastapi import FastAPI, HTTPException, Query
@@ -18,7 +18,7 @@ from raga_engine import (
     verify_license_key,
 )
 
-app = FastAPI(title="Kaṭapayādi Melakarta Raga API", version="2.2.0")
+app = FastAPI(title="Kaṭapayādi Melakarta Raga API", version="2.3.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -35,7 +35,7 @@ class LicenseRequest(BaseModel):
 
 @app.get("/")
 def root():
-    return {"service": "Kaṭapayādi Melakarta Raga API", "version": "2.2.0", "status": "ok"}
+    return {"service": "Kaṭapayādi Melakarta Raga API", "version": "2.3.0", "status": "ok"}
 
 
 @app.get("/health")
@@ -96,8 +96,9 @@ def stream_raga_audio(
             detail="Valid Pro license key required for renders longer than 30s.",
         )
 
-    raga_num, _, raw_val = decode_katapayadi(q)
+    raga_num, breakdown, raw_val = decode_katapayadi(q)
     raga = get_raga_details(raga_num)
+    digits = [v for _, v in breakdown if isinstance(v, int)]
 
     if shruti_mode == "personal":
         sonic = compute_personal_sonic_shruti(raga_num, raw_val)
@@ -114,6 +115,7 @@ def stream_raga_audio(
         instrument=instrument,
         inst_vol=inst_vol,
         bg_vol=bg_vol,
+        katapayadi_digits=digits,
         seed=raw_val,
     )
     headers = {
