@@ -1,9 +1,9 @@
 """
-FastAPI Backend for Katapayadi Raga Engine v5.1
-Exposes REST endpoints for decoding Raga names, identifying mathematical constants
-and OEIS integer sequences (via mpmath & OEIS JSON API), deriving Personal Sonic
-Shruti octaves, synthesizing multi-instrument & symphony WAV soundscapes, generating
-Story cards, and verifying HMAC Pro keys.
+FastAPI Backend for Katapayadi Raga Engine v6.0
+Exposes REST endpoints for decoding Raga names, analyzing Chandas prosodic Tala,
+identifying mathematical constants and OEIS integer sequences (via mpmath & OEIS JSON API),
+deriving Personal Sonic Shruti octaves, synthesizing expressive Carnatic WAV soundscapes,
+generating Story cards, and verifying HMAC Pro keys.
 """
 
 from functools import lru_cache
@@ -14,6 +14,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 from raga_engine import (
     decode_katapayadi,
+    analyze_chandas_tala,
     get_raga_details,
     compute_personal_sonic_shruti,
     identify_mathematical_patterns,
@@ -22,7 +23,7 @@ from raga_engine import (
     verify_license_key,
 )
 
-app = FastAPI(title="Kaṭapayādi Melakarta Raga API", version="2.4.0")
+app = FastAPI(title="Kaṭapayādi Melakarta Raga API", version="2.5.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -44,7 +45,7 @@ def _query_oeis_cached(oeis_query: str) -> list:
         return []
     try:
         url = f"https://oeis.org/search?fmt=json&q={oeis_query}"
-        with httpx.Client(timeout=4.5, headers={"User-Agent": "KatapayadiRagaEngine/2.4"}) as client:
+        with httpx.Client(timeout=4.5, headers={"User-Agent": "KatapayadiRagaEngine/2.5"}) as client:
             resp = client.get(url)
             if resp.status_code != 200:
                 return []
@@ -68,7 +69,7 @@ def _query_oeis_cached(oeis_query: str) -> list:
 
 @app.get("/")
 def root():
-    return {"service": "Kaṭapayādi Melakarta Raga API", "version": "2.4.0", "status": "ok"}
+    return {"service": "Kaṭapayādi Melakarta Raga API", "version": "2.5.0", "status": "ok"}
 
 
 @app.get("/health")
@@ -88,6 +89,7 @@ def get_raga_metadata(q: str = Query(..., max_length=2000, description="Name, ve
     raga = get_raga_details(raga_num)
     sonic_shruti = compute_personal_sonic_shruti(raga_num, raw_val)
     patterns = identify_mathematical_patterns(reversed_str)
+    chandas_tala = analyze_chandas_tala(q)
     return {
         "input": q,
         "katapayadi_breakdown": [{"token": c, "digit": v} for c, v in breakdown],
@@ -95,6 +97,7 @@ def get_raga_metadata(q: str = Query(..., max_length=2000, description="Name, ve
         "digit_count": len(reversed_str),
         "raga": raga,
         "personal_sonic_shruti": sonic_shruti,
+        "chandas_tala": chandas_tala,
         "patterns": patterns,
     }
 
@@ -168,6 +171,7 @@ def stream_raga_audio(
         inst_vol=inst_vol,
         bg_vol=bg_vol,
         katapayadi_digits=digits,
+        user_text=q,
         seed=raw_val,
     )
     headers = {
