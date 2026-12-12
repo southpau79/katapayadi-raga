@@ -1,10 +1,13 @@
 """
-FastAPI Backend for Katapayadi Raga Engine v5.0
-Exposes REST endpoints for decoding Raga names, deriving Personal Sonic Shruti
-octaves, synthesizing Carnatic Arohana/Avarohana + Karplus-Strong + Pranayama
-Violin Pedal WAV soundscapes, generating Story cards, and verifying HMAC Pro keys.
+FastAPI Backend for Katapayadi Raga Engine v5.1
+Exposes REST endpoints for decoding Raga names, identifying mathematical constants
+and OEIS integer sequences (via mpmath & OEIS JSON API), deriving Personal Sonic
+Shruti octaves, synthesizing multi-instrument & symphony WAV soundscapes, generating
+Story cards, and verifying HMAC Pro keys.
 """
 
+from functools import lru_cache
+import httpx
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
@@ -13,12 +16,13 @@ from raga_engine import (
     decode_katapayadi,
     get_raga_details,
     compute_personal_sonic_shruti,
+    identify_mathematical_patterns,
     synthesize_soundscape,
     generate_story_card,
     verify_license_key,
 )
 
-app = FastAPI(title="Kaṭapayādi Melakarta Raga API", version="2.3.0")
+app = FastAPI(title="Kaṭapayādi Melakarta Raga API", version="2.4.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -33,9 +37,38 @@ class LicenseRequest(BaseModel):
     key: str
 
 
+@lru_cache(maxsize=256)
+def _query_oeis_cached(oeis_query: str) -> list:
+    """Queries the free OEIS JSON search endpoint with local caching."""
+    if not oeis_query:
+        return []
+    try:
+        url = f"https://oeis.org/search?fmt=json&q={oeis_query}"
+        with httpx.Client(timeout=4.5, headers={"User-Agent": "KatapayadiRagaEngine/2.4"}) as client:
+            resp = client.get(url)
+            if resp.status_code != 200:
+                return []
+            payload = resp.json()
+            results = payload.get("results") if isinstance(payload, dict) else payload
+            if not results or not isinstance(results, list):
+                return []
+            formatted = []
+            for item in results[:3]:
+                seq_num = item.get("number")
+                seq_id = f"A{int(seq_num):06d}" if isinstance(seq_num, int) else str(seq_num)
+                formatted.append({
+                    "id": seq_id,
+                    "name": item.get("name", ""),
+                    "url": f"https://oeis.org/{seq_id}",
+                })
+            return formatted
+    except Exception:
+        return []
+
+
 @app.get("/")
 def root():
-    return {"service": "Kaṭapayādi Melakarta Raga API", "version": "2.3.0", "status": "ok"}
+    return {"service": "Kaṭapayādi Melakarta Raga API", "version": "2.4.0", "status": "ok"}
 
 
 @app.get("/health")
@@ -50,22 +83,41 @@ def verify_license(body: LicenseRequest):
 
 
 @app.get("/api/raga")
-def get_raga_metadata(q: str = Query(..., description="Name or birth date")):
-    raga_num, breakdown, raw_val = decode_katapayadi(q)
+def get_raga_metadata(q: str = Query(..., max_length=2000, description="Name, verse, or birth date")):
+    raga_num, breakdown, raw_val, reversed_str = decode_katapayadi(q)
     raga = get_raga_details(raga_num)
     sonic_shruti = compute_personal_sonic_shruti(raga_num, raw_val)
+    patterns = identify_mathematical_patterns(reversed_str)
     return {
         "input": q,
         "katapayadi_breakdown": [{"token": c, "digit": v} for c, v in breakdown],
-        "reversed_number": raw_val,
+        "reversed_digits": reversed_str,
+        "digit_count": len(reversed_str),
         "raga": raga,
         "personal_sonic_shruti": sonic_shruti,
+        "patterns": patterns,
+    }
+
+
+@app.get("/api/pattern")
+def get_pattern_analysis(q: str = Query(..., max_length=2000, description="Name, verse, or numeric string")):
+    raga_num, _, _, reversed_str = decode_katapayadi(q)
+    patterns = identify_mathematical_patterns(reversed_str)
+    oeis_hits = _query_oeis_cached(patterns["oeis_query"])
+    return {
+        "raga_number": raga_num,
+        "reversed_digits": reversed_str,
+        "digit_count": len(reversed_str),
+        "exact_matches": patterns["exact_matches"],
+        "constant_substrings": patterns["constant_substrings"],
+        "properties": patterns["properties"],
+        "oeis_results": oeis_hits,
     }
 
 
 @app.get("/api/audio")
 def stream_raga_audio(
-    q: str = Query(..., description="Name or birth date"),
+    q: str = Query(..., max_length=2000, description="Name, verse, or birth date"),
     shruti_mode: str = Query("fixed", pattern="^(fixed|personal)$", description="Fixed pitch or Personal Sonic Shruti"),
     base_hz: float = Query(146.83, ge=50.0, le=880.0, description="Tonic frequency in Hz (used when shruti_mode=fixed)"),
     duration: int = Query(30, ge=5, le=120, description="Duration in seconds"),
@@ -96,7 +148,7 @@ def stream_raga_audio(
             detail="Valid Pro license key required for renders longer than 30s.",
         )
 
-    raga_num, breakdown, raw_val = decode_katapayadi(q)
+    raga_num, breakdown, raw_val, _ = decode_katapayadi(q)
     raga = get_raga_details(raga_num)
     digits = [v for _, v in breakdown if isinstance(v, int)]
 
@@ -126,11 +178,11 @@ def stream_raga_audio(
 
 @app.get("/api/card")
 def get_raga_story_card(
-    q: str = Query(..., description="Name or birth date"),
+    q: str = Query(..., max_length=2000, description="Name, verse, or birth date"),
     key: str = Query("", description="Optional Pro license key to remove watermark"),
 ):
     is_pro = verify_license_key(key)
-    raga_num, breakdown, raw_val = decode_katapayadi(q)
+    raga_num, breakdown, raw_val, _ = decode_katapayadi(q)
     raga = get_raga_details(raga_num)
     png_io = generate_story_card(q, raga, breakdown, raw_val, is_pro=is_pro)
     headers = {
