@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kaṭapayādi Melakarta Raga Wellness Sanctuary</title>
+  <title>AkṣaraNāda अक्षरनाद</title>
   <style>
     :root {
       --bg: #0c0e14;
@@ -211,6 +211,17 @@
       font-size: 0.95rem;
       letter-spacing: 0.08em;
       margin-top: 0.35rem;
+    }
+    .chandas-badge {
+      display: inline-block;
+      margin-top: 0.45rem;
+      padding: 0.24rem 0.6rem;
+      background: rgba(52, 211, 153, 0.10);
+      border: 1px solid rgba(52, 211, 153, 0.30);
+      border-radius: 6px;
+      font-size: 0.76rem;
+      color: var(--success);
+      font-weight: 600;
     }
     .breakdown-box {
       margin-top: 0.65rem;
@@ -573,7 +584,7 @@
     <header>
       <div>
         <h1>AkṣaraNāda अक्षरनाद | Kaṭapayādi Melakarta Raga</h1>
-        <p class="subtitle">Multi-script Kaṭapayādi decoding into Personal Sonic Shruti, Prāṇāyāma Violin Sa symphony, mathematical sequence analysis, and guided meditation. Project by Prashant Upadhyaya, Bhagyashree Joshi & Vanishri Manjunath for PGD in Sanskrit Computational Linguisitics</p>
+        <p class="subtitle">Multi-script (Devanagari, Roman, Kannada, Telugu, Tamil, Malayalam) Kaṭapayādi decoding into Personal Sonic Shruti, Prāṇāyāma Violin Sa symphony, mathematical sequence analysis, and guided meditation. Project by Prashant Upadhyaya, Bhagyashree Joshi & Vanishri Manjunath for PGD in Sanskrit Computational Linguisitics</p>
       </div>
       <button id="proBadgeBtn" class="badge-btn" type="button" onclick="openLicenseModal()">Unlock Pro</button>
     </header>
@@ -632,7 +643,7 @@
         <label for="moodSelector">Mood / Tala Tempo</label>
         <select id="moodSelector">
           <option value="alapana" selected>Alapana (Meditative &amp; Free)</option>
-          <option value="balanced">Balanced Adi Tala</option>
+          <option value="balanced">Balanced Prosodic Tala</option>
           <option value="tillana">Tillana (Energetic Flow)</option>
         </select>
       </div>
@@ -673,6 +684,7 @@
       <div id="chakraLabel" class="chakra-tag">Chakra 9 • Brahma</div>
       <div id="ragaTitle" class="raga-title">Raga #52 — Ramapriya</div>
       <div id="swaraLabel" class="swaras">S R1 G3 M2 P D2 N2 S'</div>
+      <div id="chandasBadge" class="chandas-badge">Chandas Tāla: Adi Tala (8-beat) • Legato Gāyaki Phrasing</div>
 
       <div id="breakdownDisplay" class="breakdown-box">Kaṭapayādi: र:2 → शा:5 → त:6 → पा:1 → ध्या:1 → य:1</div>
       <div id="reversedDisplay" class="reversed-pill">Reversed Value (6 digits): 111,652</div>
@@ -965,7 +977,7 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
       document.getElementById("statusBar").textContent = "Restored default Cosmic Torus Illusion & Ṛgveda 10.136.4";
     }
 
-    // === 3. 72 MELAKARTA RAGAS & CHAKRAS ===
+    // === 3. 72 MELAKARTA RAGAS, CHAKRAS & CHANDAS PROSODIC TALA SCANNER ===
     const CHAKRAS = [
       "Indu", "Netra", "Agni", "Veda", "Bana", "Rutu",
       "Rishi", "Vasu", "Brahma", "Disi", "Rudra", "Aditya"
@@ -1009,8 +1021,56 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
       "ക":1,"ഖ":2,"ഗ":3,"ഘ":4,"ങ":5,"ച":6,"ഛ":7,"ജ":8,"ഝ":9,"ഞ":0,"ട":1,"ഠ":2,"ഡ":3,"ഢ":4,"ണ":5,"ത":6,"ഥ":7,"ദ":8,"ധ":9,"ന":0,"പ":1,"ഫ":2,"ബ":3,"ഭ":4,"മ":5,"യ":1,"ര":2,"റ":2,"ല":3,"ള":9,"ഴ":9,"വ":4,"ശ":5,"ഷ":6,"സ":7,"ഹ":8
     };
     const VIRAMAS = new Set(["्", "್", "்", "్", "്"]);
+    const LONG_VOWEL_CHARS = new Set([
+      "आ","ई","ऊ","ऋ","ॠ","ए","ऐ","ओ","औ","ा","ी","ू","ॄ","े","ै","ो","ौ","ं","ः",
+      "ಆ","ಈ","ಊ","ಏ","ಐ","ಓ","ಔ","ಾ","ೀ","ೂ","ೇ","ೈ","ೋ","ೌ","ಂ","ಃ",
+      "ஆ","ஈ","ஊ","ஏ","ஐ","ஓ","ஔ","ா","ீ","ூ","ே","ை","ோ","ௌ","ஃ",
+      "ఆ","ఈ","ఊ","ఏ","ఐ","ఓ","ఔ","ా","ీ","ూ","ే","ై","ో","ౌ","ం","ః",
+      "ആ","ഈ","ഊ","ഏ","ഐ","ഓ","ഔ","ാ","ീ","ൂ","േ","ൈ","ോ","ൗ","ം","ഃ"
+    ]);
 
-    // BigInt-safe Katapayadi decoder (preserves arbitrary digit length without float rounding)
+    function analyzeChandasTala(input) {
+      const text = (input || "").trim();
+      if (!text) return { talaName: "Adi Tala (8-beat)", cycleLen: 8, accents: [0, 4, 6], pattern: [1, 2, 1, 2] };
+
+      const chars = Array.from(text);
+      const weights = [];
+      const hasIndic = chars.some(ch => ch in INDIC_CONSONANTS || LONG_VOWEL_CHARS.has(ch));
+
+      if (hasIndic) {
+        for (let i = 0; i < chars.length; i++) {
+          const ch = chars[i];
+          if (ch in INDIC_CONSONANTS) {
+            if (i + 1 < chars.length && VIRAMAS.has(chars[i + 1])) {
+              if (weights.length > 0) weights[weights.length - 1] = 2;
+              continue;
+            }
+            const isGuru = (i + 1 < chars.length && LONG_VOWEL_CHARS.has(chars[i + 1])) ||
+                           (i + 2 < chars.length && LONG_VOWEL_CHARS.has(chars[i + 2]));
+            weights.push(isGuru ? 2 : 1);
+          }
+        }
+      } else {
+        const syls = text.toLowerCase().match(/[bcdfghjklmnpqrstvwxyzṭḍṇṅñśṣḷ]*[aeiouāīūṛṝeo]+(?:[ṃḥ]|[bcdfghjklmnpqrstvwxyzṭḍṇṅñśṣḷ](?![aeiouāīūṛṝeo]))?/g) || [];
+        for (const s of syls) {
+          const isGuru = /[āīūṝeoṃḥ]/.test(s) || (s.match(/[bcdfghjklmnpqrstvwxyzṭḍṇṅñśṣḷ]/g) || []).length >= 2;
+          weights.push(isGuru ? 2 : 1);
+        }
+      }
+
+      if (!weights.length) {
+        return { talaName: "Adi Tala (8-beat)", cycleLen: 8, accents: [0, 4, 6], pattern: [1, 2, 1, 2] };
+      }
+
+      const totalMatras = weights.reduce((a, b) => a + b, 0);
+      if (totalMatras % 3 === 0 && totalMatras % 6 !== 0) {
+        return { talaName: "Rupaka Tala (3-beat)", cycleLen: 3, accents: [0, 1], pattern: weights.slice(0, 12) };
+      } else if (totalMatras % 7 === 0) {
+        return { talaName: "Misra Chapu (7-beat)", cycleLen: 7, accents: [0, 3, 5], pattern: weights.slice(0, 14) };
+      }
+      return { talaName: "Adi Tala (8-beat)", cycleLen: 8, accents: [0, 4, 6], pattern: weights.slice(0, 16) };
+    }
+
     function decodeKatapayadi(input) {
       const cleaned = (input || "").trim();
       if (!cleaned) {
@@ -1271,6 +1331,7 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
 
       const { ragaNum, rawNum, reversedStr, breakdownText, reversedText } = decodeKatapayadi(val);
       const info = getRagaDetails(ragaNum);
+      const tala = analyzeChandasTala(val);
       currentPersonalSonic = computePersonalSonicShruti(ragaNum, rawNum);
 
       const pBtn = document.getElementById("personalShrutiBtn");
@@ -1284,6 +1345,7 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
       document.getElementById("chakraLabel").textContent = `Chakra ${info.chakraNumber} • ${info.chakraName}`;
       document.getElementById("ragaTitle").textContent = `Raga #${info.number} — ${info.name}`;
       document.getElementById("swaraLabel").textContent = info.swaraText;
+      document.getElementById("chandasBadge").textContent = `Chandas Tāla: ${tala.talaName} • Legato Gāyaki Phrasing`;
       document.getElementById("breakdownDisplay").textContent = breakdownText;
       document.getElementById("reversedDisplay").textContent = reversedText;
 
@@ -1464,7 +1526,7 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
       }
     }
 
-    // === 7. CLIENT WEB AUDIO ENGINE ===
+    // === 7. CLIENT WEB AUDIO ENGINE (LEGATO GAYAKI PHRASES + VADI-SAMVADI + KAKU + CHANDAS TALA + CHAMBER REVERB) ===
     function stopAllAudio() {
       isPlaying = false;
       activeTimers.forEach(id => clearTimeout(id));
@@ -1481,7 +1543,45 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
       document.getElementById("guidanceCaption").textContent = "Voice cues ready when playback begins";
     }
 
-    function buildCarnaticSanchara(rawName, katapayadiDigits, scaleLength) {
+    function createStereoChamberBus(ctx, destination) {
+      // Warm stereo chamber reverb + dry bus for melodic/orchestral instruments
+      const dryGain = ctx.createGain();
+      const wetGain = ctx.createGain();
+      const delayL = ctx.createDelay(1.0);
+      const delayR = ctx.createDelay(1.0);
+      const fbL = ctx.createGain();
+      const fbR = ctx.createGain();
+      const dampFilter = ctx.createBiquadFilter();
+      const merger = ctx.createChannelMerger(2);
+
+      dryGain.gain.value = 0.88;
+      wetGain.gain.value = 0.28;
+      delayL.delayTime.value = 0.29;
+      delayR.delayTime.value = 0.37;
+      fbL.gain.value = 0.42;
+      fbR.gain.value = 0.42;
+
+      dampFilter.type = "lowpass";
+      dampFilter.frequency.value = 2100;
+
+      const inputNode = ctx.createGain();
+      inputNode.connect(dryGain).connect(destination);
+
+      inputNode.connect(dampFilter);
+      dampFilter.connect(delayL);
+      dampFilter.connect(delayR);
+
+      delayL.connect(fbR).connect(delayR);
+      delayR.connect(fbL).connect(delayL);
+
+      delayL.connect(merger, 0, 0);
+      delayR.connect(merger, 0, 1);
+      merger.connect(wetGain).connect(destination);
+
+      return inputNode;
+    }
+
+    function buildVadiSamvadiPhrases(rawName, katapayadiDigits, scaleLength) {
       let seed = 0;
       for (let i = 0; i < rawName.length; i++) {
         seed = (seed * 37 + rawName.charCodeAt(i)) >>> 0;
@@ -1491,42 +1591,53 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
         return seed / 4294967296;
       };
 
-      const motif = [0];
+      const phrases = [];
       if (katapayadiDigits && katapayadiDigits.length) {
-        for (const d of katapayadiDigits.slice(0, 8)) {
-          motif.push(d % scaleLength);
-        }
-        motif.push(0);
+        const pallavi = [0, ...katapayadiDigits.slice(0, 6).map(d => d % scaleLength), 0];
+        phrases.push(pallavi.slice(0, 5));
+        if (pallavi.length > 5) phrases.push(pallavi.slice(4));
       }
 
       let pos = 0;
       let dir = 1;
-      for (let i = 0; i < 20; i++) {
-        const step = nextRand() < 0.78 ? 1 : 2;
-        pos += dir * step;
-        if (pos >= scaleLength - 1) {
-          pos = scaleLength - 1;
-          dir = -1;
-        } else if (pos <= 0) {
-          pos = 0;
-          dir = 1;
-        } else if (nextRand() < 0.2) {
-          dir *= -1;
+      const vadiTargets = new Set([2, 3, 6]); // Ga, Ma, Ni distinguishing swaras
+
+      while (phrases.length < 18) {
+        const len = [3, 4, 5][Math.floor(nextRand() * 3)];
+        const phrase = [pos];
+        for (let i = 1; i < len; i++) {
+          if (nextRand() < 0.22) dir *= -1;
+          const step = nextRand() < 0.82 ? 1 : 2;
+          let nxt = pos + dir * step;
+          if (nxt >= scaleLength - 1) {
+            nxt = scaleLength - 1;
+            dir = -1;
+          } else if (nxt <= 0) {
+            nxt = 0;
+            dir = 1;
+          }
+          if (!vadiTargets.has(nxt) && vadiTargets.has(nxt + dir) && nextRand() < 0.45) {
+            nxt += dir;
+          }
+          phrase.push(nxt);
+          pos = nxt;
         }
-        motif.push(pos);
-        if (i % 4 === 3) {
-          const nyasaChoices = [0, 2, 4, 7];
-          const nyasa = nyasaChoices[Math.floor(nextRand() * nyasaChoices.length)];
-          motif.push(nyasa);
+        const nyasaChoices = [0, 2, 4, 7];
+        const nyasa = nyasaChoices[Math.floor(nextRand() * nyasaChoices.length)];
+        if (phrase[phrase.length - 1] !== nyasa) {
+          phrase.push(nyasa);
           pos = nyasa;
         }
+        phrases.push(phrase);
       }
-      motif.push(0);
-      return { motif, nextRand };
+
+      return { phrases, nextRand };
     }
 
     function startViolinPedalSa(ctx, dest, tonicHz, padLevel) {
+      // 0.1 Hz Pranayama breathing swells + Anumandra Kharaj sub-octave (0.5x Sa)
       const voices = [
+        { freq: tonicHz * 0.5000, lfoHz: 0.10, baseGain: padLevel * 0.36 },
         { freq: tonicHz * 0.9985, lfoHz: 0.10, baseGain: padLevel * 0.58 },
         { freq: tonicHz * 1.0015, lfoHz: 0.10, baseGain: padLevel * 0.58 },
         { freq: tonicHz * 2.0008, lfoHz: 0.10, baseGain: padLevel * 0.30 }
@@ -1534,7 +1645,8 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
 
       voices.forEach((v, idx) => {
         const osc = ctx.createOscillator();
-        const filter = ctx.createBiquadFilter();
+        const lpFilter = ctx.createBiquadFilter();
+        const hpFilter = ctx.createBiquadFilter();
         const swellGain = ctx.createGain();
         const lfo = ctx.createOscillator();
         const lfoDepth = ctx.createGain();
@@ -1542,9 +1654,10 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
         osc.type = "sawtooth";
         osc.frequency.value = v.freq;
 
-        filter.type = "lowpass";
-        filter.frequency.value = 660;
-        filter.Q.value = 0.7;
+        lpFilter.type = "lowpass";
+        lpFilter.frequency.value = 660;
+        hpFilter.type = "highpass";
+        hpFilter.frequency.value = 65;
 
         swellGain.gain.value = v.baseGain * 0.62;
 
@@ -1553,7 +1666,7 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
         lfoDepth.gain.value = v.baseGain * 0.48;
 
         lfo.connect(lfoDepth).connect(swellGain.gain);
-        osc.connect(filter).connect(swellGain).connect(dest);
+        osc.connect(lpFilter).connect(hpFilter).connect(swellGain).connect(dest);
 
         osc.start(ctx.currentTime + idx * 0.18);
         lfo.start();
@@ -1631,109 +1744,173 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
       src.start();
     }
 
-    function scheduleMelodicVoice(ctx, dest, scale, motif, nextRand, profile, octaveMult, gainVal, moodConfig, spacingMult = 1.0) {
-      let step = 0;
-      const playNote = () => {
+    function scheduleLegatoMelodicVoice(ctx, dest, scale, phrases, nextRand, profile, octaveMult, gainVal, moodConfig, spacingMult = 1.0) {
+      let phraseIdx = 0;
+      const isPlucked = ["sitar", "veena", "santoor"].includes(profile);
+
+      const playPhrase = () => {
         if (!isPlaying || !audioCtx) return;
 
-        const scalePos = motif[step % motif.length];
-        const semi = scale[scalePos];
-        const targetFreq = selectedTonicHz * 2 * octaveMult * SEMITONE_RATIOS[semi];
-        const isNyasa = (step % 4 === 3) && [0, 2, 4, 7].includes(scalePos);
+        const phrase = phrases[phraseIdx % phrases.length];
+        phraseIdx++;
 
-        const baseDur = (step % 4 === 3
-          ? moodConfig.hold
-          : moodConfig.choices[Math.floor(nextRand() * moodConfig.choices.length)]) * (isNyasa ? 1.25 : 1.0);
-        const duration = profile === "santoor" ? baseDur * 0.72 : baseDur;
+        if (isPlucked) {
+          // Connected plucked string phrase with overlapping resonance
+          let offsetSec = 0;
+          phrase.forEach((scalePos, nIdx) => {
+            const isLast = nIdx === phrase.length - 1;
+            const semi = scale[scalePos];
+            const targetFreq = selectedTonicHz * 2 * octaveMult * SEMITONE_RATIOS[semi];
+            const baseDur = (isLast ? moodConfig.hold : moodConfig.choices[Math.floor(nextRand() * moodConfig.choices.length)]) *
+                            (profile === "santoor" ? 0.72 : 0.90);
 
-        const now = ctx.currentTime;
-        const osc = ctx.createOscillator();
-        const overtone = ctx.createOscillator();
-        const filter = ctx.createBiquadFilter();
-        const gain = ctx.createGain();
-        const overtoneGain = ctx.createGain();
+            const startT = ctx.currentTime + offsetSec;
+            const osc = ctx.createOscillator();
+            const overtone = ctx.createOscillator();
+            const filter = ctx.createBiquadFilter();
+            const gain = ctx.createGain();
+            const overtoneGain = ctx.createGain();
 
-        if (profile === "flute") {
+            if (profile === "sitar") {
+              osc.type = "sawtooth";
+              overtone.type = "triangle";
+              overtone.frequency.value = targetFreq * 2;
+              overtoneGain.gain.value = 0.24;
+              filter.type = "lowpass";
+              filter.frequency.setValueAtTime(1650, startT);
+              filter.frequency.exponentialRampToValueAtTime(620, startT + baseDur);
+            } else if (profile === "veena") {
+              osc.type = "triangle";
+              overtone.type = "sine";
+              overtone.frequency.value = targetFreq * 2;
+              overtoneGain.gain.value = 0.18;
+              filter.type = "lowpass";
+              filter.frequency.setValueAtTime(980, startT);
+              filter.frequency.exponentialRampToValueAtTime(440, startT + baseDur);
+            } else {
+              osc.type = "triangle";
+              overtone.type = "sine";
+              overtone.frequency.value = targetFreq * 2;
+              overtoneGain.gain.value = 0.28;
+              filter.type = "lowpass";
+              filter.frequency.value = 1900;
+            }
+
+            osc.frequency.setValueAtTime(targetFreq, startT);
+            const att = profile === "veena" ? 0.05 : 0.025;
+            gain.gain.setValueAtTime(0.001, startT);
+            gain.gain.exponentialRampToValueAtTime(gainVal, startT + att);
+            gain.gain.exponentialRampToValueAtTime(0.001, startT + baseDur + 0.30);
+
+            osc.connect(filter);
+            overtone.connect(overtoneGain).connect(filter);
+            filter.connect(gain).connect(dest);
+
+            osc.start(startT);
+            overtone.start(startT);
+            osc.stop(startT + baseDur + 0.34);
+            overtone.stop(startT + baseDur + 0.34);
+
+            offsetSec += baseDur * (isLast ? 1.0 : 0.72);
+          });
+
+          const breathGap = moodConfig.breathGap * spacingMult;
+          const tId = setTimeout(playPhrase, (offsetSec + breathGap) * 1000);
+          activeTimers.push(tId);
+        } else {
+          // Continuous Gayaki Anga legato flute phrase with smooth Jaru slurs, Kaku swells & Kampita Gamaka
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const overtone = ctx.createOscillator();
+          const filter = ctx.createBiquadFilter();
+          const phraseGain = ctx.createGain();
+          const overtoneGain = ctx.createGain();
+          const kampitaLfo = ctx.createOscillator();
+          const kampitaDepth = ctx.createGain();
+
           osc.type = "sine";
           overtone.type = "triangle";
-          overtone.frequency.value = targetFreq * 2;
           overtoneGain.gain.value = 0.10;
           filter.type = "lowpass";
-          filter.frequency.value = 1250;
-        } else if (profile === "sitar") {
-          osc.type = "sawtooth";
-          overtone.type = "triangle";
-          overtone.frequency.value = targetFreq * 2;
-          overtoneGain.gain.value = 0.24;
-          filter.type = "lowpass";
-          filter.frequency.setValueAtTime(1650, now);
-          filter.frequency.exponentialRampToValueAtTime(620, now + duration);
-        } else if (profile === "veena") {
-          osc.type = "triangle";
-          overtone.type = "sine";
-          overtone.frequency.value = targetFreq * 2;
-          overtoneGain.gain.value = 0.18;
-          filter.type = "lowpass";
-          filter.frequency.setValueAtTime(980, now);
-          filter.frequency.exponentialRampToValueAtTime(440, now + duration);
-        } else if (profile === "santoor") {
-          osc.type = "triangle";
-          overtone.type = "sine";
-          overtone.frequency.value = targetFreq * 2;
-          overtoneGain.gain.value = 0.28;
-          filter.type = "lowpass";
-          filter.frequency.value = 1900;
-        }
+          filter.frequency.value = 1220;
 
-        if (profile !== "santoor" && [2, 3, 6].includes(scalePos)) {
-          const prevSemi = scale[Math.max(0, scalePos - 1)];
-          const startFreq = selectedTonicHz * 2 * octaveMult * SEMITONE_RATIOS[prevSemi];
-          osc.frequency.setValueAtTime(startFreq, now);
-          osc.frequency.exponentialRampToValueAtTime(targetFreq, now + moodConfig.glide);
-        } else {
-          osc.frequency.setValueAtTime(targetFreq, now);
-        }
-
-        let kampitaLfo = null;
-        if (profile !== "santoor" && [2, 6].includes(scalePos)) {
-          kampitaLfo = ctx.createOscillator();
-          const kampitaDepth = ctx.createGain();
           kampitaLfo.type = "sine";
-          kampitaLfo.frequency.value = 3.5;
-          kampitaDepth.gain.value = targetFreq * 0.0085;
-          kampitaLfo.connect(kampitaDepth).connect(osc.frequency);
-          kampitaLfo.start(now + moodConfig.glide * 0.5);
-          kampitaLfo.stop(now + duration + 0.32);
+          kampitaLfo.frequency.value = 3.6;
+          kampitaDepth.gain.value = 0;
+
+          let cursor = now;
+          phraseGain.gain.setValueAtTime(0.001, now);
+
+          phrase.forEach((scalePos, nIdx) => {
+            const isFirst = nIdx === 0;
+            const isLast = nIdx === phrase.length - 1;
+            const semi = scale[scalePos];
+            const targetFreq = selectedTonicHz * 2 * octaveMult * SEMITONE_RATIOS[semi];
+            const segDur = isLast
+              ? moodConfig.hold
+              : moodConfig.choices[Math.floor(nextRand() * moodConfig.choices.length)] * 0.82;
+
+            if (isFirst) {
+              osc.frequency.setValueAtTime(targetFreq, cursor);
+              overtone.frequency.setValueAtTime(targetFreq * 2, cursor);
+              phraseGain.gain.exponentialRampToValueAtTime(gainVal * 0.75, cursor + 0.24);
+              phraseGain.gain.linearRampToValueAtTime(gainVal, cursor + segDur * 0.75);
+            } else {
+              // Smooth Jaru pitch glide & Kaku swell into settled swara
+              const glideEnd = cursor + Math.min(moodConfig.glide, segDur * 0.55);
+              osc.frequency.exponentialRampToValueAtTime(targetFreq, glideEnd);
+              overtone.frequency.exponentialRampToValueAtTime(targetFreq * 2, glideEnd);
+
+              phraseGain.gain.linearRampToValueAtTime(gainVal * 0.65, cursor + 0.04);
+              phraseGain.gain.linearRampToValueAtTime(isLast ? gainVal * 1.08 : gainVal, glideEnd + 0.08);
+            }
+
+            // Kampita Gamaka oscillation on Gandharam (2) & Nishadam (6)
+            const vibDepth = [2, 6].includes(scalePos) ? targetFreq * 0.0085 : targetFreq * 0.0025;
+            kampitaDepth.gain.setValueAtTime(vibDepth, cursor + segDur * 0.35);
+
+            cursor += segDur;
+          });
+
+          const totalDur = cursor - now;
+          phraseGain.gain.exponentialRampToValueAtTime(0.001, cursor + 0.45);
+
+          kampitaLfo.connect(kampitaDepth);
+          kampitaDepth.connect(osc.frequency);
+
+          osc.connect(filter);
+          overtone.connect(overtoneGain).connect(filter);
+          filter.connect(phraseGain).connect(dest);
+
+          osc.start(now);
+          overtone.start(now);
+          kampitaLfo.start(now);
+
+          osc.stop(cursor + 0.50);
+          overtone.stop(cursor + 0.50);
+          kampitaLfo.stop(cursor + 0.50);
+
+          const breathGap = moodConfig.breathGap * spacingMult;
+          const tId = setTimeout(playPhrase, (totalDur + breathGap) * 1000);
+          activeTimers.push(tId);
         }
-
-        const attackTime = (profile === "sitar" || profile === "santoor") ? 0.035 : (profile === "veena" ? 0.055 : 0.18);
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.exponentialRampToValueAtTime(gainVal, now + attackTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + duration + 0.28);
-
-        osc.connect(filter);
-        overtone.connect(overtoneGain).connect(filter);
-        filter.connect(gain).connect(dest);
-
-        osc.start(now);
-        overtone.start(now);
-        osc.stop(now + duration + 0.32);
-        overtone.stop(now + duration + 0.32);
-
-        step++;
-        const tId = setTimeout(playNote, duration * spacingMult * 1000);
-        activeTimers.push(tId);
       };
-      playNote();
+
+      playPhrase();
     }
 
-    function schedulePercussionVoice(ctx, dest, style, beatMs, gainVal, softOrchestral = false) {
+    function schedulePercussionVoice(ctx, dest, style, beatMs, gainVal, talaCfg, softOrchestral = false) {
       let beat = 0;
+      const cycleLen = talaCfg.cycleLen || 8;
+      const accents = new Set(talaCfg.accents || [0, 4, 6]);
+      const pattern = talaCfg.pattern || [1, 2, 1, 2];
+
       const hitDrum = () => {
         if (!isPlaying || !audioCtx) return;
-        const step = beat % 8;
+        const step = beat % cycleLen;
+        const isAccent = accents.has(step);
 
-        if (!softOrchestral || [0, 4, 6].includes(step)) {
+        if (!softOrchestral || isAccent) {
           const now = ctx.currentTime;
 
           const oscHi = ctx.createOscillator();
@@ -1741,22 +1918,23 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
           oscHi.type = "sine";
           oscHi.frequency.setValueAtTime(selectedTonicHz * 2, now);
           oscHi.frequency.exponentialRampToValueAtTime(selectedTonicHz * 1.97, now + 0.22);
-          const accent = (step === 0 || step === 4 || step === 6) ? gainVal : gainVal * 0.55;
-          gainHi.gain.setValueAtTime(accent, now);
+          const accentGain = isAccent ? gainVal : gainVal * 0.52;
+          gainHi.gain.setValueAtTime(accentGain, now);
           gainHi.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
           oscHi.connect(gainHi).connect(dest);
           oscHi.start(now);
           oscHi.stop(now + 0.28);
 
-          if ([0, 1, 2, 3, 4, 7].includes(step)) {
+          const guruWeight = pattern[beat % pattern.length];
+          if (isAccent || guruWeight === 2) {
             const oscLo = ctx.createOscillator();
             const gainLo = ctx.createGain();
             oscLo.type = "sine";
             const startBass = selectedTonicHz * (style === "tabla" ? 0.65 : 0.55);
-            const endBass = selectedTonicHz * ([1, 2, 7].includes(step) ? 0.90 : 0.60);
+            const endBass = selectedTonicHz * (guruWeight === 2 && step !== 0 ? 0.90 : 0.60);
             oscLo.frequency.setValueAtTime(startBass, now);
             oscLo.frequency.exponentialRampToValueAtTime(endBass, now + 0.28);
-            gainLo.gain.setValueAtTime(gainVal * 1.1, now);
+            gainLo.gain.setValueAtTime(gainVal * (step === 0 ? 1.15 : 0.85), now);
             gainLo.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
             oscLo.connect(gainLo).connect(dest);
             oscLo.start(now);
@@ -1790,9 +1968,12 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
       bgBusGain.gain.value = bgGainVal;
       bgBusGain.connect(audioCtx.destination);
 
+      const chamberBus = createStereoChamberBus(audioCtx, instBusGain);
+
       const rawName = document.getElementById("nameInput").value.trim() || "Ananya";
       const { ragaNum, rawNum, digits } = decodeKatapayadi(rawName);
       const raga = getRagaDetails(ragaNum);
+      const talaCfg = analyzeChandasTala(rawName);
       if (shrutiMode === "personal") {
         selectedTonicHz = computePersonalSonicShruti(ragaNum, rawNum).tonicHz;
       }
@@ -1803,47 +1984,53 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
       const mood = document.getElementById("moodSelector").value;
 
       const moodConfig = {
-        alapana:  { choices: [1.1, 1.5, 2.1], hold: 2.5, glide: 0.32, beatMs: 1250 },
-        balanced: { choices: [0.55, 0.75, 0.75, 1.25], hold: 1.4, glide: 0.18, beatMs: 780 },
-        tillana:  { choices: [0.32, 0.32, 0.45, 0.60], hold: 0.75, glide: 0.08, beatMs: 450 }
-      }[mood] || { choices: [0.55, 0.75, 1.25], hold: 1.4, glide: 0.18, beatMs: 780 };
+        alapana:  { choices: [0.95, 1.35, 1.85], hold: 2.3, glide: 0.32, breathGap: 1.15, beatMs: 1250 },
+        balanced: { choices: [0.55, 0.75, 1.10], hold: 1.4, glide: 0.18, breathGap: 0.75, beatMs: 780 },
+        tillana:  { choices: [0.32, 0.42, 0.55], hold: 0.80, glide: 0.08, breathGap: 0.38, beatMs: 450 }
+      }[mood] || { choices: [0.55, 0.75, 1.10], hold: 1.4, glide: 0.18, breathGap: 0.75, beatMs: 780 };
 
-      [1, 1.5, 2].forEach((ratio, idx) => {
+      // 1. Tanpura Drone with Anumandra Kharaj sub-octave warmth (0.5x Sa, 0.75x Pa, 1x Sa, 2x Sa)
+      [0.5, 0.75, 1, 2].forEach((ratio, idx) => {
         const osc = audioCtx.createOscillator();
-        const filter = audioCtx.createBiquadFilter();
+        const lpFilter = audioCtx.createBiquadFilter();
+        const hpFilter = audioCtx.createBiquadFilter();
         const gain = audioCtx.createGain();
         osc.type = "sawtooth";
         osc.frequency.value = selectedTonicHz * ratio;
-        filter.type = "lowpass";
-        filter.frequency.value = 410;
-        gain.gain.value = idx === 0 ? 0.045 : 0.025;
-        osc.connect(filter).connect(gain).connect(instBusGain);
+        lpFilter.type = "lowpass";
+        lpFilter.frequency.value = 410;
+        hpFilter.type = "highpass";
+        hpFilter.frequency.value = 65;
+        gain.gain.value = idx === 2 ? 0.045 : 0.024;
+        osc.connect(lpFilter).connect(hpFilter).connect(gain).connect(instBusGain);
         osc.start();
       });
 
+      // 2. Ambient Background / Binaural Layer on Background Bus
       startBackgroundLayer(audioCtx, bgBusGain, bgMode, selectedTonicHz);
 
-      const { motif, nextRand } = buildCarnaticSanchara(rawName, digits, scale.length);
+      // 3. Legato Gayaki Phrases + Vadi-Samvadi Weighting + Chandas Tala Percussion
+      const { phrases, nextRand } = buildVadiSamvadiPhrases(rawName, digits, scale.length);
 
       if (instrument === "tanpura_only") {
         // Pure Tanpura drone
       } else if (["flute", "sitar", "veena", "santoor"].includes(instrument)) {
-        scheduleMelodicVoice(audioCtx, instBusGain, scale, motif, nextRand, instrument, 1.0, 0.15, moodConfig, 1.05);
+        scheduleLegatoMelodicVoice(audioCtx, chamberBus, scale, phrases, nextRand, instrument, 1.0, 0.15, moodConfig, 1.0);
       } else if (["tabla", "mridangam"].includes(instrument)) {
-        schedulePercussionVoice(audioCtx, instBusGain, instrument, moodConfig.beatMs, 0.13, false);
+        schedulePercussionVoice(audioCtx, instBusGain, instrument, moodConfig.beatMs, 0.13, talaCfg, false);
       } else if (instrument === "ensemble") {
         startViolinPedalSa(audioCtx, instBusGain, selectedTonicHz, 0.075);
-        scheduleMelodicVoice(audioCtx, instBusGain, scale, motif, nextRand, "flute", 1.0, 0.12, moodConfig, 1.25);
-        scheduleMelodicVoice(audioCtx, instBusGain, scale, motif.slice().reverse(), nextRand, "sitar", 0.5, 0.08, moodConfig, 1.55);
-        schedulePercussionVoice(audioCtx, instBusGain, "tabla", moodConfig.beatMs, 0.065, true);
+        scheduleLegatoMelodicVoice(audioCtx, chamberBus, scale, phrases, nextRand, "flute", 1.0, 0.12, moodConfig, 1.25);
+        scheduleLegatoMelodicVoice(audioCtx, chamberBus, scale, phrases.slice().reverse(), nextRand, "sitar", 0.5, 0.08, moodConfig, 1.55);
+        schedulePercussionVoice(audioCtx, instBusGain, "tabla", moodConfig.beatMs, 0.065, talaCfg, true);
       } else if (instrument === "symphony") {
         startViolinPedalSa(audioCtx, instBusGain, selectedTonicHz, 0.095);
-        scheduleMelodicVoice(audioCtx, instBusGain, scale, motif, nextRand, "flute", 1.0, 0.105, moodConfig, 1.35);
-        scheduleMelodicVoice(audioCtx, instBusGain, scale, motif.slice().reverse(), nextRand, "sitar", 1.0, 0.065, moodConfig, 1.75);
-        scheduleMelodicVoice(audioCtx, instBusGain, scale, motif, nextRand, "veena", 0.5, 0.085, moodConfig, 1.60);
-        scheduleMelodicVoice(audioCtx, instBusGain, scale, motif, nextRand, "santoor", 2.0, 0.045, moodConfig, 2.0);
-        schedulePercussionVoice(audioCtx, instBusGain, "tabla", moodConfig.beatMs, 0.055, true);
-        schedulePercussionVoice(audioCtx, instBusGain, "mridangam", moodConfig.beatMs * 2, 0.055, true);
+        scheduleLegatoMelodicVoice(audioCtx, chamberBus, scale, phrases, nextRand, "flute", 1.0, 0.105, moodConfig, 1.35);
+        scheduleLegatoMelodicVoice(audioCtx, chamberBus, scale, phrases.slice().reverse(), nextRand, "sitar", 1.0, 0.065, moodConfig, 1.75);
+        scheduleLegatoMelodicVoice(audioCtx, chamberBus, scale, phrases, nextRand, "veena", 0.5, 0.085, moodConfig, 1.60);
+        scheduleLegatoMelodicVoice(audioCtx, chamberBus, scale, phrases, nextRand, "santoor", 2.0, 0.045, moodConfig, 2.0);
+        schedulePercussionVoice(audioCtx, instBusGain, "tabla", moodConfig.beatMs, 0.055, talaCfg, true);
+        schedulePercussionVoice(audioCtx, instBusGain, "mridangam", moodConfig.beatMs * 2, 0.055, talaCfg, true);
       }
 
       scheduleVoiceGuidance();
