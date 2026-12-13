@@ -417,13 +417,63 @@
       color: var(--gold);
     }
 
-    /* Part B.4: Reverse Katapayadi Generator Panel */
+    /* Part B.4: Lexical Reverse Katapayadi Generator Panel */
     .reverse-panel {
       background: var(--card-alt);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 1.15rem;
       margin-bottom: 1.1rem;
+    }
+    .lexical-suggestions {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+    }
+    .lex-card {
+      background: #080a10;
+      border: 1px solid rgba(229, 184, 75, 0.32);
+      border-radius: 10px;
+      padding: 0.65rem 0.85rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .lex-card:hover {
+      border-color: var(--gold);
+      background: rgba(229, 184, 75, 0.09);
+    }
+    .lex-card.selected {
+      border-color: var(--success);
+      background: rgba(52, 211, 153, 0.10);
+    }
+    .lex-dev {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--gold);
+    }
+    .lex-iast {
+      font-size: 0.82rem;
+      color: var(--accent);
+      font-style: italic;
+    }
+    .lex-meaning {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 0.15rem;
+    }
+    .lex-badge {
+      font-size: 0.7rem;
+      padding: 0.22rem 0.5rem;
+      border-radius: 6px;
+      background: #151924;
+      border: 1px solid var(--border);
+      color: var(--text);
+      white-space: nowrap;
     }
     .reverse-slots {
       display: grid;
@@ -461,10 +511,51 @@
       border-color: var(--gold);
       color: var(--gold);
     }
+    .matra-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+      margin-top: 0.65rem;
+      padding: 0.5rem 0.65rem;
+      background: #080a10;
+      border: 1px solid #1e2433;
+      border-radius: 8px;
+    }
+    .matra-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-right: 0.25rem;
+    }
+    .matra-chip {
+      background: #181e2e;
+      border: 1px solid #2a3347;
+      color: var(--accent);
+      padding: 0.22rem 0.48rem;
+      border-radius: 5px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .matra-chip:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+    .rev-preview-box {
+      margin-top: 0.75rem;
+      padding: 0.7rem 0.85rem;
+      background: #080a10;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .rev-preview-meta {
+      font-size: 0.76rem;
+      color: var(--success);
+      margin-top: 0.35rem;
+      line-height: 1.35;
+    }
     .rev-builder-bar {
       display: flex;
       gap: 0.5rem;
-      margin-top: 0.8rem;
       align-items: center;
       flex-wrap: wrap;
     }
@@ -921,10 +1012,10 @@
       </div>
     </div>
 
-    <!-- Part B.4: Reverse Katapayadi Generator (Sankhya -> Sanskrit Word Finder) -->
+    <!-- Part B.4: Lexical Reverse Katapayadi Generator (Sankhya -> Meaningful Sanskrit Words & Phrases) -->
     <div class="reverse-panel">
       <div class="portal-header">
-        <div class="portal-title">Reverse Kaṭapayādi Generator (Saṅkhyā → Sanskrit Builder)</div>
+        <div class="portal-title">Reverse Kaṭapayādi Generator (Saṅkhyā → Sanskrit Words &amp; Phrases)</div>
         <button type="button" class="mini-btn" onclick="toggleReversePanel()">Show / Hide Builder</button>
       </div>
       <div id="reverseBody">
@@ -935,7 +1026,7 @@
           </div>
           <div class="field" style="margin-bottom:0;">
             <label for="targetNumberInput">Or Enter Custom Target Number</label>
-            <input id="targetNumberInput" type="text" value="52" placeholder="e.g., 52, 15, 29, 108" oninput="updateReverseGenerator()" />
+            <input id="targetNumberInput" type="text" value="52" placeholder="e.g., 52, 108, 15, 29, 10852" oninput="updateReverseGenerator()" />
           </div>
         </div>
 
@@ -943,12 +1034,45 @@
           Target <strong>52</strong> reverses (<em>aṅkānāṁ vāmato gatiḥ</em>) to forward consonant digits: <strong style="color:var(--gold);">2 → 5</strong>
         </div>
 
-        <div id="reverseSlots" class="reverse-slots"></div>
+        <!-- Meaningful Sanskrit Word & Phrase Suggestions -->
+        <div style="margin-top:0.75rem;">
+          <label style="margin-bottom:0.35rem;">Meaningful Sanskrit Words &amp; Phrases (Click to Select)</label>
+          <div id="lexicalSuggestions" class="lexical-suggestions"></div>
+        </div>
 
-        <div class="rev-builder-bar">
-          <input id="composedSanskritInput" type="text" placeholder="Click consonant chips above to compose a name/chronogram..." style="flex:1; min-width:210px;" />
-          <button type="button" class="mini-btn" style="padding:0.68rem 0.85rem;" onclick="clearComposedWord()">Clear</button>
-          <button type="button" class="primary" style="padding:0.68rem 1rem; font-size:0.84rem;" onclick="applyComposedToAnalyzer()">Load into Analyzer ↑</button>
+        <!-- Optional Syllable-by-Syllable Custom Coining Slots -->
+        <div style="margin-top:0.85rem;">
+          <div class="label-row">
+            <label>Or Coined Syllable-by-Syllable Builder (Optional)</label>
+            <button type="button" class="mini-btn" onclick="toggleSyllableSlots()">Toggle Syllable Chips</button>
+          </div>
+          <div id="syllableBuilderDrawer" style="display:none;">
+            <div id="reverseSlots" class="reverse-slots"></div>
+            <div class="matra-toolbar">
+              <span class="matra-label">Zero-weight Vowels &amp; Endings:</span>
+              <button type="button" class="matra-chip" onclick="appendMatra('ा')">ा (ā)</button>
+              <button type="button" class="matra-chip" onclick="appendMatra('ि')">ि (i)</button>
+              <button type="button" class="matra-chip" onclick="appendMatra('ी')">ी (ī)</button>
+              <button type="button" class="matra-chip" onclick="appendMatra('ु')">ु (u)</button>
+              <button type="button" class="matra-chip" onclick="appendMatra('ू')">ू (ū)</button>
+              <button type="button" class="matra-chip" onclick="appendMatra('े')">े (e)</button>
+              <button type="button" class="matra-chip" onclick="appendMatra('ो')">ो (o)</button>
+              <button type="button" class="matra-chip" onclick="appendMatra('ं')">ं (ṃ)</button>
+              <button type="button" class="matra-chip" onclick="appendMatra('ः')">ः (ḥ)</button>
+              <button type="button" class="matra-chip" onclick="appendMatra(' ')">Space</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Preview & Verification Before Loading into Analyzer -->
+        <div class="rev-preview-box">
+          <label for="composedSanskritInput">Selected / Composed Sanskrit Expression (Verified Preview)</label>
+          <div class="rev-builder-bar">
+            <input id="composedSanskritInput" type="text" placeholder="Select a Sanskrit phrase above or compose syllables..." style="flex:1; min-width:210px;" oninput="verifyComposedPreview()" />
+            <button type="button" class="mini-btn" style="padding:0.68rem 0.85rem;" onclick="clearComposedWord()">Clear</button>
+            <button type="button" class="primary" style="padding:0.68rem 1rem; font-size:0.84rem;" onclick="applyComposedToAnalyzer()">Load into Analyzer ↑</button>
+          </div>
+          <div id="revPreviewMeta" class="rev-preview-meta"></div>
         </div>
       </div>
     </div>
@@ -1394,7 +1518,7 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
               i++;
               continue;
             }
-            const val = INDIC_CONSONANTS[ch];
+            const val = INDIC_CONSONANT_MAPS[ch];
             activeDigits.push(val);
             tokens.push({
               token: ch,
@@ -1414,7 +1538,7 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
           }
         }
       } else {
-        const text = cleaned.toLowerCase();
+        const text = cleaned.lowerCase();
         let i = 0;
         while (i < text.length) {
           let matched = false;
@@ -1498,7 +1622,6 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
         grid.appendChild(cell);
       });
 
-      // Highlight matching columns in Varnamala reference matrix
       document.querySelectorAll("#varnamalaTable td[data-digit]").forEach(td => {
         td.classList.toggle("cell-hit", activeDigitSet.has(td.dataset.digit));
       });
@@ -1549,7 +1672,7 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
       };
     }
 
-    // === 4. PART B.4: REVERSE KATAPAYADI GENERATOR ===
+    // === 4. PART B.4: LEXICAL REVERSE KATAPAYADI GENERATOR (SANKHYA -> SANSKRIT WORDS & PHRASES) ===
     const DIGIT_CONSONANT_CHOICES = {
       "1": ["क (ka)", "ट (ṭa)", "प (pa)", "य (ya)"],
       "2": ["ख (kha)", "ठ (ṭha)", "फ (pha)", "र (ra)"],
@@ -1562,6 +1685,126 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
       "9": ["झ (jha)", "ध (dha)", "ळ (ḷa)"],
       "0": ["ञ (ña)", "न (na)"]
     };
+
+    const SANSKRIT_LEXICON = [
+      // 1-digit words
+      { dev: "ओम्", iast: "Om", meaning: "Primordial cosmic sound" },
+      { dev: "कः", iast: "Kaḥ", meaning: "Supreme Soul / Prajāpati" },
+      { dev: "खम्", iast: "Kham", meaning: "Infinite ether / sky" },
+      { dev: "गौः", iast: "Gauḥ", meaning: "Light / Sacred speech" },
+      { dev: "धीः", iast: "Dhīḥ", meaning: "Meditative wisdom" },
+      { dev: "श्रीः", iast: "Śrīḥ", meaning: "Auspicious radiance" },
+      { dev: "भूः", iast: "Bhūḥ", meaning: "Realm of existence" },
+      { dev: "नः", iast: "Naḥ", meaning: "Unto us / Guiding" },
+      { dev: "सः", iast: "Saḥ", meaning: "That Supreme Reality" },
+      { dev: "यत्", iast: "Yat", meaning: "Eternal truth" },
+      { dev: "वाक्", iast: "Vāk", meaning: "Sacred speech" },
+      { dev: "हृत्", iast: "Hṛt", meaning: "Spiritual heart" },
+      // 2-digit words
+      { dev: "रामः", iast: "Rāmaḥ", meaning: "Rāma (embodiment of joy & dharma)" },
+      { dev: "रम्यम्", iast: "Ramyam", meaning: "Delightful / Harmonious" },
+      { dev: "शिवः", iast: "Śivaḥ", meaning: "Auspicious pure consciousness" },
+      { dev: "हरिः", iast: "Hariḥ", meaning: "Remover of sorrow" },
+      { dev: "गुरुः", iast: "Guruḥ", meaning: "Dispeller of darkness" },
+      { dev: "सत्यम्", iast: "Satyam", meaning: "Eternal truth" },
+      { dev: "नित्यम्", iast: "Nityam", meaning: "Timeless / Perpetual" },
+      { dev: "शान्तिः", iast: "Śāntiḥ", meaning: "Inner peace" },
+      { dev: "शक्तिः", iast: "Śaktiḥ", meaning: "Sacred energy" },
+      { dev: "भक्तिः", iast: "Bhaktiḥ", meaning: "Devotion" },
+      { dev: "ज्ञानम्", iast: "Jñānam", meaning: "Transcendent knowledge" },
+      { dev: "ध्यानम्", iast: "Dhyānam", meaning: "Deep meditation" },
+      { dev: "योगः", iast: "Yogaḥ", meaning: "Union / Harmony" },
+      { dev: "प्राणः", iast: "Prāṇaḥ", meaning: "Vital life breath" },
+      { dev: "नादः", iast: "Nādaḥ", meaning: "Primordial musical resonance" },
+      { dev: "वेदः", iast: "Vedaḥ", meaning: "Sacred wisdom" },
+      { dev: "देवः", iast: "Devaḥ", meaning: "Radiant cosmic force" },
+      { dev: "तेजः", iast: "Tejaḥ", meaning: "Luminous brilliance" },
+      { dev: "प्रेम", iast: "Prema", meaning: "Unconditional love" },
+      { dev: "सुखम्", iast: "Sukham", meaning: "Bliss / Ease" },
+      { dev: "मंगलम्", iast: "Maṅgalam", meaning: "Auspicious blessing" },
+      { dev: "कविः", iast: "Kaviḥ", meaning: "Vedic seer-poet" },
+      { dev: "रविः", iast: "Raviḥ", meaning: "The Sun" },
+      { dev: "शशी", iast: "Śaśī", meaning: "The Moon" },
+      { dev: "वायुः", iast: "Vāyuḥ", meaning: "Cosmic wind" },
+      { dev: "अग्निः", iast: "Agniḥ", meaning: "Sacred fire" },
+      { dev: "जलम्", iast: "Jalam", meaning: "Pure water" },
+      { dev: "मनः", iast: "Manaḥ", meaning: "Conscious mind" },
+      { dev: "तपः", iast: "Tapaḥ", meaning: "Spiritual focus" },
+      { dev: "यज्ञः", iast: "Yajñaḥ", meaning: "Sacred offering" },
+      { dev: "धर्मः", iast: "Dharmaḥ", meaning: "Cosmic order" },
+      { dev: "कर्म", iast: "Karma", meaning: "Purposeful action" },
+      { dev: "मोक्षः", iast: "Mokṣaḥ", meaning: "Liberation" },
+      { dev: "मुनिः", iast: "Muniḥ", meaning: "Silent sage" },
+      { dev: "ऋषिः", iast: "Ṛṣiḥ", meaning: "Seer of truth" },
+      { dev: "तारा", iast: "Tārā", meaning: "Guiding star" },
+      { dev: "माया", iast: "Māyā", meaning: "Creative cosmic power" },
+      { dev: "लीला", iast: "Līlā", meaning: "Divine play" },
+      { dev: "कृपा", iast: "Kṛpā", meaning: "Compassion / Grace" },
+      { dev: "दया", iast: "Dayā", meaning: "Empathy" },
+      { dev: "क्षमा", iast: "Kṣamā", meaning: "Forgiveness" },
+      { dev: "विद्या", iast: "Vidyā", meaning: "Highest learning" },
+      { dev: "कला", iast: "Kalā", meaning: "Fine art" },
+      { dev: "रागः", iast: "Rāgaḥ", meaning: "Melodic mood" },
+      { dev: "तालः", iast: "Tālaḥ", meaning: "Rhythmic cycle" },
+      { dev: "स्वरः", iast: "Svaraḥ", meaning: "Self-luminous musical note" },
+      { dev: "लयः", iast: "Layaḥ", meaning: "Rhythmic absorption" },
+      { dev: "गतिः", iast: "Gatiḥ", meaning: "Path / Movement" },
+      { dev: "मतिः", iast: "Matiḥ", meaning: "Discernment" },
+      { dev: "रतिः", iast: "Ratiḥ", meaning: "Joyful devotion" },
+      { dev: "नीतिः", iast: "Nītiḥ", meaning: "Wise conduct" },
+      { dev: "कीर्तिः", iast: "Kīrtiḥ", meaning: "Renown" },
+      { dev: "मूर्तिः", iast: "Mūrtiḥ", meaning: "Sacred form" },
+      { dev: "सिद्धिः", iast: "Siddhiḥ", meaning: "Mastery" },
+      { dev: "बुद्धिः", iast: "Buddhiḥ", meaning: "Awakened intelligence" },
+      { dev: "शुद्धिः", iast: "Śuddhiḥ", meaning: "Purity" },
+      { dev: "वृद्धिः", iast: "Vṛddhiḥ", meaning: "Growth" },
+      // 3-digit words
+      { dev: "आनन्दः", iast: "Ānandaḥ", meaning: "Supreme bliss" },
+      { dev: "अमृतम्", iast: "Amṛtam", meaning: "Nectar of immortality" },
+      { dev: "प्रकाशः", iast: "Prakāśaḥ", meaning: "Illuminating light" },
+      { dev: "प्रणवः", iast: "Praṇavaḥ", meaning: "Sacred syllable Om" },
+      { dev: "चैतन्यम्", iast: "Caitanyam", meaning: "Pure consciousness" },
+      { dev: "कल्याणम्", iast: "Kalyāṇam", meaning: "Auspicious well-being" },
+      { dev: "हृदयम्", iast: "Hṛdayam", meaning: "Spiritual heart" },
+      { dev: "गगनम्", iast: "Gaganam", meaning: "Boundless firmament" },
+      { dev: "कमलम्", iast: "Kamalam", meaning: "Sacred lotus" },
+      { dev: "विमलम्", iast: "Vimalam", meaning: "Spotless purity" },
+      { dev: "सुन्दरम्", iast: "Sundaram", meaning: "Sublime beauty" },
+      { dev: "मधुरम्", iast: "Madhuram", meaning: "Melodious sweetness" },
+      { dev: "अभयम्", iast: "Abhayam", meaning: "Fearlessness" },
+      { dev: "अक्षरम्", iast: "Akṣaram", meaning: "Imperishable syllable" },
+      { dev: "ईश्वरः", iast: "Īśvaraḥ", meaning: "Cosmic sovereign" },
+      { dev: "शङ्करः", iast: "Śaṅkaraḥ", meaning: "Bestower of peace" },
+      { dev: "माधवः", iast: "Mādhavaḥ", meaning: "Lord of sweetness" },
+      { dev: "केशवः", iast: "Keśavaḥ", meaning: "Radiant one" },
+      { dev: "गोविन्दः", iast: "Govindaḥ", meaning: "Protector of light" },
+      { dev: "नारायणः", iast: "Nārāyaṇaḥ", meaning: "Refuge of all beings" },
+      { dev: "वासुदेवः", iast: "Vāsudevaḥ", meaning: "Indwelling cosmic light" },
+      { dev: "गायत्री", iast: "Gāyatrī", meaning: "Illuminating Vedic meter" },
+      { dev: "सरस्वती", iast: "Sarasvatī", meaning: "Goddess of wisdom & music" },
+      { dev: "लक्ष्मीः", iast: "Lakṣmīḥ", meaning: "Grace & abundance" },
+      { dev: "पार्वती", iast: "Pārvatī", meaning: "Daughter of the mountain" },
+      { dev: "दुर्गा", iast: "Durgā", meaning: "Protective force" },
+      { dev: "सूर्यः", iast: "Sūryaḥ", meaning: "Solar illumination" },
+      { dev: "चन्द्रः", iast: "Candraḥ", meaning: "Lunar serenity" },
+      { dev: "पृथिवी", iast: "Pṛthivī", meaning: "Mother Earth" },
+      { dev: "आकाशः", iast: "Ākāśaḥ", meaning: "Infinite space" }
+    ];
+
+    let LEXICON_INDEX = null;
+    function getLexiconIndex() {
+      if (LEXICON_INDEX) return LEXICON_INDEX;
+      LEXICON_INDEX = {};
+      SANSKRIT_LEXICON.forEach(entry => {
+        const decoded = decodeKatapayadi(entry.dev);
+        const fwdDigits = decoded.digits.join("");
+        if (fwdDigits) {
+          if (!LEXICON_INDEX[fwdDigits]) LEXICON_INDEX[fwdDigits] = [];
+          LEXICON_INDEX[fwdDigits].push(entry);
+        }
+      });
+      return LEXICON_INDEX;
+    }
 
     function populateTargetRagaDropdown() {
       const sel = document.getElementById("targetRagaSelect");
@@ -1587,6 +1830,29 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
       body.style.display = body.style.display === "none" ? "block" : "none";
     }
 
+    function toggleSyllableSlots() {
+      const drawer = document.getElementById("syllableBuilderDrawer");
+      drawer.style.display = drawer.style.display === "none" ? "block" : "none";
+    }
+
+    function appendMatra(ch) {
+      const box = document.getElementById("composedSanskritInput");
+      box.value += ch;
+      verifyComposedPreview();
+    }
+
+    function verifyComposedPreview() {
+      const text = document.getElementById("composedSanskritInput").value.trim();
+      const metaEl = document.getElementById("revPreviewMeta");
+      if (!text) {
+        metaEl.textContent = "";
+        return;
+      }
+      const decoded = decodeKatapayadi(text);
+      const raga = getRagaDetails(decoded.ragaNum);
+      metaEl.innerHTML = `Verified Kaṭapayādi Output: <strong>${decoded.reversedStr}</strong> → Raga <strong>#${raga.number} ${raga.name}</strong>`;
+    }
+
     function updateReverseGenerator() {
       const raw = document.getElementById("targetNumberInput").value.replace(/\D/g, "");
       const targetStr = raw || "52";
@@ -1597,15 +1863,95 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
       const sel = document.getElementById("targetRagaSelect");
       if (sel.value !== String(ragaNum)) sel.value = String(ragaNum);
 
-      // Reverse digits for forward syllable order (ankanam vamato gatih)
       const forwardDigits = targetStr.split("").reverse();
+      const forwardStr = forwardDigits.join("");
       document.getElementById("reverseSummary").innerHTML =
         `Target <strong>${targetStr}</strong> (Raga #${ragaNum} <em>${ragaName}</em>) reverses to forward syllable digits: <strong style="color:var(--gold);">${forwardDigits.join(" → ")}</strong>`;
 
+      // Build meaningful Sanskrit words, phrases, or sentences
+      const lexIndex = getLexiconIndex();
+      const suggestions = [];
+
+      if (lexIndex[forwardStr]) {
+        lexIndex[forwardStr].forEach(w => {
+          suggestions.push({
+            dev: w.dev,
+            iast: w.iast,
+            meaning: w.meaning,
+            tag: "Exact Sanskrit Word"
+          });
+        });
+      }
+
+      // Segment multi-digit strings into meaningful Sanskrit phrases/sentences
+      for (let variant = 0; variant < 3; variant++) {
+        const words = [];
+        let idx = 0;
+        while (idx < forwardStr.length) {
+          let matched = null;
+          const maxLen = Math.min(3, forwardStr.length - idx);
+          for (let len = maxLen; len >= 1; len--) {
+            const sub = forwardStr.slice(idx, idx + len);
+            if (lexIndex[sub]) {
+              const list = lexIndex[sub];
+              matched = list[variant % list.length];
+              idx += len;
+              break;
+            }
+          }
+          if (matched) {
+            words.push(matched);
+          } else {
+            const d = forwardStr[idx];
+            const ch = (DIGIT_CONSONANT_CHOICES[d][0] || "क (ka)").split(" ")[0];
+            words.push({ dev: ch, iast: ch, meaning: `syllable (${d})` });
+            idx += 1;
+          }
+        }
+        const devPhrase = words.map(w => w.dev).join(" ");
+        const iastPhrase = words.map(w => w.iast).join(" ");
+        const meanPhrase = words.map(w => w.meaning).join(" • ");
+        if (!suggestions.some(s => s.dev === devPhrase)) {
+          suggestions.push({
+            dev: devPhrase,
+            iast: iastPhrase,
+            meaning: meanPhrase,
+            tag: words.length > 1 ? "Sanskrit Phrase / Sentence" : "Sanskrit Word"
+          });
+        }
+      }
+
+      const sugEl = document.getElementById("lexicalSuggestions");
+      sugEl.innerHTML = "";
+      suggestions.slice(0, 4).forEach((item, i) => {
+        const card = document.createElement("div");
+        card.className = "lex-card" + (i === 0 ? " selected" : "");
+        card.innerHTML = `
+          <div>
+            <div class="lex-dev">${item.dev} <span class="lex-iast">(${item.iast})</span></div>
+            <div class="lex-meaning">${item.meaning}</div>
+          </div>
+          <span class="lex-badge">${item.tag}</span>
+        `;
+        card.onclick = () => {
+          document.querySelectorAll(".lex-card").forEach(c => c.classList.remove("selected"));
+          card.classList.add("selected");
+          document.getElementById("composedSanskritInput").value = item.dev;
+          verifyComposedPreview();
+        };
+        sugEl.appendChild(card);
+      });
+
+      // Auto-populate the preview input with the top meaningful Sanskrit word/phrase
+      if (suggestions.length > 0) {
+        document.getElementById("composedSanskritInput").value = suggestions[0].dev;
+        verifyComposedPreview();
+      }
+
+      // Render individual syllable-by-syllable consonant chips for custom coinage
       const slotsEl = document.getElementById("reverseSlots");
       slotsEl.innerHTML = "";
-
-      forwardDigits.slice(0, 10).forEach((d, idx) => {
+      forwardDigits.slice(0, 12).forEach((d, idx) => {
         const card = document.createElement("div");
         card.className = "rev-slot-card";
         card.innerHTML = `<div class="rev-slot-head">Syllable ${idx + 1} • Digit ${d}</div>`;
@@ -1621,6 +1967,7 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
             const devChar = label.split(" ")[0];
             const box = document.getElementById("composedSanskritInput");
             box.value += devChar;
+            verifyComposedPreview();
           };
           group.appendChild(btn);
         });
@@ -1632,6 +1979,8 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
 
     function clearComposedWord() {
       document.getElementById("composedSanskritInput").value = "";
+      document.getElementById("revPreviewMeta").textContent = "";
+      document.querySelectorAll(".lex-card").forEach(c => c.classList.remove("selected"));
     }
 
     function applyComposedToAnalyzer() {
