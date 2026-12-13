@@ -1,10 +1,10 @@
 """
-Katapayadi Sankhya & 72 Melakarta Raga Engine (v6.2)
+Katapayadi Sankhya & 72 Melakarta Raga Engine (v6.3 - Hardened)
 - Multi-script phonetic parsing (Roman ITRANS/HK, Devanagari, Kannada, Tamil, Telugu, Malayalam)
 - Full Aksara & Varnamala syllable decomposition (active Varga consonants, dropped conjuncts, zero-weight vowels)
 - Lexical Reverse Katapayadi Generator (Sankhya / Target Melakarta -> Meaningful Sanskrit Words, Phrases & Sentences)
 - 72-Melakarta derivation & Personal Sonic Shruti octave-folding (R * 2^12 -> Mandra Sa)
-- High-precision mpmath mathematical constant & sequence identification
+- Thread-safe high-precision mpmath mathematical constant & sequence identification
 - Expressive Carnatic DSP:
   1. Legato Sanchara phrase slurring (cubic Bezier Jaru glides) & Vadi-Samvadi Raga Chaya weighting
   2. Anumandra Kharaj sub-octave warmth & 4-comb / 2-allpass Schroeder Stereo Chamber Reverb
@@ -302,7 +302,7 @@ def decompose_katapayadi_tokens(user_input: str) -> list:
 
 
 def decode_katapayadi(user_input: str):
-    cleaned = user_input.strip()
+    cleaned = (user_input or "").strip()
     if not cleaned:
         return 29, [("Default", 29)], 29, "29"
 
@@ -376,8 +376,9 @@ def generate_reverse_katapayadi(target_number: str) -> dict:
                 words.append(matched_word)
             else:
                 d = forward_str[idx]
-                fallback_char = DIGIT_CONSONANT_CHOICES[d][0]["devanagari"]
-                fallback_iast = DIGIT_CONSONANT_CHOICES[d][0]["iast"]
+                choices = DIGIT_CONSONANT_CHOICES.get(d) or [{"devanagari": "क", "iast": "ka"}]
+                fallback_char = choices[0]["devanagari"]
+                fallback_iast = choices[0]["iast"]
                 words.append({"dev": fallback_char, "iast": fallback_iast, "meaning": f"syllable ({d})"})
                 idx += 1
         return words
@@ -465,8 +466,6 @@ def analyze_chandas_tala(user_input: str) -> dict:
 
 @lru_cache(maxsize=1)
 def _get_mpmath_constant_banks() -> dict:
-    mp.mp.dps = 620
-
     def digits_of(val) -> str:
         s = mp.nstr(val, 605, strip_zeros=False)
         return re.sub(r"\D", "", s)[:600]
@@ -480,17 +479,18 @@ def _get_mpmath_constant_banks() -> dict:
         "1295952318699959656647154162888943918850469103247775101866196331572293326243227739945063636899573634"
     )
 
-    return {
-        "Pi (π)": {"oeis": "A000796", "digits": digits_of(mp.pi)},
-        "Euler's e": {"oeis": "A001113", "digits": digits_of(mp.e)},
-        "Golden Ratio (φ)": {"oeis": "A001622", "digits": digits_of(mp.phi)},
-        "Catalan Constant (G)": {"oeis": "A006752", "digits": digits_of(mp.catalan)},
-        "Apéry's Constant ζ(3)": {"oeis": "A002117", "digits": digits_of(mp.zeta(3))},
-        "√2 (Pythagoras)": {"oeis": "A002193", "digits": digits_of(mp.sqrt(2))},
-        "ln(2)": {"oeis": "A002162", "digits": digits_of(mp.log(2))},
-        "Feigenbaum δ": {"oeis": "A006890", "digits": feigenbaum_delta},
-        "Feigenbaum α": {"oeis": "A006891", "digits": feigenbaum_alpha},
-    }
+    with mp.workdps(620):
+        return {
+            "Pi (π)": {"oeis": "A000796", "digits": digits_of(mp.pi)},
+            "Euler's e": {"oeis": "A001113", "digits": digits_of(mp.e)},
+            "Golden Ratio (φ)": {"oeis": "A001622", "digits": digits_of(mp.phi)},
+            "Catalan Constant (G)": {"oeis": "A006752", "digits": digits_of(mp.catalan)},
+            "Apéry's Constant ζ(3)": {"oeis": "A002117", "digits": digits_of(mp.zeta(3))},
+            "√2 (Pythagoras)": {"oeis": "A002193", "digits": digits_of(mp.sqrt(2))},
+            "ln(2)": {"oeis": "A002162", "digits": digits_of(mp.log(2))},
+            "Feigenbaum δ": {"oeis": "A006890", "digits": feigenbaum_delta},
+            "Feigenbaum α": {"oeis": "A006891", "digits": feigenbaum_alpha},
+        }
 
 
 def _is_fibonacci(n: int) -> bool:
@@ -601,7 +601,7 @@ def compute_personal_sonic_shruti(raga_num: int, raw_val: int) -> dict:
     full_cycles = raw_val // 72
     ultrasonic_12th_octave = raga_num * (2 ** 12)
 
-    tonic_hz = float(raga_num)
+    tonic_hz = float(max(1, raga_num))
     octave_pow = 0
     while tonic_hz < 110.0:
         tonic_hz *= 2.0
@@ -655,7 +655,7 @@ DN_PAIRS = [("D1", "N1"), ("D1", "N2"), ("D1", "N3"), ("D2", "N2"), ("D2", "N3")
 
 
 def get_raga_details(index_1_to_72: int):
-    idx0 = index_1_to_72 - 1
+    idx0 = max(0, min(71, index_1_to_72 - 1))
     m_swara = "M1" if idx0 < 36 else "M2"
     chakra_idx = idx0 // 6
     dn_idx = idx0 % 6
@@ -666,7 +666,7 @@ def get_raga_details(index_1_to_72: int):
 
     scale = ["S", r_swara, g_swara, m_swara, "P", d_swara, n_swara, "S'"]
     return {
-        "number": index_1_to_72,
+        "number": idx0 + 1,
         "name": MELAKARTA_NAMES[idx0],
         "chakra": f"{CHAKRA_NAMES[chakra_idx]} (Chakra {chakra_idx + 1})",
         "scale": scale,
@@ -758,8 +758,12 @@ def _apply_schroeder_reverb(L: np.ndarray, R: np.ndarray, sr: int, wet: float = 
         return L, R
 
     def process_mono(sig: np.ndarray, offset_samples: int) -> np.ndarray:
-        comb_delays = [int(0.0297 * sr) + offset_samples, int(0.0371 * sr) + offset_samples,
-                       int(0.0411 * sr) + offset_samples, int(0.0437 * sr) + offset_samples]
+        comb_delays = [
+            int(0.0297 * sr) + offset_samples,
+            int(0.0371 * sr) + offset_samples,
+            int(0.0411 * sr) + offset_samples,
+            int(0.0437 * sr) + offset_samples,
+        ]
         comb_gains = [0.805, 0.785, 0.765, 0.745]
         acc = np.zeros(n)
 
@@ -796,6 +800,8 @@ def _apply_schroeder_reverb(L: np.ndarray, R: np.ndarray, sr: int, wet: float = 
 
 def _karplus_strong_note(freq: float, n_samples: int, sr: int, rng: np.random.Generator, brightness: float = 0.494, body_warmth: float = 0.25) -> np.ndarray:
     period = max(2, int(round(sr / max(freq, 40.0))))
+    if n_samples <= period:
+        return np.zeros(n_samples)
     burst = rng.uniform(-1.0, 1.0, period)
     burst = burst - np.mean(burst)
 
@@ -926,7 +932,7 @@ def _render_melodic_voice(
                 d = float(rng.uniform(dur_lo, dur_hi)) * (1.45 if is_last else 0.78)
                 note_durations.append(d)
 
-            total_phrase_sec = sum(note_durations)
+            total_phrase_sec = max(0.01, sum(note_durations))
             start_idx = int(cursor * sr)
             n_samples = min(int(total_phrase_sec * sr), total_samples - start_idx)
             if n_samples < int(0.30 * sr):
@@ -1021,9 +1027,9 @@ def _render_percussion(
     cursor = 1.2
     beat_idx = 0
 
-    cycle_len = tala_cfg.get("cycle_len", 8)
+    cycle_len = max(1, tala_cfg.get("cycle_len", 8))
     accents = set(tala_cfg.get("accents", [0, 4, 6]))
-    prosody_pattern = tala_cfg.get("pattern", [1, 2, 1, 2])
+    prosody_pattern = tala_cfg.get("pattern") or [1, 2, 1, 2]
 
     while cursor < duration_sec - 0.6:
         step = beat_idx % cycle_len
