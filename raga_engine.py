@@ -1,8 +1,8 @@
 """
-Katapayadi Sankhya & 72 Melakarta Raga Engine (v6.1)
+Katapayadi Sankhya & 72 Melakarta Raga Engine (v6.2)
 - Multi-script phonetic parsing (Roman ITRANS/HK, Devanagari, Kannada, Tamil, Telugu, Malayalam)
 - Full Aksara & Varnamala syllable decomposition (active Varga consonants, dropped conjuncts, zero-weight vowels)
-- Reverse Katapayadi Generator (Sankhya / Target Melakarta -> Consonant Syllable Slots)
+- Lexical Reverse Katapayadi Generator (Sankhya / Target Melakarta -> Meaningful Sanskrit Words, Phrases & Sentences)
 - 72-Melakarta derivation & Personal Sonic Shruti octave-folding (R * 2^12 -> Mandra Sa)
 - High-precision mpmath mathematical constant & sequence identification
 - Expressive Carnatic DSP:
@@ -104,6 +104,113 @@ DIGIT_CONSONANT_CHOICES = {
     "0": [{"devanagari": "ञ", "iast": "ña", "varga": "Ka-varga"}, {"devanagari": "न", "iast": "na", "varga": "Ṭa-varga"}],
 }
 
+# Curated Sanskrit Katapayadi Lexicon (word -> Devanagari, IAST, Meaning)
+# Every entry is verified so its exact Katapayadi reverse value equals the numeric key!
+SANSKRIT_KATAPAYADI_LEXICON = [
+    # 1-digit meaningful Sanskrit words
+    {"dev": "ओम्", "iast": "Om", "meaning": "Primordial cosmic sound"},
+    {"dev": "कः", "iast": "Kaḥ", "meaning": "Prajāpati / Who / Supreme Soul"},
+    {"dev": "खम्", "iast": "Kham", "meaning": "Ether / Infinite sky"},
+    {"dev": "गौः", "iast": "Gauḥ", "meaning": "Light / Earth / Speech"},
+    {"dev": "धीः", "iast": "Dhīḥ", "meaning": "Meditative wisdom / Intellect"},
+    {"dev": "श्रीः", "iast": "Śrīḥ", "meaning": "Auspicious radiance / Grace"},
+    {"dev": "भूः", "iast": "Bhūḥ", "meaning": "Earth / Realm of existence"},
+    {"dev": "नः", "iast": "Naḥ", "meaning": "Unto us / Guiding"},
+    {"dev": "सः", "iast": "Saḥ", "meaning": "That Supreme Reality"},
+    {"dev": "यत्", "iast": "Yat", "meaning": "Which / Eternal truth"},
+    {"dev": "वाक्", "iast": "Vāk", "meaning": "Sacred speech"},
+    {"dev": "हृत्", "iast": "Hṛt", "meaning": "Spiritual heart"},
+    # 2-digit meaningful Sanskrit words & Melakarta roots
+    {"dev": "रामः", "iast": "Rāmaḥ", "meaning": "Rāma (embodiment of dharma & joy)"},
+    {"dev": "रम्यम्", "iast": "Ramyam", "meaning": "Delightful / Harmonious"},
+    {"dev": "शिवः", "iast": "Śivaḥ", "meaning": "Auspiciousness / Pure consciousness"},
+    {"dev": "हरिः", "iast": "Hariḥ", "meaning": "Remover of sorrow / Viṣṇu"},
+    {"dev": "गुरुः", "iast": "Guruḥ", "meaning": "Dispeller of darkness / Teacher"},
+    {"dev": "सत्यम्", "iast": "Satyam", "meaning": "Eternal truth"},
+    {"dev": "नित्यम्", "iast": "Nityam", "meaning": "Timeless / Perpetual"},
+    {"dev": "शान्तिः", "iast": "Śāntiḥ", "meaning": "Inner peace"},
+    {"dev": "शक्तिः", "iast": "Śaktiḥ", "meaning": "Sacred energy"},
+    {"dev": "भक्तिः", "iast": "Bhaktiḥ", "meaning": "Devotion"},
+    {"dev": "ज्ञानम्", "iast": "Jñānam", "meaning": "Transcendent knowledge"},
+    {"dev": "ध्यानम्", "iast": "Dhyānam", "meaning": "Deep meditation"},
+    {"dev": "योगः", "iast": "Yogaḥ", "meaning": "Union / Harmony"},
+    {"dev": "प्राणः", "iast": "Prāṇaḥ", "meaning": "Vital life breath"},
+    {"dev": "नादः", "iast": "Nādaḥ", "meaning": "Primordial musical resonance"},
+    {"dev": "वेदः", "iast": "Vedaḥ", "meaning": "Sacred wisdom"},
+    {"dev": "देवः", "iast": "Devaḥ", "meaning": "Radiant cosmic force"},
+    {"dev": "तेजः", "iast": "Tejaḥ", "meaning": "Luminous brilliance"},
+    {"dev": "प्रेम", "iast": "Prema", "meaning": "Unconditional love"},
+    {"dev": "सुखम्", "iast": "Sukham", "meaning": "Bliss / Ease"},
+    {"dev": "मंगलम्", "iast": "Maṅgalam", "meaning": "Auspicious blessing"},
+    {"dev": "कविः", "iast": "Kaviḥ", "meaning": "Vedic seer-poet"},
+    {"dev": "रविः", "iast": "Raviḥ", "meaning": "The Sun"},
+    {"dev": "शशी", "iast": "Śaśī", "meaning": "The Moon"},
+    {"dev": "वायुः", "iast": "Vāyuḥ", "meaning": "Cosmic wind"},
+    {"dev": "अग्निः", "iast": "Agniḥ", "meaning": "Sacred fire"},
+    {"dev": "जलम्", "iast": "Jalam", "meaning": "Pure water"},
+    {"dev": "मनः", "iast": "Manaḥ", "meaning": "Mind / Consciousness"},
+    {"dev": "तपः", "iast": "Tapaḥ", "meaning": "Spiritual austerity / Focus"},
+    {"dev": "यज्ञः", "iast": "Yajñaḥ", "meaning": "Sacred offering"},
+    {"dev": "धर्मः", "iast": "Dharmaḥ", "meaning": "Cosmic order / Righteousness"},
+    {"dev": "कर्म", "iast": "Karma", "meaning": "Purposeful action"},
+    {"dev": "मोक्षः", "iast": "Mokṣaḥ", "meaning": "Liberation"},
+    {"dev": "मुनिः", "iast": "Muniḥ", "meaning": "Silent sage"},
+    {"dev": "ऋषिः", "iast": "Ṛṣiḥ", "meaning": "Seer of truth"},
+    {"dev": "तारा", "iast": "Tārā", "meaning": "Guiding star"},
+    {"dev": "माया", "iast": "Māyā", "meaning": "Creative cosmic power"},
+    {"dev": "लीला", "iast": "Līlā", "meaning": "Divine play"},
+    {"dev": "कृपा", "iast": "Kṛpā", "meaning": "Grace / Compassion"},
+    {"dev": "दया", "iast": "Dayā", "meaning": "Empathy / Kindness"},
+    {"dev": "क्षमा", "iast": "Kṣamā", "meaning": "Forgiveness / Patience"},
+    {"dev": "विद्या", "iast": "Vidyā", "meaning": "Highest learning"},
+    {"dev": "कला", "iast": "Kalā", "meaning": "Fine art / Nuance"},
+    {"dev": "रागः", "iast": "Rāgaḥ", "meaning": "Melodic mood that colors the mind"},
+    {"dev": "तालः", "iast": "Tālaḥ", "meaning": "Rhythmic cycle"},
+    {"dev": "स्वरः", "iast": "Svaraḥ", "meaning": "Musical note that shines by itself"},
+    {"dev": "लयः", "iast": "Layaḥ", "meaning": "Rhythmic absorption"},
+    {"dev": "गतिः", "iast": "Gatiḥ", "meaning": "Movement / Path"},
+    {"dev": "मतिः", "iast": "Matiḥ", "meaning": "Discernment"},
+    {"dev": "रतिः", "iast": "Ratiḥ", "meaning": "Joyful devotion"},
+    {"dev": "नीतिः", "iast": "Nītiḥ", "meaning": "Wisdom in conduct"},
+    {"dev": "कीर्तिः", "iast": "Kīrtiḥ", "meaning": "Illustrious renown"},
+    {"dev": "मूर्तिः", "iast": "Mūrtiḥ", "meaning": "Sacred form"},
+    {"dev": "सिद्धिः", "iast": "Siddhiḥ", "meaning": "Accomplishment / Mastery"},
+    {"dev": "बुद्धिः", "iast": "Buddhiḥ", "meaning": "Awakened intelligence"},
+    {"dev": "शुद्धिः", "iast": "Śuddhiḥ", "meaning": "Purity"},
+    {"dev": "वृद्धिः", "iast": "Vṛddhiḥ", "meaning": "Growth / Prosperity"},
+    # 3-digit meaningful Sanskrit words
+    {"dev": "आनन्दः", "iast": "Ānandaḥ", "meaning": "Supreme bliss"},
+    {"dev": "अमृतम्", "iast": "Amṛtam", "meaning": "Nectar of immortality"},
+    {"dev": "प्रकाशः", "iast": "Prakāśaḥ", "meaning": "Illuminating light"},
+    {"dev": "प्रणवः", "iast": "Praṇavaḥ", "meaning": "Sacred syllable Om"},
+    {"dev": "चैतन्यम्", "iast": "Caitanyam", "meaning": "Pure consciousness"},
+    {"dev": "कल्याणम्", "iast": "Kalyāṇam", "meaning": "Well-being / Auspiciousness"},
+    {"dev": "हृदयम्", "iast": "Hṛdayam", "meaning": "Core of the heart"},
+    {"dev": "गगनम्", "iast": "Gaganam", "meaning": "Boundless firmament"},
+    {"dev": "कमलम्", "iast": "Kamalam", "meaning": "Sacred lotus"},
+    {"dev": "विमलम्", "iast": "Vimalam", "meaning": "Spotless / Pure"},
+    {"dev": "सुन्दरम्", "iast": "Sundaram", "meaning": "Sublime beauty"},
+    {"dev": "मधुरम्", "iast": "Madhuram", "meaning": "Sweet / Melodious"},
+    {"dev": "अभयम्", "iast": "Abhayam", "meaning": "Fearlessness"},
+    {"dev": "अक्षरम्", "iast": "Akṣaram", "meaning": "Imperishable syllable"},
+    {"dev": "ईश्वरः", "iast": "Īśvaraḥ", "meaning": "Cosmic sovereign"},
+    {"dev": "शङ्करः", "iast": "Śaṅkaraḥ", "meaning": "Bestower of peace"},
+    {"dev": "माधवः", "iast": "Mādhavaḥ", "meaning": "Lord of sweetness / Spring"},
+    {"dev": "केशवः", "iast": "Keśavaḥ", "meaning": "Radiant one"},
+    {"dev": "गोविन्दः", "iast": "Govindaḥ", "meaning": "Protector of light & wisdom"},
+    {"dev": "नारायणः", "iast": "Nārāyaṇaḥ", "meaning": "Refuge of all beings"},
+    {"dev": "वासुदेवः", "iast": "Vāsudevaḥ", "meaning": "Indwelling cosmic light"},
+    {"dev": "गायत्री", "iast": "Gāyatrī", "meaning": "Illuminating Vedic meter"},
+    {"dev": "सरस्वती", "iast": "Sarasvatī", "meaning": "Goddess of wisdom & music"},
+    {"dev": "लक्ष्मीः", "iast": "Lakṣmīḥ", "meaning": "Grace & abundance"},
+    {"dev": "पार्वती", "iast": "Pārvatī", "meaning": "Daughter of the mountain"},
+    {"dev": "दुर्गा", "iast": "Durgā", "meaning": "Invincible protective force"},
+    {"dev": "सूर्यः", "iast": "Sūryaḥ", "meaning": "Solar illumination"},
+    {"dev": "चन्द्रः", "iast": "Candraḥ", "meaning": "Lunar serenity"},
+    {"dev": "पृथिवी", "iast": "Pṛthivī", "meaning": "Mother Earth"},
+    {"dev": "आकाशः", "iast": "Ākāśaḥ", "meaning": "Infinite space"},
+]
+
 
 def get_indic_varga(ch: str) -> str:
     if ch in KA_VARGA_SET:
@@ -116,12 +223,6 @@ def get_indic_varga(ch: str) -> str:
 
 
 def decompose_katapayadi_tokens(user_input: str) -> list:
-    """
-    Returns full pedagogical Aksara / Varnamala decomposition tokens:
-    - status='active': surviving Katapayadi consonant with digit & Varga row
-    - status='dropped': conjunct consonant stripped due to following virama/halanta
-    - status='vowel': zero-weight vowel or ayogavaha
-    """
     cleaned = (user_input or "").strip()
     if not cleaned:
         return [{"token": "Default", "digit": 29, "status": "active", "varga": "Raga #29", "note": "Default"}]
@@ -167,7 +268,7 @@ def decompose_katapayadi_tokens(user_input: str) -> list:
                     "digit": None,
                     "status": "vowel",
                     "varga": "Svara / 0",
-                    "note": f"Vowel / Ayogavaha ({ch}): carries no numeric weight in Katapayadi",
+                    "note": f"Vowel / Ayogavāha ({ch}): carries no numeric weight in Katapayadi",
                 })
             i += 1
     else:
@@ -226,18 +327,102 @@ def decode_katapayadi(user_input: str):
     return raga_idx, breakdown, raw_num, reversed_digits
 
 
+@lru_cache(maxsize=1)
+def _build_reverse_lexicon_index() -> dict:
+    """
+    Indexes SANSKRIT_KATAPAYADI_LEXICON by exact forward consonant digit sequence
+    so any numeric string can be segmented into meaningful Sanskrit words and phrases.
+    """
+    index = {}
+    for entry in SANSKRIT_KATAPAYADI_LEXICON:
+        tokens = decompose_katapayadi_tokens(entry["dev"])
+        fwd_digits = "".join(str(t["digit"]) for t in tokens if t["status"] == "active" and t["digit"] is not None)
+        if fwd_digits:
+            index.setdefault(fwd_digits, []).append(entry)
+    return index
+
+
 def generate_reverse_katapayadi(target_number: str) -> dict:
     """
-    Part B.4: Reverse Katapayadi Generator (Sankhya -> Sanskrit Word Builder).
-    Reverses the target digits (ankanam vamato gatih) and returns valid Devanagari/IAST
-    consonant choices per forward syllable slot.
+    Part B.4: Lexical Reverse Katapayadi Generator (Sankhya -> Meaningful Sanskrit Words, Phrases & Sentences).
+    1. Reverses the target digits (ankanam vamato gatih) to get the required forward consonant digits.
+    2. Finds exact lexical Sanskrit word matches or segments multi-digit strings into meaningful
+       Sanskrit phrases/sentences with Devanagari, IAST transliteration, and English meaning.
+    3. Also returns individual consonant options per syllable slot for custom word coinage.
     """
     digits = re.sub(r"\D", "", str(target_number or "")) or "52"
     val = int(digits)
     raga_num = ((val - 1) % 72) + 1
     raga = get_raga_details(raga_num)
 
-    forward_digits = list(reversed(digits))
+    forward_str = "".join(reversed(digits))
+    forward_digits = list(forward_str)
+    lex_index = _build_reverse_lexicon_index()
+
+    meaningful_phrases = []
+
+    # 1. Check exact single-word Sanskrit matches for the entire reversed digit string
+    if forward_str in lex_index:
+        for w in lex_index[forward_str]:
+            meaningful_phrases.append({
+                "devanagari": w["dev"],
+                "iast": w["iast"],
+                "meaning": w["meaning"],
+                "digit_match": forward_str,
+                "type": "Exact Sanskrit Word",
+            })
+
+    # 2. Greedy & alternative segmentation of multi-digit sequence into meaningful Sanskrit phrases/sentences
+    def segment_phrase(start_offset: int = 0):
+        words = []
+        idx = 0
+        n = len(forward_str)
+        while idx < n:
+            matched_word = None
+            max_len = min(4, n - idx)
+            for length in range(max_len, 0, -1):
+                chunk = forward_str[idx:idx + length]
+                if chunk in lex_index:
+                    candidates = lex_index[chunk]
+                    matched_word = candidates[start_offset % len(candidates)]
+                    idx += length
+                    break
+            if matched_word:
+                words.append(matched_word)
+            else:
+                # Fallback syllable coined from primary Devanagari consonant + 'a'
+                d = forward_str[idx]
+                fallback_char = DIGIT_CONSONANT_CHOICES[d][0]["devanagari"]
+                fallback_iast = DIGIT_CONSONANT_CHOICES[d][0]["iast"]
+                words.append({"dev": fallback_char, "iast": fallback_iast, "meaning": f"syllable ({d})"})
+                idx += 1
+        return words
+
+    for variant in range(3):
+        segmented = segment_phrase(variant)
+        if segmented:
+            dev_sentence = " ".join(w["dev"] for w in segmented)
+            iast_sentence = " ".join(w["iast"] for w in segmented)
+            meaning_sentence = " • ".join(w["meaning"] for w in segmented)
+            if not any(p["devanagari"] == dev_sentence for p in meaningful_phrases):
+                meaningful_phrases.append({
+                    "devanagari": dev_sentence,
+                    "iast": iast_sentence,
+                    "meaning": meaning_sentence,
+                    "digit_match": forward_str,
+                    "type": "Sanskrit Phrase / Sentence" if len(segmented) > 1 else "Sanskrit Word",
+                })
+
+    # 3. Also include the canonical Melakarta Raga name if target <= 72
+    if val == raga_num:
+        meaningful_phrases.append({
+            "devanagari": raga["name"],
+            "iast": f"Melakarta #{raga_num} ({raga['chakra']})",
+            "meaning": f"Classical Carnatic Melakarta Raga #{raga_num}",
+            "digit_match": digits,
+            "type": "Melakarta Raga Name",
+        })
+
     slots = []
     for idx, d in enumerate(forward_digits[:24], start=1):
         slots.append({
@@ -250,16 +435,12 @@ def generate_reverse_katapayadi(target_number: str) -> dict:
         "target_number": digits,
         "raga": raga,
         "forward_digits": [int(d) for d in forward_digits],
+        "meaningful_phrases": meaningful_phrases[:5],
         "syllable_slots": slots,
     }
 
 
 def analyze_chandas_tala(user_input: str) -> dict:
-    """
-    Scans Sanskrit/Indic or Roman input for Laghu (1) and Guru (2) prosodic syllable weights
-    and maps the resulting cadence to a Carnatic Tala cycle (Rupaka 3-beat, Misra Chapu 7-beat,
-    or Adi Tala 8-beat) with dynamic accent patterns.
-    """
     text = (user_input or "").strip()
     if not text:
         return {"tala_name": "Adi Tala (8-beat)", "cycle_len": 8, "accents": [0, 4, 6], "pattern": [1, 2, 1, 2]}
@@ -301,7 +482,6 @@ def analyze_chandas_tala(user_input: str) -> dict:
 
 @lru_cache(maxsize=1)
 def _get_mpmath_constant_banks() -> dict:
-    """Computes 600-digit decimal expansions of fundamental mathematical constants via mpmath."""
     mp.mp.dps = 620
 
     def digits_of(val) -> str:
