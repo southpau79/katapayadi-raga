@@ -1,7 +1,8 @@
 """
-FastAPI Backend for Katapayadi Raga Engine v6.0
-Exposes REST endpoints for decoding Raga names, analyzing Chandas prosodic Tala,
-identifying mathematical constants and OEIS integer sequences (via mpmath & OEIS JSON API),
+FastAPI Backend for Katapayadi Raga Engine v6.1
+Exposes REST endpoints for decoding Raga names, full Aksara/Varnamala syllable decomposition,
+Reverse Katapayadi generation (Sankhya -> Sanskrit syllable slots), analyzing Chandas prosodic
+Tala, identifying mathematical constants and OEIS integer sequences (via mpmath & OEIS JSON API),
 deriving Personal Sonic Shruti octaves, synthesizing expressive Carnatic WAV soundscapes,
 generating Story cards, and verifying HMAC Pro keys.
 """
@@ -14,6 +15,8 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 from raga_engine import (
     decode_katapayadi,
+    decompose_katapayadi_tokens,
+    generate_reverse_katapayadi,
     analyze_chandas_tala,
     get_raga_details,
     compute_personal_sonic_shruti,
@@ -23,7 +26,7 @@ from raga_engine import (
     verify_license_key,
 )
 
-app = FastAPI(title="Kaṭapayādi Melakarta Raga API", version="2.5.0")
+app = FastAPI(title="Kaṭapayādi Melakarta Raga API", version="2.6.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -45,7 +48,7 @@ def _query_oeis_cached(oeis_query: str) -> list:
         return []
     try:
         url = f"https://oeis.org/search?fmt=json&q={oeis_query}"
-        with httpx.Client(timeout=4.5, headers={"User-Agent": "KatapayadiRagaEngine/2.5"}) as client:
+        with httpx.Client(timeout=4.5, headers={"User-Agent": "KatapayadiRagaEngine/2.6"}) as client:
             resp = client.get(url)
             if resp.status_code != 200:
                 return []
@@ -69,7 +72,7 @@ def _query_oeis_cached(oeis_query: str) -> list:
 
 @app.get("/")
 def root():
-    return {"service": "Kaṭapayādi Melakarta Raga API", "version": "2.5.0", "status": "ok"}
+    return {"service": "Kaṭapayādi Melakarta Raga API", "version": "2.6.0", "status": "ok"}
 
 
 @app.get("/health")
@@ -86,6 +89,7 @@ def verify_license(body: LicenseRequest):
 @app.get("/api/raga")
 def get_raga_metadata(q: str = Query(..., max_length=2000, description="Name, verse, or birth date")):
     raga_num, breakdown, raw_val, reversed_str = decode_katapayadi(q)
+    aksara_tokens = decompose_katapayadi_tokens(q)
     raga = get_raga_details(raga_num)
     sonic_shruti = compute_personal_sonic_shruti(raga_num, raw_val)
     patterns = identify_mathematical_patterns(reversed_str)
@@ -93,6 +97,7 @@ def get_raga_metadata(q: str = Query(..., max_length=2000, description="Name, ve
     return {
         "input": q,
         "katapayadi_breakdown": [{"token": c, "digit": v} for c, v in breakdown],
+        "aksara_decomposition": aksara_tokens,
         "reversed_digits": reversed_str,
         "digit_count": len(reversed_str),
         "raga": raga,
@@ -100,6 +105,13 @@ def get_raga_metadata(q: str = Query(..., max_length=2000, description="Name, ve
         "chandas_tala": chandas_tala,
         "patterns": patterns,
     }
+
+
+@app.get("/api/reverse")
+def get_reverse_katapayadi(
+    target: str = Query("52", max_length=30, description="Target Melakarta Raga number (1-72) or custom integer"),
+):
+    return generate_reverse_katapayadi(target)
 
 
 @app.get("/api/pattern")
