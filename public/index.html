@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AkṣaraNāda अक्षरनाद</title>
+  <title>Kaṭapayādi Melakarta Raga Wellness Sanctuary</title>
   <style>
     :root {
       --bg: #0c0e14;
@@ -16,6 +16,7 @@
       --muted: #94a3b8;
       --accent: #38bdf8;
       --success: #34d399;
+      --danger: #f87171;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -29,7 +30,7 @@
     }
     .container {
       width: 100%;
-      max-width: 760px;
+      max-width: 780px;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 16px;
@@ -223,22 +224,143 @@
       color: var(--success);
       font-weight: 600;
     }
-    .breakdown-box {
-      margin-top: 0.65rem;
-      padding: 0.65rem 0.8rem;
+
+    /* Part B.1: Interactive Aksara Decomposition Grid & Varnamala Matrix */
+    .pedagogy-section {
+      margin-top: 0.75rem;
+      padding: 0.8rem;
       background: #080a10;
       border: 1px solid #1e2433;
-      border-radius: 8px;
-      color: var(--muted);
-      font-size: 0.82rem;
-      line-height: 1.48;
-      max-height: 92px;
-      overflow-y: auto;
-      overflow-wrap: anywhere;
-      word-break: break-word;
+      border-radius: 10px;
     }
+    .pedagogy-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.55rem;
+      flex-wrap: wrap;
+    }
+    .pedagogy-title {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--gold);
+      font-weight: 700;
+    }
+    .legend-row {
+      display: flex;
+      gap: 0.65rem;
+      font-size: 0.72rem;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+    .legend-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 4px;
+    }
+    .aksara-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      max-height: 155px;
+      overflow-y: auto;
+      padding-right: 0.2rem;
+    }
+    .aksara-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 48px;
+      padding: 0.38rem 0.48rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #121622;
+      text-align: center;
+      cursor: help;
+      transition: transform 0.12s;
+    }
+    .aksara-cell:hover { transform: translateY(-2px); }
+    .aksara-cell.active-consonant {
+      border-color: rgba(229, 184, 75, 0.55);
+      background: rgba(229, 184, 75, 0.11);
+    }
+    .aksara-cell.dropped-conjunct {
+      border-color: rgba(248, 113, 113, 0.35);
+      background: rgba(248, 113, 113, 0.07);
+      opacity: 0.78;
+    }
+    .aksara-cell.zero-vowel {
+      border-color: #1e2433;
+      background: #0d1018;
+      opacity: 0.65;
+    }
+    .ak-char {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .aksara-cell.dropped-conjunct .ak-char {
+      text-decoration: line-through;
+      color: var(--danger);
+    }
+    .ak-digit {
+      font-family: "Courier New", monospace;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-top: 0.15rem;
+    }
+    .aksara-cell.active-consonant .ak-digit { color: var(--gold); }
+    .aksara-cell.dropped-conjunct .ak-digit { color: var(--danger); font-size: 0.68rem; }
+    .aksara-cell.zero-vowel .ak-digit { color: var(--muted); font-size: 0.68rem; }
+    .ak-varga {
+      font-size: 0.64rem;
+      color: var(--muted);
+      margin-top: 0.1rem;
+    }
+
+    .matrix-drawer {
+      display: none;
+      margin-top: 0.75rem;
+      padding-top: 0.7rem;
+      border-top: 1px solid #1e2433;
+      overflow-x: auto;
+    }
+    .matrix-drawer.open { display: block; }
+    .varnamala-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.74rem;
+      text-align: center;
+    }
+    .varnamala-table th, .varnamala-table td {
+      border: 1px solid #1e2433;
+      padding: 0.35rem 0.25rem;
+    }
+    .varnamala-table th {
+      background: #131724;
+      color: var(--gold);
+      font-family: "Courier New", monospace;
+    }
+    .varnamala-table td.varga-label {
+      text-align: left;
+      padding-left: 0.45rem;
+      color: var(--accent);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .varnamala-table td.cell-hit {
+      background: rgba(229, 184, 75, 0.18);
+      color: var(--gold);
+      font-weight: 700;
+      border-color: rgba(229, 184, 75, 0.5);
+    }
+
     .reversed-pill {
-      margin-top: 0.5rem;
+      margin-top: 0.55rem;
       padding: 0.45rem 0.75rem;
       background: rgba(56, 189, 248, 0.08);
       border: 1px solid rgba(56, 189, 248, 0.25);
@@ -293,6 +415,58 @@
     .p-tag:hover {
       border-color: var(--gold);
       color: var(--gold);
+    }
+
+    /* Part B.4: Reverse Katapayadi Generator Panel */
+    .reverse-panel {
+      background: var(--card-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.15rem;
+      margin-bottom: 1.1rem;
+    }
+    .reverse-slots {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.65rem;
+      margin-top: 0.75rem;
+    }
+    .rev-slot-card {
+      background: #080a10;
+      border: 1px solid #1e2433;
+      border-radius: 10px;
+      padding: 0.65rem;
+    }
+    .rev-slot-head {
+      font-size: 0.74rem;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+    }
+    .rev-chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+    .rev-chip {
+      background: #151924;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.28rem 0.5rem;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .rev-chip:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+    .rev-builder-bar {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 0.8rem;
+      align-items: center;
+      flex-wrap: wrap;
     }
 
     /* Visual Focus Portal */
@@ -583,8 +757,8 @@
   <div class="container">
     <header>
       <div>
-        <h1>AkṣaraNāda अक्षरनाद | Kaṭapayādi Melakarta Raga</h1>
-        <p class="subtitle">Multi-script (Devanagari, Roman, Kannada, Telugu, Tamil, Malayalam) Kaṭapayādi decoding into Personal Sonic Shruti, Prāṇāyāma Violin Sa symphony, mathematical sequence analysis, and guided meditation. Project by Prashant Upadhyaya, Bhagyashree Joshi & Vanishri Manjunath for PGD in Sanskrit Computational Linguisitics</p>
+        <h1>Kaṭapayādi Melakarta Raga</h1>
+        <p class="subtitle">Multi-script Kaṭapayādi decoding into Personal Sonic Shruti, Gāyaki Aṅga legato phrases, Sanskrit Varṇamālā pedagogy, and guided meditation.</p>
       </div>
       <button id="proBadgeBtn" class="badge-btn" type="button" onclick="openLicenseModal()">Unlock Pro</button>
     </header>
@@ -679,14 +853,63 @@
       </div>
     </div>
 
-    <!-- Raga, Contained Katapayadi Output & Mathematical Pattern Card -->
+    <!-- Raga, Interactive Aksara Grid & Mathematical Pattern Card -->
     <div class="raga-card">
       <div id="chakraLabel" class="chakra-tag">Chakra 9 • Brahma</div>
       <div id="ragaTitle" class="raga-title">Raga #52 — Ramapriya</div>
       <div id="swaraLabel" class="swaras">S R1 G3 M2 P D2 N2 S'</div>
       <div id="chandasBadge" class="chandas-badge">Chandas Tāla: Adi Tala (8-beat) • Legato Gāyaki Phrasing</div>
 
-      <div id="breakdownDisplay" class="breakdown-box">Kaṭapayādi: र:2 → शा:5 → त:6 → पा:1 → ध्या:1 → य:1</div>
+      <!-- Part B.1: Interactive Syllable & Varnamala Decomposition Grid -->
+      <div class="pedagogy-section">
+        <div class="pedagogy-header">
+          <div class="pedagogy-title">Akṣara &amp; Varṇamālā Decomposition Grid</div>
+          <div style="display:flex; align-items:center; gap:0.65rem; flex-wrap:wrap;">
+            <div class="legend-row">
+              <span><i class="legend-dot" style="background:var(--gold);"></i>Active</span>
+              <span><i class="legend-dot" style="background:var(--danger);"></i>Conjunct Dropped</span>
+              <span><i class="legend-dot" style="background:var(--muted);"></i>Vowel/Zero</span>
+            </div>
+            <button type="button" class="mini-btn" onclick="toggleVarnamalaMatrix()">Varṇamālā Table</button>
+          </div>
+        </div>
+        <div id="aksaraGrid" class="aksara-grid"></div>
+
+        <div id="matrixDrawer" class="matrix-drawer">
+          <table class="varnamala-table" id="varnamalaTable">
+            <thead>
+              <tr>
+                <th>Varga</th>
+                <th>1</th><th>2</th><th>3</th><th>4</th><th>5</th>
+                <th>6</th><th>7</th><th>8</th><th>9</th><th>0</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="varga-label">Ka-varga (Guttural)</td>
+                <td data-digit="1">क ka</td><td data-digit="2">ख kha</td><td data-digit="3">ग ga</td><td data-digit="4">घ gha</td><td data-digit="5">ङ ṅa</td>
+                <td data-digit="6">च ca</td><td data-digit="7">छ cha</td><td data-digit="8">ज ja</td><td data-digit="9">झ jha</td><td data-digit="0">ञ ña</td>
+              </tr>
+              <tr>
+                <td class="varga-label">Ṭa-varga (Retroflex)</td>
+                <td data-digit="1">ट ṭa</td><td data-digit="2">ठ ṭha</td><td data-digit="3">ड ḍa</td><td data-digit="4">ढ ḍha</td><td data-digit="5">ण ṇa</td>
+                <td data-digit="6">त ta</td><td data-digit="7">थ tha</td><td data-digit="8">द da</td><td data-digit="9">ध dha</td><td data-digit="0">न na</td>
+              </tr>
+              <tr>
+                <td class="varga-label">Pa-varga (Labial)</td>
+                <td data-digit="1">प pa</td><td data-digit="2">फ pha</td><td data-digit="3">ब ba</td><td data-digit="4">भ bha</td><td data-digit="5">म ma</td>
+                <td>—</td><td>—</td><td>—</td><td>—</td><td>—</td>
+              </tr>
+              <tr>
+                <td class="varga-label">Ya-varga (Semivowel)</td>
+                <td data-digit="1">य ya</td><td data-digit="2">र ra</td><td data-digit="3">ल la</td><td data-digit="4">व va</td><td data-digit="5">श śa</td>
+                <td data-digit="6">ष ṣa</td><td data-digit="7">स sa</td><td data-digit="8">ह ha</td><td data-digit="9">ळ ḷa</td><td>—</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
       <div id="reversedDisplay" class="reversed-pill">Reversed Value (6 digits): 111,652</div>
 
       <div id="sonicShrutiDisplay" class="sonic-info">Personal Sonic Shruti: 52 × 2¹² = 212,992 Hz → Folded Audible Octaves: 104 Hz • 208 Hz (Sa) • 416 Hz • 832 Hz • 1,664 Hz</div>
@@ -695,6 +918,38 @@
         <div class="pattern-header">Mathematical Constants &amp; OEIS Sequence Identifier</div>
         <div id="patternSummary" style="color: var(--muted);">Scanning mathematical constants (π, e, φ, Feigenbaum, Catalan) &amp; OEIS...</div>
         <div id="patternTags" class="pattern-tags"></div>
+      </div>
+    </div>
+
+    <!-- Part B.4: Reverse Katapayadi Generator (Sankhya -> Sanskrit Word Finder) -->
+    <div class="reverse-panel">
+      <div class="portal-header">
+        <div class="portal-title">Reverse Kaṭapayādi Generator (Saṅkhyā → Sanskrit Builder)</div>
+        <button type="button" class="mini-btn" onclick="toggleReversePanel()">Show / Hide Builder</button>
+      </div>
+      <div id="reverseBody">
+        <div class="row">
+          <div class="field" style="margin-bottom:0;">
+            <label for="targetRagaSelect">Target Melakarta Raga (#1 – #72)</label>
+            <select id="targetRagaSelect" onchange="syncTargetNumberFromRaga()"></select>
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label for="targetNumberInput">Or Enter Custom Target Number</label>
+            <input id="targetNumberInput" type="text" value="52" placeholder="e.g., 52, 15, 29, 108" oninput="updateReverseGenerator()" />
+          </div>
+        </div>
+
+        <div id="reverseSummary" class="field-caption" style="margin-top:0.6rem; color:var(--text);">
+          Target <strong>52</strong> reverses (<em>aṅkānāṁ vāmato gatiḥ</em>) to forward consonant digits: <strong style="color:var(--gold);">2 → 5</strong>
+        </div>
+
+        <div id="reverseSlots" class="reverse-slots"></div>
+
+        <div class="rev-builder-bar">
+          <input id="composedSanskritInput" type="text" placeholder="Click consonant chips above to compose a name/chronogram..." style="flex:1; min-width:210px;" />
+          <button type="button" class="mini-btn" style="padding:0.68rem 0.85rem;" onclick="clearComposedWord()">Clear</button>
+          <button type="button" class="primary" style="padding:0.68rem 1rem; font-size:0.84rem;" onclick="applyComposedToAnalyzer()">Load into Analyzer ↑</button>
+        </div>
       </div>
     </div>
 
@@ -977,7 +1232,7 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
       document.getElementById("statusBar").textContent = "Restored default Cosmic Torus Illusion & Ṛgveda 10.136.4";
     }
 
-    // === 3. 72 MELAKARTA RAGAS, CHAKRAS & CHANDAS PROSODIC TALA SCANNER ===
+    // === 3. 72 MELAKARTA RAGAS, CHAKRAS & VARNAMALA CLASSIFICATION ===
     const CHAKRAS = [
       "Indu", "Netra", "Agni", "Veda", "Bana", "Rutu",
       "Rishi", "Vasu", "Brahma", "Disi", "Rudra", "Aditya"
@@ -1001,16 +1256,16 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
     const SEMITONE_RATIOS = [1, 16/15, 9/8, 6/5, 5/4, 4/3, 45/32, 3/2, 8/5, 5/3, 9/5, 15/8, 2];
 
     const ROMAN_MAP = [
-      ["kh", 2], ["gh", 4], ["ch", 6], ["jh", 8],
-      ["ṭh", 2], ["ḍh", 4], ["th", 7], ["dh", 9],
-      ["ph", 2], ["bh", 4], ["sh", 6], ["ṣ", 6], ["ś", 5],
-      ["k", 1], ["g", 3], ["ṅ", 5],
-      ["c", 6], ["j", 8], ["ñ", 0],
-      ["ṭ", 1], ["ḍ", 3], ["ṇ", 5],
-      ["t", 6], ["d", 8], ["n", 0],
-      ["p", 1], ["b", 3], ["m", 5],
-      ["y", 1], ["r", 2], ["l", 3], ["v", 4], ["w", 4],
-      ["s", 7], ["h", 8], ["ḷ", 9]
+      ["kh", 2, "Ka-varga"], ["gh", 4, "Ka-varga"], ["ch", 6, "Ka-varga"], ["jh", 8, "Ka-varga"],
+      ["ṭh", 2, "Ṭa-varga"], ["ḍh", 4, "Ṭa-varga"], ["th", 7, "Ṭa-varga"], ["dh", 9, "Ṭa-varga"],
+      ["ph", 2, "Pa-varga"], ["bh", 4, "Pa-varga"], ["sh", 6, "Ya-varga"], ["ṣ", 6, "Ya-varga"], ["ś", 5, "Ya-varga"],
+      ["k", 1, "Ka-varga"], ["g", 3, "Ka-varga"], ["ṅ", 5, "Ka-varga"],
+      ["c", 6, "Ka-varga"], ["j", 8, "Ka-varga"], ["ñ", 0, "Ka-varga"],
+      ["ṭ", 1, "Ṭa-varga"], ["ḍ", 3, "Ṭa-varga"], ["ṇ", 5, "Ṭa-varga"],
+      ["t", 6, "Ṭa-varga"], ["d", 8, "Ṭa-varga"], ["n", 0, "Ṭa-varga"],
+      ["p", 1, "Pa-varga"], ["b", 3, "Pa-varga"], ["m", 5, "Pa-varga"],
+      ["y", 1, "Ya-varga"], ["r", 2, "Ya-varga"], ["l", 3, "Ya-varga"], ["v", 4, "Ya-varga"], ["w", 4, "Ya-varga"],
+      ["s", 7, "Ya-varga"], ["h", 8, "Ya-varga"], ["ḷ", 9, "Ya-varga"]
     ];
 
     const INDIC_CONSONANTS = {
@@ -1028,6 +1283,23 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
       "ఆ","ఈ","ఊ","ఏ","ఐ","ఓ","ఔ","ా","ీ","ూ","ే","ై","ో","ౌ","ం","ః",
       "ആ","ഈ","ഊ","ഏ","ഐ","ഓ","ഔ","ാ","ീ","ൂ","േ","ൈ","ോ","ൗ","ം","ഃ"
     ]);
+    const STANDALONE_VOWELS = new Set([
+      "अ","आ","इ","ई","उ","ऊ","ऋ","ॠ","ए","ऐ","ओ","औ","अं","अः","ा","ि","ी","ु","ू","ृ","े","ै","ो","ौ","ं","ः","ऽ",
+      "ಅ","ಆ","ಇ","ಈ","ಉ","ಊ","ಋ","ಎ","ಏ","ಐ","ಒ","ಓ","ಔ","ಾ","ಿ","ೀ","ು","ೂ","ೃ","ೆ","ೇ","ೈ","ೊ","ೋ","ೌ","ಂ","ಃ",
+      "அ","ஆ","இ","ஈ","உ","ஊ","எ","ஏ","ஐ","ஒ","ஓ","ஔ","ா","ி","ீ","ு","ூ","ெ","ே","ை","ொ","ோ","ௌ","ஃ",
+      "అ","ఆ","ఇ","ఈ","ఉ","ఊ","ఋ","ఎ","ఏ","ఐ","ఒ","ఓ","ఔ","ా","ి","ీ","ు","ూ","ృ","ె","ే","ై","ొ","ో","ౌ","ం","ః",
+      "അ","ആ","ഇ","ഈ","ഉ","ഊ","ഋ","എ","ഏ","ഐ","ഒ","ഓ","ഔ","ാ","ി","ീ","ു","ൂ","ൃ","െ","േ","ൈ","ൊ","ോ","ൌ","ം","ഃ"
+    ]);
+
+    function getIndicVarga(ch) {
+      const kaGroup = new Set(["क","ख","ग","घ","ङ","च","छ","ज","झ","ञ","ಕ","ಖ","ಗ","ಘ","ಙ","ಚ","ಛ","ಜ","ಝ","ಞ","க","ங","ச","ஜ","ஞ","క","ఖ","గ","ఘ","ఙ","చ","ఛ","జ","ఝ","ఞ","ക","ഖ","ഗ","ഘ","ങ","ച","ഛ","ജ","ഝ","ഞ"]);
+      const taGroup = new Set(["ट","ठ","ड","ढ","ण","त","थ","द","ध","न","ಟ","ಠ","ಡ","ಢ","ಣ","ತ","ಥ","ದ","ಧ","ನ","ட","ண","த","ந","ன","ట","ఠ","డ","ఢ","ణ","త","థ","ద","ధ","న","ട","ഠ","ഡ","ഢ","ണ","ത","ഥ","ദ","ധ","ന"]);
+      const paGroup = new Set(["प","फ","ब","भ","म","ಪ","ಫ","ಬ","ಭ","ಮ","ப","ம","ప","ఫ","బ","భ","మ","പ","ഫ","ബ","ഭ","മ"]);
+      if (kaGroup.has(ch)) return "Ka-varga";
+      if (taGroup.has(ch)) return "Ṭa-varga";
+      if (paGroup.has(ch)) return "Pa-varga";
+      return "Ya-varga";
+    }
 
     function analyzeChandasTala(input) {
       const text = (input || "").trim();
@@ -1079,7 +1351,7 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
           rawNum: 29,
           reversedStr: "29",
           digits: [2, 9],
-          breakdownText: "Default: #29",
+          tokens: [{ token: "Default", digit: 29, status: "active", varga: "Raga #29", note: "Default" }],
           reversedText: "Reversed Value (2 digits): 29"
         };
       }
@@ -1090,30 +1362,55 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
         const ragaNum = Number(((bigVal - 1n) % 72n) + 1n);
         const rawNum = Number(bigVal % 1000000000n);
         const digits = digitsOnly.split("").map(Number);
+        const tokens = digits.map(d => ({ token: String(d), digit: d, status: "active", varga: "Digit", note: "Direct numeric digit" }));
         const formattedVal = digitsOnly.length <= 18 ? bigVal.toLocaleString() : digitsOnly;
         return {
           ragaNum,
           rawNum,
           reversedStr: digitsOnly,
           digits,
-          breakdownText: `Digits (${digitsOnly.length}): ${digitsOnly.split("").join(" → ")}`,
+          tokens,
           reversedText: `Numeric Value (${digitsOnly.length} digits): ${formattedVal}`
         };
       }
 
       const chars = Array.from(cleaned);
       const hasIndic = chars.some(ch => ch in INDIC_CONSONANTS);
-      const breakdown = [];
+      const tokens = [];
+      const activeDigits = [];
 
       if (hasIndic) {
         for (let i = 0; i < chars.length; i++) {
           const ch = chars[i];
           if (ch in INDIC_CONSONANTS) {
             if (i + 1 < chars.length && VIRAMAS.has(chars[i + 1])) {
+              tokens.push({
+                token: ch + chars[i + 1],
+                digit: null,
+                status: "dropped",
+                varga: getIndicVarga(ch),
+                note: `Dropped conjunct consonant (${ch} + halanta): only final consonant of a cluster counts`
+              });
               i++;
               continue;
             }
-            breakdown.push([ch, INDIC_CONSONANTS[ch]]);
+            const val = INDIC_CONSONANTS[ch];
+            activeDigits.push(val);
+            tokens.push({
+              token: ch,
+              digit: val,
+              status: "active",
+              varga: getIndicVarga(ch),
+              note: `Active consonant ${ch} = ${val} (${getIndicVarga(ch)})`
+            });
+          } else if (STANDALONE_VOWELS.has(ch)) {
+            tokens.push({
+              token: ch,
+              digit: null,
+              status: "vowel",
+              varga: "Svara / 0",
+              note: `Vowel / Ayogavāha (${ch}): carries no numeric weight in Kaṭapayādi`
+            });
           }
         }
       } else {
@@ -1121,45 +1418,94 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
         let i = 0;
         while (i < text.length) {
           let matched = false;
-          for (const [token, val] of ROMAN_MAP) {
+          for (const [token, val, varga] of ROMAN_MAP) {
             if (text.startsWith(token, i)) {
-              breakdown.push([token, val]);
+              activeDigits.push(val);
+              tokens.push({
+                token,
+                digit: val,
+                status: "active",
+                varga,
+                note: `Roman consonant '${token}' = ${val} (${varga})`
+              });
               i += token.length;
               matched = true;
               break;
             }
           }
-          if (!matched) i++;
+          if (!matched) {
+            const ch = text[i];
+            if (/[aeiouāīūṛṝṃḥ]/.test(ch)) {
+              tokens.push({
+                token: ch,
+                digit: null,
+                status: "vowel",
+                varga: "Vowel / 0",
+                note: `Vowel '${ch}': unmapped phonetic carrier`
+              });
+            }
+            i++;
+          }
         }
       }
 
-      if (!breakdown.length) {
+      if (!activeDigits.length) {
         return {
           ragaNum: 29,
           rawNum: 29,
           reversedStr: "29",
           digits: [2, 9],
-          breakdownText: "Default: #29",
+          tokens,
           reversedText: "Reversed Value (2 digits): 29"
         };
       }
 
-      const digits = breakdown.map(([, v]) => v);
-      const reversedStr = digits.slice().reverse().join("");
+      const reversedStr = activeDigits.slice().reverse().join("");
       const bigVal = BigInt(reversedStr);
       const ragaNum = Number(((bigVal - 1n) % 72n) + 1n);
       const rawNum = Number(bigVal % 1000000000n);
-      const chips = breakdown.map(([c, v]) => `${c}:${v}`).join(" → ");
       const formattedVal = reversedStr.length <= 18 ? bigVal.toLocaleString() : reversedStr;
 
       return {
         ragaNum,
         rawNum,
         reversedStr,
-        digits,
-        breakdownText: `Kaṭapayādi (${breakdown.length} tokens): ${chips}`,
+        digits: activeDigits,
+        tokens,
         reversedText: `Reversed Value (${reversedStr.length} digits): ${formattedVal}`
       };
+    }
+
+    function renderAksaraDecompositionGrid(tokens) {
+      const grid = document.getElementById("aksaraGrid");
+      grid.innerHTML = "";
+      const activeDigitSet = new Set();
+
+      tokens.forEach(item => {
+        const cell = document.createElement("div");
+        if (item.status === "active") {
+          cell.className = "aksara-cell active-consonant";
+          activeDigitSet.add(String(item.digit));
+          cell.innerHTML = `<span class="ak-char">${item.token}</span><span class="ak-digit">${item.digit}</span><span class="ak-varga">${item.varga}</span>`;
+        } else if (item.status === "dropped") {
+          cell.className = "aksara-cell dropped-conjunct";
+          cell.innerHTML = `<span class="ak-char">${item.token}</span><span class="ak-digit">halanta</span><span class="ak-varga">dropped</span>`;
+        } else {
+          cell.className = "aksara-cell zero-vowel";
+          cell.innerHTML = `<span class="ak-char">${item.token}</span><span class="ak-digit">—</span><span class="ak-varga">vowel</span>`;
+        }
+        cell.title = item.note;
+        grid.appendChild(cell);
+      });
+
+      // Highlight matching columns in Varnamala reference matrix
+      document.querySelectorAll("#varnamalaTable td[data-digit]").forEach(td => {
+        td.classList.toggle("cell-hit", activeDigitSet.has(td.dataset.digit));
+      });
+    }
+
+    function toggleVarnamalaMatrix() {
+      document.getElementById("matrixDrawer").classList.toggle("open");
     }
 
     function computePersonalSonicShruti(ragaNum, rawNum) {
@@ -1203,7 +1549,101 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
       };
     }
 
-    // === 4. MULTI-PATTERN MATHEMATICAL & OEIS IDENTIFIER (CLIENT + FASTAPI/MPMATH) ===
+    // === 4. PART B.4: REVERSE KATAPAYADI GENERATOR ===
+    const DIGIT_CONSONANT_CHOICES = {
+      "1": ["क (ka)", "ट (ṭa)", "प (pa)", "य (ya)"],
+      "2": ["ख (kha)", "ठ (ṭha)", "फ (pha)", "र (ra)"],
+      "3": ["ग (ga)", "ड (ḍa)", "ब (ba)", "ल (la)"],
+      "4": ["घ (gha)", "ढ (ḍha)", "भ (bha)", "व (va)"],
+      "5": ["ङ (ṅa)", "ण (ṇa)", "म (ma)", "श (śa)"],
+      "6": ["च (ca)", "त (ta)", "ष (ṣa)"],
+      "7": ["छ (cha)", "थ (tha)", "स (sa)"],
+      "8": ["ज (ja)", "द (da)", "ह (ha)"],
+      "9": ["झ (jha)", "ध (dha)", "ळ (ḷa)"],
+      "0": ["ञ (ña)", "न (na)"]
+    };
+
+    function populateTargetRagaDropdown() {
+      const sel = document.getElementById("targetRagaSelect");
+      sel.innerHTML = "";
+      MELAKARTAS.forEach((name, idx) => {
+        const num = idx + 1;
+        const opt = document.createElement("option");
+        opt.value = String(num);
+        opt.textContent = `#${num} — ${name}`;
+        if (num === 52) opt.selected = true;
+        sel.appendChild(opt);
+      });
+    }
+
+    function syncTargetNumberFromRaga() {
+      const val = document.getElementById("targetRagaSelect").value;
+      document.getElementById("targetNumberInput").value = val;
+      updateReverseGenerator();
+    }
+
+    function toggleReversePanel() {
+      const body = document.getElementById("reverseBody");
+      body.style.display = body.style.display === "none" ? "block" : "none";
+    }
+
+    function updateReverseGenerator() {
+      const raw = document.getElementById("targetNumberInput").value.replace(/\D/g, "");
+      const targetStr = raw || "52";
+      const bigVal = BigInt(targetStr);
+      const ragaNum = Number(((bigVal - 1n) % 72n) + 1n);
+      const ragaName = MELAKARTAS[ragaNum - 1];
+
+      const sel = document.getElementById("targetRagaSelect");
+      if (sel.value !== String(ragaNum)) sel.value = String(ragaNum);
+
+      // Reverse digits for forward syllable order (ankanam vamato gatih)
+      const forwardDigits = targetStr.split("").reverse();
+      document.getElementById("reverseSummary").innerHTML =
+        `Target <strong>${targetStr}</strong> (Raga #${ragaNum} <em>${ragaName}</em>) reverses to forward syllable digits: <strong style="color:var(--gold);">${forwardDigits.join(" → ")}</strong>`;
+
+      const slotsEl = document.getElementById("reverseSlots");
+      slotsEl.innerHTML = "";
+
+      forwardDigits.slice(0, 10).forEach((d, idx) => {
+        const card = document.createElement("div");
+        card.className = "rev-slot-card";
+        card.innerHTML = `<div class="rev-slot-head">Syllable ${idx + 1} • Digit ${d}</div>`;
+        const group = document.createElement("div");
+        group.className = "rev-chip-group";
+
+        (DIGIT_CONSONANT_CHOICES[d] || []).forEach(label => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "rev-chip";
+          btn.textContent = label;
+          btn.onclick = () => {
+            const devChar = label.split(" ")[0];
+            const box = document.getElementById("composedSanskritInput");
+            box.value += devChar;
+          };
+          group.appendChild(btn);
+        });
+
+        card.appendChild(group);
+        slotsEl.appendChild(card);
+      });
+    }
+
+    function clearComposedWord() {
+      document.getElementById("composedSanskritInput").value = "";
+    }
+
+    function applyComposedToAnalyzer() {
+      const composed = document.getElementById("composedSanskritInput").value.trim();
+      if (!composed) return;
+      const mainInput = document.getElementById("nameInput");
+      mainInput.value = composed;
+      updateRagaDisplay();
+      mainInput.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    // === 5. MULTI-PATTERN MATHEMATICAL & OEIS IDENTIFIER (WITH COLD-START TIMEOUT HANDLING) ===
     const LOCAL_CONSTANTS = {
       "Pi (π)": { oeis: "A000796", digits: "314159265358979323846264338327950288419716939937510" },
       "Euler's e": { oeis: "A001113", digits: "271828182845904523536028747135266249775724709369995" },
@@ -1268,9 +1708,19 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
     function scheduleRemotePatternLookup(inputText, localTags) {
       clearTimeout(patternFetchTimer);
       patternFetchTimer = setTimeout(async () => {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 35000);
+
         try {
-          const res = await fetch(`${API_BASE_URL}/api/pattern?q=${encodeURIComponent(inputText)}`);
-          if (!res.ok) return;
+          const res = await fetch(`${API_BASE_URL}/api/pattern?q=${encodeURIComponent(inputText)}`, {
+            signal: controller.signal
+          });
+          clearTimeout(timeoutId);
+
+          if (!res.ok) {
+            throw new Error(`HTTP ${res.status} from /api/pattern`);
+          }
+
           const data = await res.json();
           const merged = [...localTags];
           const seen = new Set(merged.map(x => x.label));
@@ -1313,13 +1763,18 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
               `Unique ${data.digit_count}-digit Katapayadi sequence (no exact constant prefix match).`
             );
           }
-        } catch {
-          // Keep local matches if backend is sleeping
+        } catch (err) {
+          clearTimeout(timeoutId);
+          const fallbackDigits = decodeKatapayadi(inputText).reversedStr.slice(0, 12);
+          renderPatternTags(
+            [...localTags, { label: `Search "${fallbackDigits}" directly on OEIS ↗`, url: `https://oeis.org/search?q=${fallbackDigits}` }],
+            `Backend pattern lookup unavailable (${err.name === "AbortError" ? "Render cold-start timeout" : err.message}). Showing local matches:`
+          );
         }
       }, 650);
     }
 
-    // === 5. SHRUTI, VOLUME MIXER & LICENSE STATE ===
+    // === 6. SHRUTI, VOLUME MIXER & LICENSE STATE ===
     let shrutiMode = "fixed";
     let selectedTonicHz = 146.83;
     let currentPersonalSonic = computePersonalSonicShruti(52, 111652);
@@ -1329,7 +1784,7 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
       const val = inputEl.value;
       document.getElementById("charCounter").textContent = `${val.length.toLocaleString()} / 2,000 chars`;
 
-      const { ragaNum, rawNum, reversedStr, breakdownText, reversedText } = decodeKatapayadi(val);
+      const { ragaNum, rawNum, reversedStr, tokens, reversedText } = decodeKatapayadi(val);
       const info = getRagaDetails(ragaNum);
       const tala = analyzeChandasTala(val);
       currentPersonalSonic = computePersonalSonicShruti(ragaNum, rawNum);
@@ -1346,7 +1801,7 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
       document.getElementById("ragaTitle").textContent = `Raga #${info.number} — ${info.name}`;
       document.getElementById("swaraLabel").textContent = info.swaraText;
       document.getElementById("chandasBadge").textContent = `Chandas Tāla: ${tala.talaName} • Legato Gāyaki Phrasing`;
-      document.getElementById("breakdownDisplay").textContent = breakdownText;
+      renderAksaraDecompositionGrid(tokens);
       document.getElementById("reversedDisplay").textContent = reversedText;
 
       const octText = currentPersonalSonic.octaves
@@ -1462,7 +1917,7 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
       }
     }
 
-    // === 6. VOICE-GUIDED MEDITATION ENGINE ===
+    // === 7. VOICE-GUIDED MEDITATION ENGINE ===
     let guidanceTimers = [];
 
     const GUIDANCE_SCRIPT = [
@@ -1526,7 +1981,7 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
       }
     }
 
-    // === 7. CLIENT WEB AUDIO ENGINE (LEGATO GAYAKI PHRASES + VADI-SAMVADI + KAKU + CHANDAS TALA + CHAMBER REVERB) ===
+    // === 8. CLIENT WEB AUDIO ENGINE ===
     function stopAllAudio() {
       isPlaying = false;
       activeTimers.forEach(id => clearTimeout(id));
@@ -1544,7 +1999,6 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
     }
 
     function createStereoChamberBus(ctx, destination) {
-      // Warm stereo chamber reverb + dry bus for melodic/orchestral instruments
       const dryGain = ctx.createGain();
       const wetGain = ctx.createGain();
       const delayL = ctx.createDelay(1.0);
@@ -1600,7 +2054,7 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
 
       let pos = 0;
       let dir = 1;
-      const vadiTargets = new Set([2, 3, 6]); // Ga, Ma, Ni distinguishing swaras
+      const vadiTargets = new Set([2, 3, 6]);
 
       while (phrases.length < 18) {
         const len = [3, 4, 5][Math.floor(nextRand() * 3)];
@@ -1635,7 +2089,6 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
     }
 
     function startViolinPedalSa(ctx, dest, tonicHz, padLevel) {
-      // 0.1 Hz Pranayama breathing swells + Anumandra Kharaj sub-octave (0.5x Sa)
       const voices = [
         { freq: tonicHz * 0.5000, lfoHz: 0.10, baseGain: padLevel * 0.36 },
         { freq: tonicHz * 0.9985, lfoHz: 0.10, baseGain: padLevel * 0.58 },
@@ -1755,7 +2208,6 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
         phraseIdx++;
 
         if (isPlucked) {
-          // Connected plucked string phrase with overlapping resonance
           let offsetSec = 0;
           phrase.forEach((scalePos, nIdx) => {
             const isLast = nIdx === phrase.length - 1;
@@ -1818,7 +2270,6 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
           const tId = setTimeout(playPhrase, (offsetSec + breathGap) * 1000);
           activeTimers.push(tId);
         } else {
-          // Continuous Gayaki Anga legato flute phrase with smooth Jaru slurs, Kaku swells & Kampita Gamaka
           const now = ctx.currentTime;
           const osc = ctx.createOscillator();
           const overtone = ctx.createOscillator();
@@ -1856,7 +2307,6 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
               phraseGain.gain.exponentialRampToValueAtTime(gainVal * 0.75, cursor + 0.24);
               phraseGain.gain.linearRampToValueAtTime(gainVal, cursor + segDur * 0.75);
             } else {
-              // Smooth Jaru pitch glide & Kaku swell into settled swara
               const glideEnd = cursor + Math.min(moodConfig.glide, segDur * 0.55);
               osc.frequency.exponentialRampToValueAtTime(targetFreq, glideEnd);
               overtone.frequency.exponentialRampToValueAtTime(targetFreq * 2, glideEnd);
@@ -1865,7 +2315,6 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
               phraseGain.gain.linearRampToValueAtTime(isLast ? gainVal * 1.08 : gainVal, glideEnd + 0.08);
             }
 
-            // Kampita Gamaka oscillation on Gandharam (2) & Nishadam (6)
             const vibDepth = [2, 6].includes(scalePos) ? targetFreq * 0.0085 : targetFreq * 0.0025;
             kampitaDepth.gain.setValueAtTime(vibDepth, cursor + segDur * 0.35);
 
@@ -1989,7 +2438,6 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
         tillana:  { choices: [0.32, 0.42, 0.55], hold: 0.80, glide: 0.08, breathGap: 0.38, beatMs: 450 }
       }[mood] || { choices: [0.55, 0.75, 1.10], hold: 1.4, glide: 0.18, breathGap: 0.75, beatMs: 780 };
 
-      // 1. Tanpura Drone with Anumandra Kharaj sub-octave warmth (0.5x Sa, 0.75x Pa, 1x Sa, 2x Sa)
       [0.5, 0.75, 1, 2].forEach((ratio, idx) => {
         const osc = audioCtx.createOscillator();
         const lpFilter = audioCtx.createBiquadFilter();
@@ -2006,10 +2454,8 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
         osc.start();
       });
 
-      // 2. Ambient Background / Binaural Layer on Background Bus
       startBackgroundLayer(audioCtx, bgBusGain, bgMode, selectedTonicHz);
 
-      // 3. Legato Gayaki Phrases + Vadi-Samvadi Weighting + Chandas Tala Percussion
       const { phrases, nextRand } = buildVadiSamvadiPhrases(rawName, digits, scale.length);
 
       if (instrument === "tanpura_only") {
@@ -2037,7 +2483,7 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
       startSessionTimer();
     }
 
-    // === 8. 5-LEVEL MEDITATION JOURNEY TRACKER ===
+    // === 9. 5-LEVEL MEDITATION JOURNEY TRACKER ===
     const JOURNEY_KEY = "katapayadi_meditation_journey_v1";
     let selectedJourneyLvl = 1;
     let timerInterval = null;
@@ -2176,7 +2622,7 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
       document.getElementById("statusBar").textContent = `Session Complete! +${minutesCompleted} mins logged to your Meditation Journey.`;
     }
 
-    // === 9. SERVER DOWNLOADS (RENDER FASTAPI) ===
+    // === 10. SERVER DOWNLOADS (RENDER FASTAPI) ===
     async function downloadServerFile(apiPath, filename, btn) {
       const origText = btn.textContent;
       const status = document.getElementById("statusBar");
@@ -2232,6 +2678,8 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
       }
     }
 
+    populateTargetRagaDropdown();
+    updateReverseGenerator();
     updateRagaDisplay();
     refreshProBadge();
     renderJourneyUI();
