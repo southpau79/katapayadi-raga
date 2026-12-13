@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Akṣaranāda — अक्षरनादः | Kaṭapayādi Melakarta Raga Wellness Sanctuary</title>
+  <title>Akṣaranāda — अक्षरनादः</title>
   <style>
     :root {
       --bg: #0c0e14;
@@ -859,7 +859,7 @@
         <label for="nameInput">Name, Verse, or Birth Date (YYYY-MM-DD)</label>
         <span id="charCounter" class="char-counter">17 / 2,000 chars</span>
       </div>
-      <input id="nameInput" type="text" maxlength="2000" value="प्रशान्त उपाध्याय" placeholder="e.g., प्रशान्त उपाध्याय, Ananya, ಶಂಕರ, 1995-08-15" oninput="updateRagaDisplay()" />
+      <input id="nameInput" type="text" maxlength="2000" value="प्रशान्त उपाध्याय" placeholder="e.g., प्रशान्त उपाध्याय, Ananya, ಶಂಕರ, 1995-08-15" oninput="updateRagaDisplay(true)" />
       <div class="field-caption">Character limit: up to <strong>2,000 characters</strong> (supports full Vedic sūktas, multi-line mantras, Roman ITRANS/HK, 5 Indic scripts, or numeric dates).</div>
     </div>
 
@@ -1016,7 +1016,10 @@
     <div class="reverse-panel">
       <div class="portal-header">
         <div class="portal-title">Reverse Kaṭapayādi Generator (Saṅkhyā → Sanskrit Words &amp; Phrases)</div>
-        <button type="button" class="mini-btn" onclick="toggleReversePanel()">Show / Hide Builder</button>
+        <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+          <button type="button" class="mini-btn" onclick="syncFromMainAnalyzer()">Sync from Top Output</button>
+          <button type="button" class="mini-btn" onclick="toggleReversePanel()">Show / Hide</button>
+        </div>
       </div>
       <div id="reverseBody">
         <div class="row">
@@ -1025,18 +1028,18 @@
             <select id="targetRagaSelect" onchange="syncTargetNumberFromRaga()"></select>
           </div>
           <div class="field" style="margin-bottom:0;">
-            <label for="targetNumberInput">Or Enter Custom Target Number</label>
-            <input id="targetNumberInput" type="text" value="52" placeholder="e.g., 52, 108, 15, 29, 10852" oninput="updateReverseGenerator()" />
+            <label for="targetNumberInput">Or Enter Custom Target Number (Auto-Synced)</label>
+            <input id="targetNumberInput" type="text" value="111652" placeholder="e.g., 111652, 52, 108, 15" oninput="updateReverseGenerator()" />
           </div>
         </div>
 
         <div id="reverseSummary" class="field-caption" style="margin-top:0.6rem; color:var(--text);">
-          Target <strong>52</strong> reverses (<em>aṅkānāṁ vāmato gatiḥ</em>) to forward consonant digits: <strong style="color:var(--gold);">2 → 5</strong>
+          Target <strong>111652</strong> (Raga #52 <em>Ramapriya</em>) reverses to forward syllable digits: <strong style="color:var(--gold);">2 → 5 → 6 → 1 → 1 → 1</strong>
         </div>
 
         <!-- Meaningful Sanskrit Word & Phrase Suggestions -->
         <div style="margin-top:0.75rem;">
-          <label style="margin-bottom:0.35rem;">Meaningful Sanskrit Words &amp; Phrases (Click to Select)</label>
+          <label style="margin-bottom:0.35rem;">Generated Sanskrit Words, Phrases &amp; Sentences (Click Any Option to Preview)</label>
           <div id="lexicalSuggestions" class="lexical-suggestions"></div>
         </div>
 
@@ -1066,7 +1069,7 @@
 
         <!-- Live Preview & Verification Before Loading into Analyzer -->
         <div class="rev-preview-box">
-          <label for="composedSanskritInput">Selected / Composed Sanskrit Expression (Verified Preview)</label>
+          <label for="composedSanskritInput">Selected / Composed Sanskrit Expression (Verified Preview Before Loading)</label>
           <div class="rev-builder-bar">
             <input id="composedSanskritInput" type="text" placeholder="Select a Sanskrit phrase above or compose syllables..." style="flex:1; min-width:210px;" oninput="verifyComposedPreview()" />
             <button type="button" class="mini-btn" style="padding:0.68rem 0.85rem;" onclick="clearComposedWord()">Clear</button>
@@ -1538,7 +1541,7 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
           }
         }
       } else {
-        const text = cleaned.lowerCase();
+        const text = cleaned.toLowerCase();
         let i = 0;
         while (i < text.length) {
           let matched = false;
@@ -1687,22 +1690,22 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
     };
 
     const SANSKRIT_LEXICON = [
-      // 1-digit words
-      { dev: "ओम्", iast: "Om", meaning: "Primordial cosmic sound" },
+      // 1-digit meaningful words
       { dev: "कः", iast: "Kaḥ", meaning: "Supreme Soul / Prajāpati" },
-      { dev: "खम्", iast: "Kham", meaning: "Infinite ether / sky" },
+      { dev: "यत्", iast: "Yat", meaning: "Eternal truth / Which" },
+      { dev: "खम्", iast: "Kham", meaning: "Infinite ether / Sky" },
       { dev: "गौः", iast: "Gauḥ", meaning: "Light / Sacred speech" },
       { dev: "धीः", iast: "Dhīḥ", meaning: "Meditative wisdom" },
       { dev: "श्रीः", iast: "Śrīḥ", meaning: "Auspicious radiance" },
       { dev: "भूः", iast: "Bhūḥ", meaning: "Realm of existence" },
       { dev: "नः", iast: "Naḥ", meaning: "Unto us / Guiding" },
       { dev: "सः", iast: "Saḥ", meaning: "That Supreme Reality" },
-      { dev: "यत्", iast: "Yat", meaning: "Eternal truth" },
       { dev: "वाक्", iast: "Vāk", meaning: "Sacred speech" },
       { dev: "हृत्", iast: "Hṛt", meaning: "Spiritual heart" },
-      // 2-digit words
+      // 2-digit meaningful words
       { dev: "रामः", iast: "Rāmaḥ", meaning: "Rāma (embodiment of joy & dharma)" },
       { dev: "रम्यम्", iast: "Ramyam", meaning: "Delightful / Harmonious" },
+      { dev: "तपकः", iast: "Tapakaḥ", meaning: "Radiant ascetic / Illuminator" },
       { dev: "शिवः", iast: "Śivaḥ", meaning: "Auspicious pure consciousness" },
       { dev: "हरिः", iast: "Hariḥ", meaning: "Remover of sorrow" },
       { dev: "गुरुः", iast: "Guruḥ", meaning: "Dispeller of darkness" },
@@ -1758,7 +1761,7 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
       { dev: "बुद्धिः", iast: "Buddhiḥ", meaning: "Awakened intelligence" },
       { dev: "शुद्धिः", iast: "Śuddhiḥ", meaning: "Purity" },
       { dev: "वृद्धिः", iast: "Vṛddhiḥ", meaning: "Growth" },
-      // 3-digit words
+      // 3-digit meaningful words
       { dev: "आनन्दः", iast: "Ānandaḥ", meaning: "Supreme bliss" },
       { dev: "अमृतम्", iast: "Amṛtam", meaning: "Nectar of immortality" },
       { dev: "प्रकाशः", iast: "Prakāśaḥ", meaning: "Illuminating light" },
@@ -1825,6 +1828,13 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
       updateReverseGenerator();
     }
 
+    function syncFromMainAnalyzer() {
+      const mainVal = document.getElementById("nameInput").value.trim();
+      const decoded = decodeKatapayadi(mainVal);
+      document.getElementById("targetNumberInput").value = decoded.reversedStr;
+      updateReverseGenerator();
+    }
+
     function toggleReversePanel() {
       const body = document.getElementById("reverseBody");
       body.style.display = body.style.display === "none" ? "block" : "none";
@@ -1855,7 +1865,7 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
 
     function updateReverseGenerator() {
       const raw = document.getElementById("targetNumberInput").value.replace(/\D/g, "");
-      const targetStr = raw || "52";
+      const targetStr = raw || "111652";
       const bigVal = BigInt(targetStr);
       const ragaNum = Number(((bigVal - 1n) % 72n) + 1n);
       const ragaName = MELAKARTAS[ragaNum - 1];
@@ -1868,23 +1878,24 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
       document.getElementById("reverseSummary").innerHTML =
         `Target <strong>${targetStr}</strong> (Raga #${ragaNum} <em>${ragaName}</em>) reverses to forward syllable digits: <strong style="color:var(--gold);">${forwardDigits.join(" → ")}</strong>`;
 
-      // Build meaningful Sanskrit words, phrases, or sentences
       const lexIndex = getLexiconIndex();
       const suggestions = [];
+      const currentTopInput = document.getElementById("nameInput").value.trim();
 
       if (lexIndex[forwardStr]) {
         lexIndex[forwardStr].forEach(w => {
-          suggestions.push({
-            dev: w.dev,
-            iast: w.iast,
-            meaning: w.meaning,
-            tag: "Exact Sanskrit Word"
-          });
+          if (w.dev !== currentTopInput) {
+            suggestions.push({
+              dev: w.dev,
+              iast: w.iast,
+              meaning: w.meaning,
+              tag: "Exact Sanskrit Word"
+            });
+          }
         });
       }
 
-      // Segment multi-digit strings into meaningful Sanskrit phrases/sentences
-      for (let variant = 0; variant < 3; variant++) {
+      for (let variant = 0; variant < 4; variant++) {
         const words = [];
         let idx = 0;
         while (idx < forwardStr.length) {
@@ -1894,7 +1905,7 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
             const sub = forwardStr.slice(idx, idx + len);
             if (lexIndex[sub]) {
               const list = lexIndex[sub];
-              matched = list[variant % list.length];
+              matched = list[(variant + idx) % list.length];
               idx += len;
               break;
             }
@@ -1911,12 +1922,12 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
         const devPhrase = words.map(w => w.dev).join(" ");
         const iastPhrase = words.map(w => w.iast).join(" ");
         const meanPhrase = words.map(w => w.meaning).join(" • ");
-        if (!suggestions.some(s => s.dev === devPhrase)) {
+        if (devPhrase !== currentTopInput && !suggestions.some(s => s.dev === devPhrase)) {
           suggestions.push({
             dev: devPhrase,
             iast: iastPhrase,
             meaning: meanPhrase,
-            tag: words.length > 1 ? "Sanskrit Phrase / Sentence" : "Sanskrit Word"
+            tag: words.length >= 3 ? "Sanskrit Sentence" : (words.length === 2 ? "Sanskrit Phrase" : "Sanskrit Word")
           });
         }
       }
@@ -1942,13 +1953,11 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
         sugEl.appendChild(card);
       });
 
-      // Auto-populate the preview input with the top meaningful Sanskrit word/phrase
       if (suggestions.length > 0) {
         document.getElementById("composedSanskritInput").value = suggestions[0].dev;
         verifyComposedPreview();
       }
 
-      // Render individual syllable-by-syllable consonant chips for custom coinage
       const slotsEl = document.getElementById("reverseSlots");
       slotsEl.innerHTML = "";
       forwardDigits.slice(0, 12).forEach((d, idx) => {
@@ -1988,11 +1997,11 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
       if (!composed) return;
       const mainInput = document.getElementById("nameInput");
       mainInput.value = composed;
-      updateRagaDisplay();
+      updateRagaDisplay(false);
       mainInput.scrollIntoView({ behavior: "smooth", block: "center" });
     }
 
-    // === 5. MULTI-PATTERN MATHEMATICAL & OEIS IDENTIFIER (WITH COLD-START TIMEOUT HANDLING) ===
+    // === 5. MULTI-PATTERN MATHEMATICAL & OEIS IDENTIFIER ===
     const LOCAL_CONSTANTS = {
       "Pi (π)": { oeis: "A000796", digits: "314159265358979323846264338327950288419716939937510" },
       "Euler's e": { oeis: "A001113", digits: "271828182845904523536028747135266249775724709369995" },
@@ -2128,7 +2137,7 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
     let selectedTonicHz = 146.83;
     let currentPersonalSonic = computePersonalSonicShruti(52, 111652);
 
-    function updateRagaDisplay() {
+    function updateRagaDisplay(syncReverse = true) {
       const inputEl = document.getElementById("nameInput");
       const val = inputEl.value;
       document.getElementById("charCounter").textContent = `${val.length.toLocaleString()} / 2,000 chars`;
@@ -2158,6 +2167,14 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
         .join(" • ");
       document.getElementById("sonicShrutiDisplay").textContent =
         `Personal Sonic Shruti: ${ragaNum} × 2¹² = ${currentPersonalSonic.twelfthOctaveHz.toLocaleString()} Hz → Folded Octaves: ${octText}`;
+
+      if (syncReverse) {
+        const targetBox = document.getElementById("targetNumberInput");
+        if (targetBox) {
+          targetBox.value = reversedStr;
+          updateReverseGenerator();
+        }
+      }
 
       const localTags = detectLocalPatterns(reversedStr);
       renderPatternTags(
@@ -3027,13 +3044,13 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
       }
     }
 
+    // Boot order: start 60fps visual illusion first, then initialize Raga & Reverse Generator
+    renderCosmicTorusFrame();
     populateTargetRagaDropdown();
-    updateReverseGenerator();
-    updateRagaDisplay();
+    updateRagaDisplay(true);
     refreshProBadge();
     renderJourneyUI();
     resetSessionTimer();
-    renderCosmicTorusFrame();
   </script>
 </body>
 </html>
