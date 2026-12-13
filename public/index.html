@@ -224,8 +224,6 @@
       color: var(--success);
       font-weight: 600;
     }
-
-    /* Part B.1: Interactive Aksara Decomposition Grid & Varnamala Matrix */
     .pedagogy-section {
       margin-top: 0.75rem;
       padding: 0.8rem;
@@ -321,7 +319,6 @@
       color: var(--muted);
       margin-top: 0.1rem;
     }
-
     .matrix-drawer {
       display: none;
       margin-top: 0.75rem;
@@ -358,7 +355,6 @@
       font-weight: 700;
       border-color: rgba(229, 184, 75, 0.5);
     }
-
     .reversed-pill {
       margin-top: 0.55rem;
       padding: 0.45rem 0.75rem;
@@ -416,8 +412,6 @@
       border-color: var(--gold);
       color: var(--gold);
     }
-
-    /* Part B.4: Lexical Reverse Katapayadi Generator Panel */
     .reverse-panel {
       background: var(--card-alt);
       border: 1px solid var(--border);
@@ -559,8 +553,6 @@
       align-items: center;
       flex-wrap: wrap;
     }
-
-    /* Visual Focus Portal */
     .visual-portal {
       background: var(--card-alt);
       border: 1px solid var(--border);
@@ -672,7 +664,6 @@
       text-align: left;
     }
     .custom-drawer.open { display: block; }
-
     .guidance-bar {
       display: flex;
       justify-content: space-between;
@@ -914,7 +905,6 @@
       </div>
     </div>
 
-    <!-- Three Independent Volume Controls -->
     <div class="mixer-panel">
       <div class="mixer-title">Soundscape Mixer (Independent Volume Controls)</div>
       <div class="mixer-grid">
@@ -944,14 +934,12 @@
       </div>
     </div>
 
-    <!-- Raga, Interactive Aksara Grid & Mathematical Pattern Card -->
     <div class="raga-card">
       <div id="chakraLabel" class="chakra-tag">Chakra 9 • Brahma</div>
       <div id="ragaTitle" class="raga-title">Raga #52 — Ramapriya</div>
       <div id="swaraLabel" class="swaras">S R1 G3 M2 P D2 N2 S'</div>
       <div id="chandasBadge" class="chandas-badge">Chandas Tāla: Adi Tala (8-beat) • Legato Gāyaki Phrasing</div>
 
-      <!-- Part B.1: Interactive Syllable & Varnamala Decomposition Grid -->
       <div class="pedagogy-section">
         <div class="pedagogy-header">
           <div class="pedagogy-title">Akṣara &amp; Varṇamālā Decomposition Grid</div>
@@ -1012,7 +1000,6 @@
       </div>
     </div>
 
-    <!-- Part B.4: Lexical Reverse Katapayadi Generator (Sankhya -> Meaningful Sanskrit Words & Phrases) -->
     <div class="reverse-panel">
       <div class="portal-header">
         <div class="portal-title">Reverse Kaṭapayādi Generator (Saṅkhyā → Sanskrit Words &amp; Phrases)</div>
@@ -1037,13 +1024,11 @@
           Target <strong>111652</strong> (Raga #52 <em>Ramapriya</em>) reverses to forward syllable digits: <strong style="color:var(--gold);">2 → 5 → 6 → 1 → 1 → 1</strong>
         </div>
 
-        <!-- Meaningful Sanskrit Word & Phrase Suggestions -->
         <div style="margin-top:0.75rem;">
           <label style="margin-bottom:0.35rem;">Generated Sanskrit Words, Phrases &amp; Sentences (Click Any Option to Preview)</label>
           <div id="lexicalSuggestions" class="lexical-suggestions"></div>
         </div>
 
-        <!-- Optional Syllable-by-Syllable Custom Coining Slots -->
         <div style="margin-top:0.85rem;">
           <div class="label-row">
             <label>Or Coined Syllable-by-Syllable Builder (Optional)</label>
@@ -1067,7 +1052,6 @@
           </div>
         </div>
 
-        <!-- Live Preview & Verification Before Loading into Analyzer -->
         <div class="rev-preview-box">
           <label for="composedSanskritInput">Selected / Composed Sanskrit Expression (Verified Preview Before Loading)</label>
           <div class="rev-builder-bar">
@@ -1080,7 +1064,6 @@
       </div>
     </div>
 
-    <!-- Visual Focus Portal (Smooth 3D Torus Shader + Mantra + Custom Upload) -->
     <div class="visual-portal">
       <div class="portal-header">
         <div class="portal-title">Visual Focus Portal (Trāṭaka Loop &amp; Sacred Verse)</div>
@@ -1106,7 +1089,6 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
         </div>
       </div>
 
-      <!-- Custom Image / GIF & Text Upload Drawer -->
       <div id="customDrawer" class="custom-drawer">
         <div class="row">
           <div class="field">
@@ -1142,7 +1124,6 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
       <button class="secondary" type="button" onclick="downloadServerFile('/api/card', 'melakarta-story-card.png', this)" style="grid-column: 1 / -1;">Download HD Story Card (1080×1920 PNG)</button>
     </div>
 
-    <!-- 5-Level Meditation Journey Tracker -->
     <div class="journey-panel">
       <div class="journey-header">
         <div class="journey-title">Meditation Journey Tracker</div>
@@ -1189,7 +1170,6 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
     <div id="statusBar" class="status-bar">Ready • Edge Web Audio + Render FastAPI Connected</div>
   </div>
 
-  <!-- Pro License Modal -->
   <div id="licenseModal" class="modal-backdrop">
     <div class="modal">
       <h3>Activate Pro License</h3>
@@ -1203,10 +1183,8 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
   </div>
 
   <script>
-    // === 1. LIVE RENDER FASTAPI URL ===
     const API_BASE_URL = "https://katapayadi-api.onrender.com";
 
-    // === 2. SILKY-SMOOTH 60FPS 3D TORUS OPTICAL ILLUSION (PRECOMPUTED UV LUT) ===
     const DEFAULT_MANTRA = {
       devanagari: "अन्तरिक्षेण पतति विश्वा रूपावचाकशत् ।\nमुनिर्देवस्यदेवस्य सौकृत्याय सखा हितः ॥",
       translit: "Antarikṣeṇa patati viśvā rūpāvacākaśat |\nMunirdevasyadevasya saukṛtyāya sakhā hitaḥ ||",
@@ -1254,38 +1232,42 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
     }
 
     function renderCosmicTorusFrame() {
-      const canvas = document.getElementById("torusCanvas");
-      if (!canvas || canvas.style.display === "none") return;
-      const w = canvas.width;
-      const h = canvas.height;
-      if (!torusLUT || torusLUT.w !== w || torusLUT.h !== h) {
-        initTorusLUT(w, h);
-      }
+      try {
+        const canvas = document.getElementById("torusCanvas");
+        if (!canvas || canvas.style.display === "none") return;
+        const w = canvas.width;
+        const h = canvas.height;
+        if (!torusLUT || torusLUT.w !== w || torusLUT.h !== h) {
+          initTorusLUT(w, h);
+        }
 
-      const ctx = canvas.getContext("2d");
-      const imgData = ctx.createImageData(w, h);
-      const data = imgData.data;
-      const { bandCoord, dirSign } = torusLUT;
-      const total = w * h;
+        const ctx = canvas.getContext("2d");
+        const imgData = ctx.createImageData(w, h);
+        const data = imgData.data;
+        const { bandCoord, dirSign } = torusLUT;
+        const total = w * h;
 
-      for (let i = 0; i < total; i++) {
-        const phase = bandCoord[i] + dirSign[i] * illusionPhase;
-        const s = Math.sin(phase * Math.PI);
-        const t = Math.max(0, Math.min(1, (s + 0.16) / 0.32));
-        const smooth = t * t * (3 - 2 * t);
+        for (let i = 0; i < total; i++) {
+          const phase = bandCoord[i] + dirSign[i] * illusionPhase;
+          const s = Math.sin(phase * Math.PI);
+          const t = Math.max(0, Math.min(1, (s + 0.16) / 0.32));
+          const smooth = t * t * (3 - 2 * t);
 
-        const p = i * 4;
-        data[p]     = 10 + smooth * 238;
-        data[p + 1] = 12 + smooth * 238;
-        data[p + 2] = 18 + smooth * 234;
-        data[p + 3] = 255;
-      }
+          const p = i * 4;
+          data[p]     = 10 + smooth * 238;
+          data[p + 1] = 12 + smooth * 238;
+          data[p + 2] = 18 + smooth * 234;
+          data[p + 3] = 255;
+        }
 
-      ctx.putImageData(imgData, 0, 0);
+        ctx.putImageData(imgData, 0, 0);
 
-      if (illusionRunning) {
-        illusionPhase += 0.024;
-        requestAnimationFrame(renderCosmicTorusFrame);
+        if (illusionRunning) {
+          illusionPhase += 0.024;
+          requestAnimationFrame(renderCosmicTorusFrame);
+        }
+      } catch (e) {
+        console.error("Torus render error:", e);
       }
     }
 
@@ -1359,7 +1341,6 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
       document.getElementById("statusBar").textContent = "Restored default Cosmic Torus Illusion & Ṛgveda 10.136.4";
     }
 
-    // === 3. 72 MELAKARTA RAGAS, CHAKRAS & VARNAMALA CLASSIFICATION ===
     const CHAKRAS = [
       "Indu", "Netra", "Agni", "Veda", "Bana", "Rutu",
       "Rishi", "Vasu", "Brahma", "Disi", "Rudra", "Aditya"
@@ -1484,7 +1465,8 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
       }
 
       const digitsOnly = cleaned.replace(/\D/g, "");
-      if (digitsOnly && digitsOnly.length === cleaned.replace(/[\s\-/.]/g, "").length) {
+      const strippedCheck = cleaned.replace(/[\s\-/.]/g, "");
+      if (digitsOnly && digitsOnly.length === strippedCheck.length) {
         const bigVal = BigInt(digitsOnly);
         const ragaNum = Number(((bigVal - 1n) % 72n) + 1n);
         const rawNum = Number(bigVal % 1000000000n);
@@ -1521,7 +1503,7 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
               i++;
               continue;
             }
-            const val = INDIC_CONSONANT_MAPS[ch];
+            const val = INDIC_CONSONANTS[ch];
             activeDigits.push(val);
             tokens.push({
               token: ch,
@@ -1605,6 +1587,7 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
 
     function renderAksaraDecompositionGrid(tokens) {
       const grid = document.getElementById("aksaraGrid");
+      if (!grid) return;
       grid.innerHTML = "";
       const activeDigitSet = new Set();
 
@@ -1651,7 +1634,7 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
     }
 
     function getRagaDetails(num) {
-      const idx = num - 1;
+      const idx = Math.max(0, Math.min(71, num - 1));
       const chakraIdx = Math.floor(idx / 6);
       const posInChakra = idx % 6;
       const m = chakraIdx < 6 ? 1 : 2;
@@ -1666,7 +1649,7 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
       const nSemi = n === 1 ? 9 : (n === 2 ? 10 : 11);
 
       return {
-        number: num,
+        number: idx + 1,
         name: MELAKARTAS[idx],
         chakraNumber: chakraIdx + 1,
         chakraName: CHAKRAS[chakraIdx],
@@ -1675,7 +1658,6 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
       };
     }
 
-    // === 4. PART B.4: LEXICAL REVERSE KATAPAYADI GENERATOR (SANKHYA -> SANSKRIT WORDS & PHRASES) ===
     const DIGIT_CONSONANT_CHOICES = {
       "1": ["क (ka)", "ट (ṭa)", "प (pa)", "य (ya)"],
       "2": ["ख (kha)", "ठ (ṭha)", "फ (pha)", "र (ra)"],
@@ -1690,7 +1672,6 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
     };
 
     const SANSKRIT_LEXICON = [
-      // 1-digit meaningful words
       { dev: "कः", iast: "Kaḥ", meaning: "Supreme Soul / Prajāpati" },
       { dev: "यत्", iast: "Yat", meaning: "Eternal truth / Which" },
       { dev: "खम्", iast: "Kham", meaning: "Infinite ether / Sky" },
@@ -1702,7 +1683,6 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
       { dev: "सः", iast: "Saḥ", meaning: "That Supreme Reality" },
       { dev: "वाक्", iast: "Vāk", meaning: "Sacred speech" },
       { dev: "हृत्", iast: "Hṛt", meaning: "Spiritual heart" },
-      // 2-digit meaningful words
       { dev: "रामः", iast: "Rāmaḥ", meaning: "Rāma (embodiment of joy & dharma)" },
       { dev: "रम्यम्", iast: "Ramyam", meaning: "Delightful / Harmonious" },
       { dev: "तपकः", iast: "Tapakaḥ", meaning: "Radiant ascetic / Illuminator" },
@@ -1761,7 +1741,6 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
       { dev: "बुद्धिः", iast: "Buddhiḥ", meaning: "Awakened intelligence" },
       { dev: "शुद्धिः", iast: "Śuddhiḥ", meaning: "Purity" },
       { dev: "वृद्धिः", iast: "Vṛddhiḥ", meaning: "Growth" },
-      // 3-digit meaningful words
       { dev: "आनन्दः", iast: "Ānandaḥ", meaning: "Supreme bliss" },
       { dev: "अमृतम्", iast: "Amṛtam", meaning: "Nectar of immortality" },
       { dev: "प्रकाशः", iast: "Prakāśaḥ", meaning: "Illuminating light" },
@@ -1811,6 +1790,7 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
 
     function populateTargetRagaDropdown() {
       const sel = document.getElementById("targetRagaSelect");
+      if (!sel) return;
       sel.innerHTML = "";
       MELAKARTAS.forEach((name, idx) => {
         const num = idx + 1;
@@ -1864,126 +1844,139 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
     }
 
     function updateReverseGenerator() {
-      const raw = document.getElementById("targetNumberInput").value.replace(/\D/g, "");
-      const targetStr = raw || "111652";
-      const bigVal = BigInt(targetStr);
-      const ragaNum = Number(((bigVal - 1n) % 72n) + 1n);
-      const ragaName = MELAKARTAS[ragaNum - 1];
+      try {
+        const targetInputEl = document.getElementById("targetNumberInput");
+        const raw = targetInputEl ? targetInputEl.value.replace(/\D/g, "") : "111652";
+        const targetStr = raw || "111652";
+        const bigVal = BigInt(targetStr);
+        const ragaNum = Number(((bigVal - 1n) % 72n) + 1n);
+        const ragaName = MELAKARTAS[ragaNum - 1] || "Ramapriya";
 
-      const sel = document.getElementById("targetRagaSelect");
-      if (sel.value !== String(ragaNum)) sel.value = String(ragaNum);
+        const sel = document.getElementById("targetRagaSelect");
+        if (sel && sel.value !== String(ragaNum)) sel.value = String(ragaNum);
 
-      const forwardDigits = targetStr.split("").reverse();
-      const forwardStr = forwardDigits.join("");
-      document.getElementById("reverseSummary").innerHTML =
-        `Target <strong>${targetStr}</strong> (Raga #${ragaNum} <em>${ragaName}</em>) reverses to forward syllable digits: <strong style="color:var(--gold);">${forwardDigits.join(" → ")}</strong>`;
-
-      const lexIndex = getLexiconIndex();
-      const suggestions = [];
-      const currentTopInput = document.getElementById("nameInput").value.trim();
-
-      if (lexIndex[forwardStr]) {
-        lexIndex[forwardStr].forEach(w => {
-          if (w.dev !== currentTopInput) {
-            suggestions.push({
-              dev: w.dev,
-              iast: w.iast,
-              meaning: w.meaning,
-              tag: "Exact Sanskrit Word"
-            });
-          }
-        });
-      }
-
-      for (let variant = 0; variant < 4; variant++) {
-        const words = [];
-        let idx = 0;
-        while (idx < forwardStr.length) {
-          let matched = null;
-          const maxLen = Math.min(3, forwardStr.length - idx);
-          for (let len = maxLen; len >= 1; len--) {
-            const sub = forwardStr.slice(idx, idx + len);
-            if (lexIndex[sub]) {
-              const list = lexIndex[sub];
-              matched = list[(variant + idx) % list.length];
-              idx += len;
-              break;
-            }
-          }
-          if (matched) {
-            words.push(matched);
-          } else {
-            const d = forwardStr[idx];
-            const ch = (DIGIT_CONSONANT_CHOICES[d][0] || "क (ka)").split(" ")[0];
-            words.push({ dev: ch, iast: ch, meaning: `syllable (${d})` });
-            idx += 1;
-          }
+        const forwardDigits = targetStr.split("").reverse();
+        const forwardStr = forwardDigits.join("");
+        const summaryEl = document.getElementById("reverseSummary");
+        if (summaryEl) {
+          summaryEl.innerHTML =
+            `Target <strong>${targetStr}</strong> (Raga #${ragaNum} <em>${ragaName}</em>) reverses to forward syllable digits: <strong style="color:var(--gold);">${forwardDigits.join(" → ")}</strong>`;
         }
-        const devPhrase = words.map(w => w.dev).join(" ");
-        const iastPhrase = words.map(w => w.iast).join(" ");
-        const meanPhrase = words.map(w => w.meaning).join(" • ");
-        if (devPhrase !== currentTopInput && !suggestions.some(s => s.dev === devPhrase)) {
-          suggestions.push({
-            dev: devPhrase,
-            iast: iastPhrase,
-            meaning: meanPhrase,
-            tag: words.length >= 3 ? "Sanskrit Sentence" : (words.length === 2 ? "Sanskrit Phrase" : "Sanskrit Word")
+
+        const lexIndex = getLexiconIndex();
+        const suggestions = [];
+        const currentTopInput = (document.getElementById("nameInput").value || "").trim();
+
+        if (lexIndex[forwardStr]) {
+          lexIndex[forwardStr].forEach(w => {
+            if (w.dev !== currentTopInput) {
+              suggestions.push({
+                dev: w.dev,
+                iast: w.iast,
+                meaning: w.meaning,
+                tag: "Exact Sanskrit Word"
+              });
+            }
           });
         }
-      }
 
-      const sugEl = document.getElementById("lexicalSuggestions");
-      sugEl.innerHTML = "";
-      suggestions.slice(0, 4).forEach((item, i) => {
-        const card = document.createElement("div");
-        card.className = "lex-card" + (i === 0 ? " selected" : "");
-        card.innerHTML = `
-          <div>
-            <div class="lex-dev">${item.dev} <span class="lex-iast">(${item.iast})</span></div>
-            <div class="lex-meaning">${item.meaning}</div>
-          </div>
-          <span class="lex-badge">${item.tag}</span>
-        `;
-        card.onclick = () => {
-          document.querySelectorAll(".lex-card").forEach(c => c.classList.remove("selected"));
-          card.classList.add("selected");
-          document.getElementById("composedSanskritInput").value = item.dev;
+        for (let variant = 0; variant < 4; variant++) {
+          const words = [];
+          let idx = 0;
+          while (idx < forwardStr.length) {
+            let matched = null;
+            const maxLen = Math.min(3, forwardStr.length - idx);
+            for (let len = maxLen; len >= 1; len--) {
+              const sub = forwardStr.slice(idx, idx + len);
+              if (lexIndex[sub]) {
+                const list = lexIndex[sub];
+                matched = list[(variant + idx) % list.length];
+                idx += len;
+                break;
+              }
+            }
+            if (matched) {
+              words.push(matched);
+            } else {
+              const d = forwardStr[idx];
+              const choices = DIGIT_CONSONANT_CHOICES[d] || ["क (ka)"];
+              const ch = choices[0].split(" ")[0];
+              words.push({ dev: ch, iast: ch, meaning: `syllable (${d})` });
+              idx += 1;
+            }
+          }
+          const devPhrase = words.map(w => w.dev).join(" ");
+          const iastPhrase = words.map(w => w.iast).join(" ");
+          const meanPhrase = words.map(w => w.meaning).join(" • ");
+          if (devPhrase !== currentTopInput && !suggestions.some(s => s.dev === devPhrase)) {
+            suggestions.push({
+              dev: devPhrase,
+              iast: iastPhrase,
+              meaning: meanPhrase,
+              tag: words.length >= 3 ? "Sanskrit Sentence" : (words.length === 2 ? "Sanskrit Phrase" : "Sanskrit Word")
+            });
+          }
+        }
+
+        const sugEl = document.getElementById("lexicalSuggestions");
+        if (sugEl) {
+          sugEl.innerHTML = "";
+          suggestions.slice(0, 4).forEach((item, i) => {
+            const card = document.createElement("div");
+            card.className = "lex-card" + (i === 0 ? " selected" : "");
+            card.innerHTML = `
+              <div>
+                <div class="lex-dev">${item.dev} <span class="lex-iast">(${item.iast})</span></div>
+                <div class="lex-meaning">${item.meaning}</div>
+              </div>
+              <span class="lex-badge">${item.tag}</span>
+            `;
+            card.onclick = () => {
+              document.querySelectorAll(".lex-card").forEach(c => c.classList.remove("selected"));
+              card.classList.add("selected");
+              document.getElementById("composedSanskritInput").value = item.dev;
+              verifyComposedPreview();
+            };
+            sugEl.appendChild(card);
+          });
+        }
+
+        if (suggestions.length > 0) {
+          document.getElementById("composedSanskritInput").value = suggestions[0].dev;
           verifyComposedPreview();
-        };
-        sugEl.appendChild(card);
-      });
+        }
 
-      if (suggestions.length > 0) {
-        document.getElementById("composedSanskritInput").value = suggestions[0].dev;
-        verifyComposedPreview();
+        const slotsEl = document.getElementById("reverseSlots");
+        if (slotsEl) {
+          slotsEl.innerHTML = "";
+          forwardDigits.slice(0, 12).forEach((d, idx) => {
+            const card = document.createElement("div");
+            card.className = "rev-slot-card";
+            card.innerHTML = `<div class="rev-slot-head">Syllable ${idx + 1} • Digit ${d}</div>`;
+            const group = document.createElement("div");
+            group.className = "rev-chip-group";
+
+            (DIGIT_CONSONANT_CHOICES[d] || []).forEach(label => {
+              const btn = document.createElement("button");
+              btn.type = "button";
+              btn.className = "rev-chip";
+              btn.textContent = label;
+              btn.onclick = () => {
+                const devChar = label.split(" ")[0];
+                const box = document.getElementById("composedSanskritInput");
+                box.value += devChar;
+                verifyComposedPreview();
+              };
+              group.appendChild(btn);
+            });
+
+            card.appendChild(group);
+            slotsEl.appendChild(card);
+          });
+        }
+      } catch (e) {
+        console.error("Reverse generator error:", e);
       }
-
-      const slotsEl = document.getElementById("reverseSlots");
-      slotsEl.innerHTML = "";
-      forwardDigits.slice(0, 12).forEach((d, idx) => {
-        const card = document.createElement("div");
-        card.className = "rev-slot-card";
-        card.innerHTML = `<div class="rev-slot-head">Syllable ${idx + 1} • Digit ${d}</div>`;
-        const group = document.createElement("div");
-        group.className = "rev-chip-group";
-
-        (DIGIT_CONSONANT_CHOICES[d] || []).forEach(label => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "rev-chip";
-          btn.textContent = label;
-          btn.onclick = () => {
-            const devChar = label.split(" ")[0];
-            const box = document.getElementById("composedSanskritInput");
-            box.value += devChar;
-            verifyComposedPreview();
-          };
-          group.appendChild(btn);
-        });
-
-        card.appendChild(group);
-        slotsEl.appendChild(card);
-      });
     }
 
     function clearComposedWord() {
@@ -2001,7 +1994,6 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
       mainInput.scrollIntoView({ behavior: "smooth", block: "center" });
     }
 
-    // === 5. MULTI-PATTERN MATHEMATICAL & OEIS IDENTIFIER ===
     const LOCAL_CONSTANTS = {
       "Pi (π)": { oeis: "A000796", digits: "314159265358979323846264338327950288419716939937510" },
       "Euler's e": { oeis: "A001113", digits: "271828182845904523536028747135266249775724709369995" },
@@ -2050,7 +2042,8 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
     function renderPatternTags(tags, summaryText) {
       const summaryEl = document.getElementById("patternSummary");
       const tagsEl = document.getElementById("patternTags");
-      summaryEl.textContent = summaryText;
+      if (summaryEl) summaryEl.textContent = summaryText;
+      if (!tagsEl) return;
       tagsEl.innerHTML = "";
       tags.forEach(t => {
         const a = document.createElement("a");
@@ -2132,58 +2125,64 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
       }, 650);
     }
 
-    // === 6. SHRUTI, VOLUME MIXER & LICENSE STATE ===
     let shrutiMode = "fixed";
     let selectedTonicHz = 146.83;
     let currentPersonalSonic = computePersonalSonicShruti(52, 111652);
 
     function updateRagaDisplay(syncReverse = true) {
-      const inputEl = document.getElementById("nameInput");
-      const val = inputEl.value;
-      document.getElementById("charCounter").textContent = `${val.length.toLocaleString()} / 2,000 chars`;
+      try {
+        const inputEl = document.getElementById("nameInput");
+        const val = inputEl ? inputEl.value : "प्रशान्त उपाध्याय";
+        const counterEl = document.getElementById("charCounter");
+        if (counterEl) counterEl.textContent = `${val.length.toLocaleString()} / 2,000 chars`;
 
-      const { ragaNum, rawNum, reversedStr, tokens, reversedText } = decodeKatapayadi(val);
-      const info = getRagaDetails(ragaNum);
-      const tala = analyzeChandasTala(val);
-      currentPersonalSonic = computePersonalSonicShruti(ragaNum, rawNum);
+        const { ragaNum, rawNum, reversedStr, tokens, reversedText } = decodeKatapayadi(val);
+        const info = getRagaDetails(ragaNum);
+        const tala = analyzeChandasTala(val);
+        currentPersonalSonic = computePersonalSonicShruti(ragaNum, rawNum);
 
-      const pBtn = document.getElementById("personalShrutiBtn");
-      pBtn.dataset.hz = String(currentPersonalSonic.tonicHz);
-      pBtn.innerHTML = `Personal<br/>${currentPersonalSonic.tonicHz} Hz`;
-
-      if (shrutiMode === "personal") {
-        selectedTonicHz = currentPersonalSonic.tonicHz;
-      }
-
-      document.getElementById("chakraLabel").textContent = `Chakra ${info.chakraNumber} • ${info.chakraName}`;
-      document.getElementById("ragaTitle").textContent = `Raga #${info.number} — ${info.name}`;
-      document.getElementById("swaraLabel").textContent = info.swaraText;
-      document.getElementById("chandasBadge").textContent = `Chandas Tāla: ${tala.talaName} • Legato Gāyaki Phrasing`;
-      renderAksaraDecompositionGrid(tokens);
-      document.getElementById("reversedDisplay").textContent = reversedText;
-
-      const octText = currentPersonalSonic.octaves
-        .map(hz => hz === currentPersonalSonic.tonicHz ? `${hz} Hz (Sa)` : `${hz} Hz`)
-        .join(" • ");
-      document.getElementById("sonicShrutiDisplay").textContent =
-        `Personal Sonic Shruti: ${ragaNum} × 2¹² = ${currentPersonalSonic.twelfthOctaveHz.toLocaleString()} Hz → Folded Octaves: ${octText}`;
-
-      if (syncReverse) {
-        const targetBox = document.getElementById("targetNumberInput");
-        if (targetBox) {
-          targetBox.value = reversedStr;
-          updateReverseGenerator();
+        const pBtn = document.getElementById("personalShrutiBtn");
+        if (pBtn) {
+          pBtn.dataset.hz = String(currentPersonalSonic.tonicHz);
+          pBtn.innerHTML = `Personal<br/>${currentPersonalSonic.tonicHz} Hz`;
         }
-      }
 
-      const localTags = detectLocalPatterns(reversedStr);
-      renderPatternTags(
-        localTags,
-        localTags.length
-          ? `Detected ${localTags.length} local mathematical pattern(s) — querying mpmath & OEIS API...`
-          : "Querying mpmath high-precision constants & OEIS API..."
-      );
-      scheduleRemotePatternLookup(val.trim() || "Ananya", localTags);
+        if (shrutiMode === "personal") {
+          selectedTonicHz = currentPersonalSonic.tonicHz;
+        }
+
+        document.getElementById("chakraLabel").textContent = `Chakra ${info.chakraNumber} • ${info.chakraName}`;
+        document.getElementById("ragaTitle").textContent = `Raga #${info.number} — ${info.name}`;
+        document.getElementById("swaraLabel").textContent = info.swaraText;
+        document.getElementById("chandasBadge").textContent = `Chandas Tāla: ${tala.talaName} • Legato Gāyaki Phrasing`;
+        renderAksaraDecompositionGrid(tokens);
+        document.getElementById("reversedDisplay").textContent = reversedText;
+
+        const octText = currentPersonalSonic.octaves
+          .map(hz => hz === currentPersonalSonic.tonicHz ? `${hz} Hz (Sa)` : `${hz} Hz`)
+          .join(" • ");
+        document.getElementById("sonicShrutiDisplay").textContent =
+          `Personal Sonic Shruti: ${ragaNum} × 2¹² = ${currentPersonalSonic.twelfthOctaveHz.toLocaleString()} Hz → Folded Octaves: ${octText}`;
+
+        if (syncReverse) {
+          const targetBox = document.getElementById("targetNumberInput");
+          if (targetBox) {
+            targetBox.value = reversedStr;
+            updateReverseGenerator();
+          }
+        }
+
+        const localTags = detectLocalPatterns(reversedStr);
+        renderPatternTags(
+          localTags,
+          localTags.length
+            ? `Detected ${localTags.length} local mathematical pattern(s) — querying mpmath & OEIS API...`
+            : "Querying mpmath high-precision constants & OEIS API..."
+        );
+        scheduleRemotePatternLookup(val.trim() || "Ananya", localTags);
+      } catch (e) {
+        console.error("updateRagaDisplay error:", e);
+      }
     }
 
     let instGainVal = 0.85;
@@ -2237,6 +2236,7 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
     function refreshProBadge() {
       const key = localStorage.getItem("katapayadi_pro_key");
       const badge = document.getElementById("proBadgeBtn");
+      if (!badge) return;
       if (key) {
         badge.textContent = "Pro Active ✓";
         badge.classList.add("pro-active");
@@ -2283,7 +2283,6 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
       }
     }
 
-    // === 7. VOICE-GUIDED MEDITATION ENGINE ===
     let guidanceTimers = [];
 
     const GUIDANCE_SCRIPT = [
@@ -2296,7 +2295,7 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
 
     function speakCue(text) {
       const caption = document.getElementById("guidanceCaption");
-      caption.textContent = `"${text}"`;
+      if (caption) caption.textContent = `"${text}"`;
       if (!document.getElementById("voiceGuideToggle").checked || !("speechSynthesis" in window)) return;
       if (voiceGainVal <= 0.01) return;
 
@@ -2347,7 +2346,6 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
       }
     }
 
-    // === 8. CLIENT WEB AUDIO ENGINE ===
     function stopAllAudio() {
       isPlaying = false;
       activeTimers.forEach(id => clearTimeout(id));
@@ -2355,7 +2353,7 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
       clearVoiceGuidance();
       stopSessionTimer();
       if (audioCtx) {
-        audioCtx.close();
+        audioCtx.close().catch(() => {});
         audioCtx = null;
         instBusGain = null;
         bgBusGain = null;
@@ -2771,85 +2769,95 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
         return;
       }
 
-      isPlaying = true;
-      document.getElementById("playBtn").textContent = "Stop Soundscape";
-      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      try {
+        isPlaying = true;
+        document.getElementById("playBtn").textContent = "Stop Soundscape";
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioCtx();
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
 
-      instBusGain = audioCtx.createGain();
-      instBusGain.gain.value = instGainVal;
-      instBusGain.connect(audioCtx.destination);
+        instBusGain = audioCtx.createGain();
+        instBusGain.gain.value = instGainVal;
+        instBusGain.connect(audioCtx.destination);
 
-      bgBusGain = audioCtx.createGain();
-      bgBusGain.gain.value = bgGainVal;
-      bgBusGain.connect(audioCtx.destination);
+        bgBusGain = audioCtx.createGain();
+        bgBusGain.gain.value = bgGainVal;
+        bgBusGain.connect(audioCtx.destination);
 
-      const chamberBus = createStereoChamberBus(audioCtx, instBusGain);
+        const chamberBus = createStereoChamberBus(audioCtx, instBusGain);
 
-      const rawName = document.getElementById("nameInput").value.trim() || "Ananya";
-      const { ragaNum, rawNum, digits } = decodeKatapayadi(rawName);
-      const raga = getRagaDetails(ragaNum);
-      const talaCfg = analyzeChandasTala(rawName);
-      if (shrutiMode === "personal") {
-        selectedTonicHz = computePersonalSonicShruti(ragaNum, rawNum).tonicHz;
+        const rawName = document.getElementById("nameInput").value.trim() || "Ananya";
+        const { ragaNum, rawNum, digits } = decodeKatapayadi(rawName);
+        const raga = getRagaDetails(ragaNum);
+        const talaCfg = analyzeChandasTala(rawName);
+        if (shrutiMode === "personal") {
+          selectedTonicHz = computePersonalSonicShruti(ragaNum, rawNum).tonicHz;
+        }
+
+        const scale = raga.semitones;
+        const instrument = document.getElementById("instrumentSelect").value;
+        const bgMode = document.getElementById("bgSelect").value;
+        const mood = document.getElementById("moodSelector").value;
+
+        const moodConfig = {
+          alapana:  { choices: [0.95, 1.35, 1.85], hold: 2.3, glide: 0.32, breathGap: 1.15, beatMs: 1250 },
+          balanced: { choices: [0.55, 0.75, 1.10], hold: 1.4, glide: 0.18, breathGap: 0.75, beatMs: 780 },
+          tillana:  { choices: [0.32, 0.42, 0.55], hold: 0.80, glide: 0.08, breathGap: 0.38, beatMs: 450 }
+        }[mood] || { choices: [0.55, 0.75, 1.10], hold: 1.4, glide: 0.18, breathGap: 0.75, beatMs: 780 };
+
+        [0.5, 0.75, 1, 2].forEach((ratio, idx) => {
+          const osc = audioCtx.createOscillator();
+          const lpFilter = audioCtx.createBiquadFilter();
+          const hpFilter = audioCtx.createBiquadFilter();
+          const gain = audioCtx.createGain();
+          osc.type = "sawtooth";
+          osc.frequency.value = selectedTonicHz * ratio;
+          lpFilter.type = "lowpass";
+          lpFilter.frequency.value = 410;
+          hpFilter.type = "highpass";
+          hpFilter.frequency.value = 65;
+          gain.gain.value = idx === 2 ? 0.045 : 0.024;
+          osc.connect(lpFilter).connect(hpFilter).connect(gain).connect(instBusGain);
+          osc.start();
+        });
+
+        startBackgroundLayer(audioCtx, bgBusGain, bgMode, selectedTonicHz);
+
+        const { phrases, nextRand } = buildVadiSamvadiPhrases(rawName, digits, scale.length);
+
+        if (instrument === "tanpura_only") {
+          /* Pure Tanpura drone */
+        } else if (["flute", "sitar", "veena", "santoor"].includes(instrument)) {
+          scheduleLegatoMelodicVoice(audioCtx, chamberBus, scale, phrases, nextRand, instrument, 1.0, 0.15, moodConfig, 1.0);
+        } else if (["tabla", "mridangam"].includes(instrument)) {
+          schedulePercussionVoice(audioCtx, instBusGain, instrument, moodConfig.beatMs, 0.13, talaCfg, false);
+        } else if (instrument === "ensemble") {
+          startViolinPedalSa(audioCtx, instBusGain, selectedTonicHz, 0.075);
+          scheduleLegatoMelodicVoice(audioCtx, chamberBus, scale, phrases, nextRand, "flute", 1.0, 0.12, moodConfig, 1.25);
+          scheduleLegatoMelodicVoice(audioCtx, chamberBus, scale, phrases.slice().reverse(), nextRand, "sitar", 0.5, 0.08, moodConfig, 1.55);
+          schedulePercussionVoice(audioCtx, instBusGain, "tabla", moodConfig.beatMs, 0.065, talaCfg, true);
+        } else if (instrument === "symphony") {
+          startViolinPedalSa(audioCtx, instBusGain, selectedTonicHz, 0.095);
+          scheduleLegatoMelodicVoice(audioCtx, chamberBus, scale, phrases, nextRand, "flute", 1.0, 0.105, moodConfig, 1.35);
+          scheduleLegatoMelodicVoice(audioCtx, chamberBus, scale, phrases.slice().reverse(), nextRand, "sitar", 1.0, 0.065, moodConfig, 1.75);
+          scheduleLegatoMelodicVoice(audioCtx, chamberBus, scale, phrases, nextRand, "veena", 0.5, 0.085, moodConfig, 1.60);
+          scheduleLegatoMelodicVoice(audioCtx, chamberBus, scale, phrases, nextRand, "santoor", 2.0, 0.045, moodConfig, 2.0);
+          schedulePercussionVoice(audioCtx, instBusGain, "tabla", moodConfig.beatMs, 0.055, talaCfg, true);
+          schedulePercussionVoice(audioCtx, instBusGain, "mridangam", moodConfig.beatMs * 2, 0.055, talaCfg, true);
+        }
+
+        scheduleVoiceGuidance();
+        startSessionTimer();
+        document.getElementById("statusBar").textContent = `Playing Raga #${raga.number} (${raga.name}) at ${selectedTonicHz} Hz`;
+      } catch (err) {
+        console.error("Audio playback error:", err);
+        document.getElementById("statusBar").textContent = `Audio Error: ${err.message}`;
+        stopAllAudio();
       }
-
-      const scale = raga.semitones;
-      const instrument = document.getElementById("instrumentSelect").value;
-      const bgMode = document.getElementById("bgSelect").value;
-      const mood = document.getElementById("moodSelector").value;
-
-      const moodConfig = {
-        alapana:  { choices: [0.95, 1.35, 1.85], hold: 2.3, glide: 0.32, breathGap: 1.15, beatMs: 1250 },
-        balanced: { choices: [0.55, 0.75, 1.10], hold: 1.4, glide: 0.18, breathGap: 0.75, beatMs: 780 },
-        tillana:  { choices: [0.32, 0.42, 0.55], hold: 0.80, glide: 0.08, breathGap: 0.38, beatMs: 450 }
-      }[mood] || { choices: [0.55, 0.75, 1.10], hold: 1.4, glide: 0.18, breathGap: 0.75, beatMs: 780 };
-
-      [0.5, 0.75, 1, 2].forEach((ratio, idx) => {
-        const osc = audioCtx.createOscillator();
-        const lpFilter = audioCtx.createBiquadFilter();
-        const hpFilter = audioCtx.createBiquadFilter();
-        const gain = audioCtx.createGain();
-        osc.type = "sawtooth";
-        osc.frequency.value = selectedTonicHz * ratio;
-        lpFilter.type = "lowpass";
-        lpFilter.frequency.value = 410;
-        hpFilter.type = "highpass";
-        hpFilter.frequency.value = 65;
-        gain.gain.value = idx === 2 ? 0.045 : 0.024;
-        osc.connect(lpFilter).connect(hpFilter).connect(gain).connect(instBusGain);
-        osc.start();
-      });
-
-      startBackgroundLayer(audioCtx, bgBusGain, bgMode, selectedTonicHz);
-
-      const { phrases, nextRand } = buildVadiSamvadiPhrases(rawName, digits, scale.length);
-
-      if (instrument === "tanpura_only") {
-        // Pure Tanpura drone
-      } else if (["flute", "sitar", "veena", "santoor"].includes(instrument)) {
-        scheduleLegatoMelodicVoice(audioCtx, chamberBus, scale, phrases, nextRand, instrument, 1.0, 0.15, moodConfig, 1.0);
-      } else if (["tabla", "mridangam"].includes(instrument)) {
-        schedulePercussionVoice(audioCtx, instBusGain, instrument, moodConfig.beatMs, 0.13, talaCfg, false);
-      } else if (instrument === "ensemble") {
-        startViolinPedalSa(audioCtx, instBusGain, selectedTonicHz, 0.075);
-        scheduleLegatoMelodicVoice(audioCtx, chamberBus, scale, phrases, nextRand, "flute", 1.0, 0.12, moodConfig, 1.25);
-        scheduleLegatoMelodicVoice(audioCtx, chamberBus, scale, phrases.slice().reverse(), nextRand, "sitar", 0.5, 0.08, moodConfig, 1.55);
-        schedulePercussionVoice(audioCtx, instBusGain, "tabla", moodConfig.beatMs, 0.065, talaCfg, true);
-      } else if (instrument === "symphony") {
-        startViolinPedalSa(audioCtx, instBusGain, selectedTonicHz, 0.095);
-        scheduleLegatoMelodicVoice(audioCtx, chamberBus, scale, phrases, nextRand, "flute", 1.0, 0.105, moodConfig, 1.35);
-        scheduleLegatoMelodicVoice(audioCtx, chamberBus, scale, phrases.slice().reverse(), nextRand, "sitar", 1.0, 0.065, moodConfig, 1.75);
-        scheduleLegatoMelodicVoice(audioCtx, chamberBus, scale, phrases, nextRand, "veena", 0.5, 0.085, moodConfig, 1.60);
-        scheduleLegatoMelodicVoice(audioCtx, chamberBus, scale, phrases, nextRand, "santoor", 2.0, 0.045, moodConfig, 2.0);
-        schedulePercussionVoice(audioCtx, instBusGain, "tabla", moodConfig.beatMs, 0.055, talaCfg, true);
-        schedulePercussionVoice(audioCtx, instBusGain, "mridangam", moodConfig.beatMs * 2, 0.055, talaCfg, true);
-      }
-
-      scheduleVoiceGuidance();
-      startSessionTimer();
     }
 
-    // === 9. 5-LEVEL MEDITATION JOURNEY TRACKER ===
     const JOURNEY_KEY = "katapayadi_meditation_journey_v1";
     let selectedJourneyLvl = 1;
     let timerInterval = null;
@@ -2875,8 +2883,11 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
 
     function renderJourneyUI() {
       const state = loadJourneyState();
-      document.getElementById("journeyStats").textContent =
-        `Unlocked: Lvl ${state.unlockedLevel} • ${state.totalMinutes} Mins • ${state.streakDays} Day Streak`;
+      const statsEl = document.getElementById("journeyStats");
+      if (statsEl) {
+        statsEl.textContent =
+          `Unlocked: Lvl ${state.unlockedLevel} • ${state.totalMinutes} Mins • ${state.streakDays} Day Streak`;
+      }
 
       document.querySelectorAll(".lvl-card").forEach(card => {
         const lvl = parseInt(card.dataset.lvl, 10);
@@ -2988,7 +2999,6 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
       document.getElementById("statusBar").textContent = `Session Complete! +${minutesCompleted} mins logged to your Meditation Journey.`;
     }
 
-    // === 10. SERVER DOWNLOADS (RENDER FASTAPI) ===
     async function downloadServerFile(apiPath, filename, btn) {
       const origText = btn.textContent;
       const status = document.getElementById("statusBar");
@@ -3044,13 +3054,14 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
       }
     }
 
-    // Boot order: start 60fps visual illusion first, then initialize Raga & Reverse Generator
-    renderCosmicTorusFrame();
-    populateTargetRagaDropdown();
-    updateRagaDisplay(true);
-    refreshProBadge();
-    renderJourneyUI();
-    resetSessionTimer();
+    document.addEventListener("DOMContentLoaded", () => {
+      renderCosmicTorusFrame();
+      populateTargetRagaDropdown();
+      updateRagaDisplay(true);
+      refreshProBadge();
+      renderJourneyUI();
+      resetSessionTimer();
+    });
   </script>
 </body>
 </html>
