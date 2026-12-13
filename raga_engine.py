@@ -1,6 +1,8 @@
 """
-Katapayadi Sankhya & 72 Melakarta Raga Engine (v6.0)
+Katapayadi Sankhya & 72 Melakarta Raga Engine (v6.1)
 - Multi-script phonetic parsing (Roman ITRANS/HK, Devanagari, Kannada, Tamil, Telugu, Malayalam)
+- Full Aksara & Varnamala syllable decomposition (active Varga consonants, dropped conjuncts, zero-weight vowels)
+- Reverse Katapayadi Generator (Sankhya / Target Melakarta -> Consonant Syllable Slots)
 - 72-Melakarta derivation & Personal Sonic Shruti octave-folding (R * 2^12 -> Mandra Sa)
 - High-precision mpmath mathematical constant & sequence identification
 - Expressive Carnatic DSP:
@@ -26,16 +28,16 @@ SECRET_KEY = os.getenv("RAGA_LICENSE_SECRET", "dev-secret-change-in-prod").encod
 DEMO_PRO_KEY = "RAGA-DEMO-2026-PROX"
 
 ROMAN_MAP = [
-    ("kh", 2), ("gh", 4), ("ch", 6), ("jh", 8),
-    ("ṭh", 2), ("ḍh", 4), ("th", 7), ("dh", 9),
-    ("ph", 2), ("bh", 4), ("sh", 6), ("ṣ", 6), ("ś", 5),
-    ("k", 1), ("g", 3), ("ṅ", 5),
-    ("c", 6), ("j", 8), ("ñ", 0),
-    ("ṭ", 1), ("ḍ", 3), ("ṇ", 5),
-    ("t", 6), ("d", 8), ("n", 0),
-    ("p", 1), ("b", 3), ("m", 5),
-    ("y", 1), ("r", 2), ("l", 3), ("v", 4), ("w", 4),
-    ("s", 7), ("h", 8), ("ḷ", 9),
+    ("kh", 2, "Ka-varga"), ("gh", 4, "Ka-varga"), ("ch", 6, "Ka-varga"), ("jh", 8, "Ka-varga"),
+    ("ṭh", 2, "Ṭa-varga"), ("ḍh", 4, "Ṭa-varga"), ("th", 7, "Ṭa-varga"), ("dh", 9, "Ṭa-varga"),
+    ("ph", 2, "Pa-varga"), ("bh", 4, "Pa-varga"), ("sh", 6, "Ya-varga"), ("ṣ", 6, "Ya-varga"), ("ś", 5, "Ya-varga"),
+    ("k", 1, "Ka-varga"), ("g", 3, "Ka-varga"), ("ṅ", 5, "Ka-varga"),
+    ("c", 6, "Ka-varga"), ("j", 8, "Ka-varga"), ("ñ", 0, "Ka-varga"),
+    ("ṭ", 1, "Ṭa-varga"), ("ḍ", 3, "Ṭa-varga"), ("ṇ", 5, "Ṭa-varga"),
+    ("t", 6, "Ṭa-varga"), ("d", 8, "Ṭa-varga"), ("n", 0, "Ṭa-varga"),
+    ("p", 1, "Pa-varga"), ("b", 3, "Pa-varga"), ("m", 5, "Pa-varga"),
+    ("y", 1, "Ya-varga"), ("r", 2, "Ya-varga"), ("l", 3, "Ya-varga"), ("v", 4, "Ya-varga"), ("w", 4, "Ya-varga"),
+    ("s", 7, "Ya-varga"), ("h", 8, "Ya-varga"), ("ḷ", 9, "Ya-varga"),
 ]
 
 INDIC_CONSONANT_MAPS = {
@@ -76,6 +78,129 @@ LONG_VOWEL_CHARS = {
     'ആ', 'ഈ', 'ഊ', 'ഏ', 'ഐ', 'ഓ', 'ഔ', 'ാ', 'ീ', 'ൂ', 'േ', 'ൈ', 'ോ', 'ൗ', 'ം', 'ഃ',
 }
 
+STANDALONE_VOWELS = {
+    'अ', 'आ', 'इ', 'ई', 'उ', 'ऊ', 'ऋ', 'ॠ', 'ए', 'ऐ', 'ओ', 'औ', 'अं', 'अः',
+    'ा', 'ि', 'ी', 'ु', 'ू', 'ृ', 'े', 'ै', 'ो', 'ौ', 'ं', 'ः', 'ऽ',
+    'ಅ', 'ಆ', 'ಇ', 'ಈ', 'ಉ', 'ಊ', 'ಋ', 'ಎ', 'ಏ', 'ಐ', 'ಒ', 'ಓ', 'ಔ', 'ಾ', 'ಿ', 'ೀ', 'ು', 'ೂ', 'ೃ', 'ೆ', 'ೇ', 'ೈ', 'ೊ', 'ೋ', 'ೌ', 'ಂ', 'ಃ',
+    'அ', 'ஆ', 'இ', 'ஈ', 'உ', 'ஊ', 'எ', 'ஏ', 'ஐ', 'ஒ', 'ஓ', 'ஔ', 'ா', 'ி', 'ீ', 'ு', 'ூ', 'ெ', 'ே', 'ை', 'ொ', 'ோ', 'ௌ', 'ஃ',
+    'అ', 'ఆ', 'ఇ', 'ఈ', 'ఉ', 'ఊ', 'ఋ', 'ఎ', 'ఏ', 'ఐ', 'ఒ', 'ఓ', 'ఔ', 'ా', 'ి', 'ీ', 'ు', 'ూ', 'ృ', 'ె', 'ే', 'ై', 'ొ', 'ో', 'ౌ', 'ం', 'ః',
+    'അ', 'ആ', 'ഇ', 'ഈ', 'ഉ', 'ഊ', 'ഋ', 'എ', 'ഏ', 'ഐ', 'ഒ', 'ഓ', 'ഔ', 'ാ', 'ി', 'ീ', 'ു', 'ൂ', 'ൃ', 'െ', 'േ', 'ൈ', 'ൊ', 'ോ', 'ൌ', 'ം', 'ഃ',
+}
+
+KA_VARGA_SET = {'क','ख','ग','घ','ङ','च','छ','ज','झ','ञ','ಕ','ಖ','ಗ','ಘ','ಙ','ಚ','ಛ','ಜ','ಝ','ಞ','க','ங','ச','ஜ','ஞ','క','ఖ','గ','ఘ','ఙ','చ','ఛ','జ','ఝ','ఞ','ക','ഖ','ഗ','ഘ','ങ','ച','ഛ','ജ','ഝ','ഞ'}
+TA_VARGA_SET = {'ट','ठ','ड','ढ','ण','त','थ','द','ध','न','ಟ','ಠ','ಡ','ಢ','ಣ','ತ','ಥ','ದ','ಧ','ನ','ட','ண','த','ந','ன','ట','ఠ','డ','ఢ','ణ','త','థ','ద','ధ','న','ട','ഠ','ഡ','ഢ','ണ','ത','ഥ','ദ','ധ','ന'}
+PA_VARGA_SET = {'प','फ','ब','भ','म','ಪ','ಫ','ಬ','ಭ','ಮ','ப','ம','ప','ఫ','బ','భ','మ','പ','ഫ','ബ','ഭ','മ'}
+
+DIGIT_CONSONANT_CHOICES = {
+    "1": [{"devanagari": "क", "iast": "ka", "varga": "Ka-varga"}, {"devanagari": "ट", "iast": "ṭa", "varga": "Ṭa-varga"}, {"devanagari": "प", "iast": "pa", "varga": "Pa-varga"}, {"devanagari": "य", "iast": "ya", "varga": "Ya-varga"}],
+    "2": [{"devanagari": "ख", "iast": "kha", "varga": "Ka-varga"}, {"devanagari": "ठ", "iast": "ṭha", "varga": "Ṭa-varga"}, {"devanagari": "फ", "iast": "pha", "varga": "Pa-varga"}, {"devanagari": "र", "iast": "ra", "varga": "Ya-varga"}],
+    "3": [{"devanagari": "ग", "iast": "ga", "varga": "Ka-varga"}, {"devanagari": "ड", "iast": "ḍa", "varga": "Ṭa-varga"}, {"devanagari": "ब", "iast": "ba", "varga": "Pa-varga"}, {"devanagari": "ल", "iast": "la", "varga": "Ya-varga"}],
+    "4": [{"devanagari": "घ", "iast": "gha", "varga": "Ka-varga"}, {"devanagari": "ढ", "iast": "ḍha", "varga": "Ṭa-varga"}, {"devanagari": "भ", "iast": "bha", "varga": "Pa-varga"}, {"devanagari": "व", "iast": "va", "varga": "Ya-varga"}],
+    "5": [{"devanagari": "ङ", "iast": "ṅa", "varga": "Ka-varga"}, {"devanagari": "ण", "iast": "ṇa", "varga": "Ṭa-varga"}, {"devanagari": "म", "iast": "ma", "varga": "Pa-varga"}, {"devanagari": "श", "iast": "śa", "varga": "Ya-varga"}],
+    "6": [{"devanagari": "च", "iast": "ca", "varga": "Ka-varga"}, {"devanagari": "त", "iast": "ta", "varga": "Ṭa-varga"}, {"devanagari": "ष", "iast": "ṣa", "varga": "Ya-varga"}],
+    "7": [{"devanagari": "छ", "iast": "cha", "varga": "Ka-varga"}, {"devanagari": "थ", "iast": "tha", "varga": "Ṭa-varga"}, {"devanagari": "स", "iast": "sa", "varga": "Ya-varga"}],
+    "8": [{"devanagari": "ज", "iast": "ja", "varga": "Ka-varga"}, {"devanagari": "द", "iast": "da", "varga": "Ṭa-varga"}, {"devanagari": "ह", "iast": "ha", "varga": "Ya-varga"}],
+    "9": [{"devanagari": "झ", "iast": "jha", "varga": "Ka-varga"}, {"devanagari": "ध", "iast": "dha", "varga": "Ṭa-varga"}, {"devanagari": "ळ", "iast": "ḷa", "varga": "Ya-varga"}],
+    "0": [{"devanagari": "ञ", "iast": "ña", "varga": "Ka-varga"}, {"devanagari": "न", "iast": "na", "varga": "Ṭa-varga"}],
+}
+
+
+def get_indic_varga(ch: str) -> str:
+    if ch in KA_VARGA_SET:
+        return "Ka-varga"
+    if ch in TA_VARGA_SET:
+        return "Ṭa-varga"
+    if ch in PA_VARGA_SET:
+        return "Pa-varga"
+    return "Ya-varga"
+
+
+def decompose_katapayadi_tokens(user_input: str) -> list:
+    """
+    Returns full pedagogical Aksara / Varnamala decomposition tokens:
+    - status='active': surviving Katapayadi consonant with digit & Varga row
+    - status='dropped': conjunct consonant stripped due to following virama/halanta
+    - status='vowel': zero-weight vowel or ayogavaha
+    """
+    cleaned = (user_input or "").strip()
+    if not cleaned:
+        return [{"token": "Default", "digit": 29, "status": "active", "varga": "Raga #29", "note": "Default"}]
+
+    digits_only = re.sub(r"\D", "", cleaned)
+    if digits_only and len(digits_only) == len(re.sub(r"[\s\-/.]", "", cleaned)):
+        return [
+            {"token": d, "digit": int(d), "status": "active", "varga": "Digit", "note": "Direct numeric digit"}
+            for d in digits_only
+        ]
+
+    chars = list(cleaned)
+    has_indic = any(ch in INDIC_CONSONANT_MAPS for ch in chars)
+    tokens = []
+
+    if has_indic:
+        i = 0
+        while i < len(chars):
+            ch = chars[i]
+            if ch in INDIC_CONSONANT_MAPS:
+                if i + 1 < len(chars) and chars[i + 1] in VIRAMAS:
+                    tokens.append({
+                        "token": ch + chars[i + 1],
+                        "digit": None,
+                        "status": "dropped",
+                        "varga": get_indic_varga(ch),
+                        "note": f"Dropped conjunct consonant ({ch} + halanta): only final consonant of a cluster counts",
+                    })
+                    i += 2
+                    continue
+                val = INDIC_CONSONANT_MAPS[ch]
+                varga = get_indic_varga(ch)
+                tokens.append({
+                    "token": ch,
+                    "digit": val,
+                    "status": "active",
+                    "varga": varga,
+                    "note": f"Active consonant {ch} = {val} ({varga})",
+                })
+            elif ch in STANDALONE_VOWELS:
+                tokens.append({
+                    "token": ch,
+                    "digit": None,
+                    "status": "vowel",
+                    "varga": "Svara / 0",
+                    "note": f"Vowel / Ayogavaha ({ch}): carries no numeric weight in Katapayadi",
+                })
+            i += 1
+    else:
+        text = cleaned.lower()
+        i = 0
+        while i < len(text):
+            matched = False
+            for token, val, varga in ROMAN_MAP:
+                if text.startswith(token, i):
+                    tokens.append({
+                        "token": token,
+                        "digit": val,
+                        "status": "active",
+                        "varga": varga,
+                        "note": f"Roman consonant '{token}' = {val} ({varga})",
+                    })
+                    i += len(token)
+                    matched = True
+                    break
+            if not matched:
+                ch = text[i]
+                if re.match(r"[aeiouāīūṛṝṃḥ]", ch):
+                    tokens.append({
+                        "token": ch,
+                        "digit": None,
+                        "status": "vowel",
+                        "varga": "Vowel / 0",
+                        "note": f"Vowel '{ch}': unmapped phonetic carrier",
+                    })
+                i += 1
+
+    return tokens
+
 
 def decode_katapayadi(user_input: str):
     cleaned = user_input.strip()
@@ -89,33 +214,8 @@ def decode_katapayadi(user_input: str):
         breakdown = [(d, int(d)) for d in digits_only]
         return raga_idx, breakdown, raw_num, digits_only
 
-    has_indic = any(ch in INDIC_CONSONANT_MAPS for ch in cleaned)
-    breakdown = []
-
-    if has_indic:
-        chars = list(cleaned)
-        i = 0
-        while i < len(chars):
-            ch = chars[i]
-            if ch in INDIC_CONSONANT_MAPS:
-                if i + 1 < len(chars) and chars[i + 1] in VIRAMAS:
-                    i += 2
-                    continue
-                breakdown.append((ch, INDIC_CONSONANT_MAPS[ch]))
-            i += 1
-    else:
-        text = cleaned.lower()
-        i = 0
-        while i < len(text):
-            matched = False
-            for token, val in ROMAN_MAP:
-                if text.startswith(token, i):
-                    breakdown.append((token, val))
-                    i += len(token)
-                    matched = True
-                    break
-            if not matched:
-                i += 1
+    tokens = decompose_katapayadi_tokens(cleaned)
+    breakdown = [(t["token"], t["digit"]) for t in tokens if t["status"] == "active" and t["digit"] is not None]
 
     if not breakdown:
         return 29, [("Default", 29)], 29, "29"
@@ -124,6 +224,34 @@ def decode_katapayadi(user_input: str):
     raw_num = int(reversed_digits)
     raga_idx = ((raw_num - 1) % 72) + 1
     return raga_idx, breakdown, raw_num, reversed_digits
+
+
+def generate_reverse_katapayadi(target_number: str) -> dict:
+    """
+    Part B.4: Reverse Katapayadi Generator (Sankhya -> Sanskrit Word Builder).
+    Reverses the target digits (ankanam vamato gatih) and returns valid Devanagari/IAST
+    consonant choices per forward syllable slot.
+    """
+    digits = re.sub(r"\D", "", str(target_number or "")) or "52"
+    val = int(digits)
+    raga_num = ((val - 1) % 72) + 1
+    raga = get_raga_details(raga_num)
+
+    forward_digits = list(reversed(digits))
+    slots = []
+    for idx, d in enumerate(forward_digits[:24], start=1):
+        slots.append({
+            "syllable_index": idx,
+            "digit": int(d),
+            "consonant_options": DIGIT_CONSONANT_CHOICES.get(d, []),
+        })
+
+    return {
+        "target_number": digits,
+        "raga": raga,
+        "forward_digits": [int(d) for d in forward_digits],
+        "syllable_slots": slots,
+    }
 
 
 def analyze_chandas_tala(user_input: str) -> dict:
@@ -144,7 +272,6 @@ def analyze_chandas_tala(user_input: str) -> dict:
         for idx, ch in enumerate(chars):
             if ch in INDIC_CONSONANT_MAPS:
                 if idx + 1 < len(chars) and chars[idx + 1] in VIRAMAS:
-                    # Preceding syllable becomes Guru due to conjunct cluster
                     if weights:
                         weights[-1] = 2
                     continue
@@ -391,15 +518,12 @@ MOOD_TEMPOS = {
 
 
 def _render_tanpura(t: np.ndarray, sr: int, base_hz: float) -> np.ndarray:
-    """
-    4-string Tanpura (Mandra Pa, Tara Sa, Tara Sa', Mandra Sa) + warm Anumandra Kharaj sub-octave.
-    """
     drone_freqs = [
-        (base_hz * 0.50, 0.30),   # Anumandra Kharaj (sub-octave Sa warmth)
-        (base_hz * 0.75, 0.55),   # Mandra Pa
-        (base_hz * 1.00, 0.70),   # Madhya Sa
-        (base_hz * 2.00, 0.60),   # Tara Sa
-        (base_hz * 2.0018, 0.58), # Detuned Tara Sa' jawari shimmer
+        (base_hz * 0.50, 0.30),
+        (base_hz * 0.75, 0.55),
+        (base_hz * 1.00, 0.70),
+        (base_hz * 2.00, 0.60),
+        (base_hz * 2.0018, 0.58),
     ]
     drone = np.zeros_like(t)
     for i, (f, weight) in enumerate(drone_freqs):
@@ -411,7 +535,6 @@ def _render_tanpura(t: np.ndarray, sr: int, base_hz: float) -> np.ndarray:
         )
         drone += wave * lfo * weight
 
-    # Highpass rolloff below 65 Hz to keep Anumandra Kharaj clean without mud
     b, a = butter(2, 65 / (0.5 * sr), btype="high")
     drone = lfilter(b, a, drone)
     peak = np.max(np.abs(drone))
@@ -419,10 +542,6 @@ def _render_tanpura(t: np.ndarray, sr: int, base_hz: float) -> np.ndarray:
 
 
 def _render_violin_pedal_sa(t: np.ndarray, sr: int, base_hz: float, gain_scale: float = 0.24):
-    """
-    Continuous Violin Sustains (Pedal Tones) paced to a 0.1 Hz Pranayama breathing cycle
-    with Anumandra Kharaj (0.5x Sa) + Madhya Sa (1x) + Tara Sa (2x) orchestral warmth.
-    """
     cycle_phase = (0.1 * t) % 1.0
     breath_curve = np.where(
         cycle_phase < 0.4,
@@ -432,7 +551,7 @@ def _render_violin_pedal_sa(t: np.ndarray, sr: int, base_hz: float, gain_scale: 
     pranayama_swell = 0.28 + 0.72 * (breath_curve ** 1.3)
 
     voices_L = [
-        (base_hz * 0.5000, 0.4, 0.45), # Anumandra Kharaj cello/viola bed
+        (base_hz * 0.5000, 0.4, 0.45),
         (base_hz * 0.9985, 0.0, 1.00),
         (base_hz * 1.0014, 1.3, 1.00),
         (base_hz * 2.0000, 2.5, 0.55),
@@ -471,10 +590,6 @@ def _render_violin_pedal_sa(t: np.ndarray, sr: int, base_hz: float, gain_scale: 
 
 
 def _apply_schroeder_reverb(L: np.ndarray, R: np.ndarray, sr: int, wet: float = 0.28) -> tuple:
-    """
-    4-parallel-comb + 2-series-allpass Schroeder stereo chamber reverb with high-frequency
-    damping above 2.2 kHz for warm, spacious Carnatic acoustic resonance.
-    """
     n = len(L)
     if n < sr:
         return L, R
@@ -488,7 +603,6 @@ def _apply_schroeder_reverb(L: np.ndarray, R: np.ndarray, sr: int, wet: float = 
         for d, g in zip(comb_delays, comb_gains):
             buf = np.zeros(n)
             buf[:d] = sig[:d]
-            # Vectorized block-wise comb recursion
             idx = d
             while idx < n:
                 chunk = min(d, n - idx)
@@ -496,7 +610,6 @@ def _apply_schroeder_reverb(L: np.ndarray, R: np.ndarray, sr: int, wet: float = 
                 idx += chunk
             acc += buf * 0.25
 
-        # 2 series all-pass diffusers
         for ap_d, ap_g in [(int(0.005 * sr), 0.7), (int(0.0017 * sr), 0.7)]:
             ap_out = np.zeros(n)
             ap_out[:ap_d] = acc[:ap_d]
@@ -510,7 +623,6 @@ def _apply_schroeder_reverb(L: np.ndarray, R: np.ndarray, sr: int, wet: float = 
                 idx += chunk
             acc = ap_out
 
-        # High-frequency damping above 2.2 kHz
         b, a = butter(2, 2200 / (0.5 * sr), btype="low")
         return lfilter(b, a, acc)
 
@@ -541,12 +653,6 @@ def _karplus_strong_note(freq: float, n_samples: int, sr: int, rng: np.random.Ge
 
 
 def _build_vadi_samvadi_phrases(katapayadi_digits: list, rng: np.random.Generator, num_phrases: int = 16) -> list:
-    """
-    Constructs legato Carnatic Sanchara phrases (3-5 notes per breath group):
-    - Opens with the user's Katapayadi digits mapped to scale degrees (Pallavi hook)
-    - Weights Vadi-Samvadi distinguishing swaras (Ga=4, Ma=5, Ni=8) and Vakra zig-zag turns
-    - Cadences each phrase onto a Nyasa resting swara (Sa=2, Pa=6, Tara Sa=9)
-    """
     phrases = []
     if katapayadi_digits:
         pallavi = [2] + [2 + (d % 8) for d in katapayadi_digits[:6]] + [2]
@@ -556,14 +662,12 @@ def _build_vadi_samvadi_phrases(katapayadi_digits: list, rng: np.random.Generato
 
     pos = 2
     direction = 1
-    # Extended scale indices: 0=Mandra D, 1=Mandra N, 2=S, 3=R, 4=G, 5=M, 6=P, 7=D, 8=N, 9=Tara S'
     vadi_targets = {4, 5, 8}
 
     while len(phrases) < num_phrases:
         phrase_len = int(rng.choice([3, 4, 5], p=[0.35, 0.45, 0.20]))
         phrase = [pos]
         for _ in range(phrase_len - 1):
-            # Stepwise Arohana/Avarohana with occasional Vakra (zig-zag) ornament
             if rng.random() < 0.22:
                 direction *= -1
             step = 1 if rng.random() < 0.82 else 2
@@ -574,13 +678,11 @@ def _build_vadi_samvadi_phrases(katapayadi_digits: list, rng: np.random.Generato
             elif nxt <= 0:
                 nxt = 0
                 direction = 1
-            # Gravitate toward Vadi-Samvadi swaras when nearby
             if nxt not in vadi_targets and (nxt + direction) in vadi_targets and rng.random() < 0.45:
                 nxt += direction
             phrase.append(nxt)
             pos = nxt
 
-        # Resolve final note of phrase to a stable Nyasa swara
         nyasa = int(rng.choice([2, 4, 6, 9], p=[0.42, 0.18, 0.25, 0.15]))
         if phrase[-1] != nyasa:
             phrase.append(nyasa)
@@ -619,7 +721,6 @@ def _render_melodic_voice(
             dur_lo, dur_hi = dur_lo * 0.65, dur_hi * 0.78
 
         if profile in ("sitar", "veena", "santoor"):
-            # Plucked strings articulate each note in the phrase with connected sympathetic overlap
             for n_i, scale_pos in enumerate(phrase):
                 if cursor >= duration_sec - 1.0:
                     break
@@ -641,7 +742,6 @@ def _render_melodic_voice(
                 if peak > 0:
                     wave = wave / peak
 
-                nt = np.linspace(0, n_samples / sr, n_samples, endpoint=False)
                 env = np.ones(n_samples)
                 att = min(int((0.045 if profile == "veena" else 0.020) * sr), n_samples // 3)
                 rel = min(int(0.55 * sr), n_samples // 2)
@@ -655,10 +755,8 @@ def _render_melodic_voice(
                 L[start_idx:start_idx + n_samples] += note_wave * (1.0 - pan)
                 R[start_idx:start_idx + n_samples] += note_wave * pan
 
-                # Legato overlap within phrase; breath gap only after phrase ends
                 cursor += (n_samples / sr) * (0.72 if not is_last else 1.0)
         else:
-            # Legato Phrase Slurring (Gayaki Anga) with cubic Bezier Jaru glides & Kaku vocal swells
             note_durations = []
             for n_i in range(len(phrase)):
                 is_last = (n_i == len(phrase) - 1)
@@ -687,7 +785,6 @@ def _render_melodic_voice(
                 prev_pos = phrase[max(0, n_i - 1)]
                 prev_freq = base_hz * ratios[prev_pos] * octave_mult
 
-                # Cubic smoothstep Jaru pitch slur into target swara
                 glide_len = min(int(tempo_cfg["glide"] * sr), int(seg_len * 0.55))
                 seg_freqs = np.full(seg_len, target_freq)
                 if glide_len > 0 and n_i > 0:
@@ -695,17 +792,14 @@ def _render_melodic_voice(
                     bezier_u = u * u * (3.0 - 2.0 * u)
                     seg_freqs[:glide_len] = prev_freq + (target_freq - prev_freq) * bezier_u
 
-                # Kaku vocal swell: enter at 62% during slide, bloom to 100% on settled swara
                 seg_kaku = np.ones(seg_len)
                 if glide_len > 0:
                     seg_kaku[:glide_len] = np.linspace(0.62, 1.0, glide_len)
                 if n_i == len(phrase) - 1:
-                    # Gentle vocal bloom on final Nyasa resolution
                     bloom_len = seg_len // 2
                     if bloom_len > 0:
                         seg_kaku[:bloom_len] = np.linspace(0.75, 1.05, bloom_len)
 
-                # Authentic Kampita Gamaka oscillation on Gandharam (4) & Nishadam (8)
                 amp_mod = 0.0085 if scale_pos in (4, 8) else 0.0028
                 seg_kamp = np.full(seg_len, amp_mod)
                 if glide_len > 0:
@@ -725,7 +819,6 @@ def _render_melodic_voice(
             breath = rng.normal(0, 0.022, n_samples) * np.exp(-nt * 4.0)
             wave = (wave + breath) * kaku_env
 
-            # Single unbroken breath envelope across the entire legato phrase
             phrase_env = np.ones(n_samples)
             att = min(int(0.32 * sr), n_samples // 4)
             rel = min(int(0.85 * sr), n_samples // 3)
@@ -741,7 +834,6 @@ def _render_melodic_voice(
 
             cursor += (n_samples / sr)
 
-        # Breath pause only between complete phrases
         gap_lo, gap_hi = tempo_cfg["gap_range"]
         cursor += float(rng.uniform(gap_lo * spacing_mult, gap_hi * spacing_mult))
         phrase_idx += 1
@@ -797,7 +889,6 @@ def _render_percussion(
         ) * np.exp(-nt * ring_decay)
         hit += (click + ring) * (0.78 if is_accent else 0.42)
 
-        # Bass Bayan modulation follows Laghu (1) vs Guru (2) prosodic weight
         guru_weight = prosody_pattern[beat_idx % len(prosody_pattern)]
         if is_accent or guru_weight == 2:
             bass_start = base_hz * (0.65 if style == "tabla" else 0.55)
@@ -938,7 +1029,6 @@ def synthesize_soundscape(
         melody_L = v_pad_L + fL + sL + vL + sanL + tabL + mriL
         melody_R = v_pad_R + fR + sR + vR + sanR + tabR + mriR
 
-    # Apply Schroeder Stereo Chamber Reverb across the melodic/orchestral bus
     if instrument != "tanpura_only":
         melody_L, melody_R = _apply_schroeder_reverb(melody_L, melody_R, sr, wet=0.28)
 
