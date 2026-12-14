@@ -1,11 +1,12 @@
 """
-FastAPI Backend for Katapayadi Raga Engine v6.4 (Vedic Svara Edition)
+FastAPI Backend for Katapayadi Raga Engine v6.6
 Exposes REST endpoints for decoding Raga names, full Aksara/Varnamala syllable decomposition,
-Vedic Svara (Udatta, Anudatta, Svarita) pitch-accent contour analysis, Reverse Katapayadi
-generation (Sankhya -> Meaningful Sanskrit Words, Phrases & Sentences), analyzing Chandas prosodic
-Tala, identifying mathematical constants and OEIS integer sequences (via mpmath & OEIS JSON API),
-deriving Personal Sonic Shruti octaves, synthesizing expressive Carnatic WAV soundscapes,
-generating Story cards, and verifying HMAC Pro keys.
+Vedic Svara (Udatta, Anudatta, Svarita) pitch-accent contour analysis, fetching random sacred verses
+(Rigveda Samhita, Bhagavad Gita, Upanishads), Rhetorical Reverse Katapayadi generation
+(Sankhya -> Poetic Sanskrit Verses), analyzing Chandas prosodic Tala, identifying mathematical
+constants and OEIS integer sequences (via mpmath & OEIS JSON API), deriving Personal Sonic Shruti
+octaves, synthesizing warm acoustic Carnatic WAV soundscapes, generating Story cards, and verifying
+HMAC Pro keys.
 """
 
 from functools import lru_cache
@@ -18,6 +19,7 @@ from raga_engine import (
     decode_katapayadi,
     decompose_katapayadi_tokens,
     generate_reverse_katapayadi,
+    fetch_random_sacred_verse,
     analyze_chandas_tala,
     analyze_vedic_svara_contour,
     get_raga_details,
@@ -28,7 +30,7 @@ from raga_engine import (
     verify_license_key,
 )
 
-app = FastAPI(title="Kaṭapayādi Melakarta Raga API", version="2.7.0")
+app = FastAPI(title="Kaṭapayādi Melakarta Raga API", version="2.8.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -50,7 +52,7 @@ def _query_oeis_cached(oeis_query: str) -> list:
         return []
     try:
         url = f"https://oeis.org/search?fmt=json&q={oeis_query}"
-        with httpx.Client(timeout=4.5, headers={"User-Agent": "KatapayadiRagaEngine/2.7"}) as client:
+        with httpx.Client(timeout=4.5, headers={"User-Agent": "KatapayadiRagaEngine/2.8"}) as client:
             resp = client.get(url)
             if resp.status_code != 200:
                 return []
@@ -74,7 +76,7 @@ def _query_oeis_cached(oeis_query: str) -> list:
 
 @app.get("/")
 def root():
-    return {"service": "Kaṭapayādi Melakarta Raga API", "version": "2.7.0", "status": "ok"}
+    return {"service": "Kaṭapayādi Melakarta Raga API", "version": "2.8.0", "status": "ok"}
 
 
 @app.get("/health")
@@ -86,6 +88,17 @@ def health_check():
 def verify_license(body: LicenseRequest):
     is_valid = verify_license_key(body.key)
     return {"valid": is_valid, "tier": "pro" if is_valid else "free"}
+
+
+@app.get("/api/random-verse")
+def get_random_sacred_verse(
+    corpus: str = Query(
+        "any",
+        pattern="^(any|rigveda|gita|curated)$",
+        description="Sacred corpus source: any, rigveda (accented), gita, or curated",
+    ),
+):
+    return fetch_random_sacred_verse(corpus)
 
 
 @app.get("/api/raga")
@@ -113,7 +126,7 @@ def get_raga_metadata(q: str = Query(..., max_length=2000, description="Name, ve
 
 @app.get("/api/reverse")
 def get_reverse_katapayadi(
-    target: str = Query("111652", max_length=30, description="Target Melakarta Raga number (1-72) or custom integer"),
+    target: str = Query("20101979", max_length=30, description="Target Melakarta Raga number (1-72) or custom integer"),
 ):
     return generate_reverse_katapayadi(target)
 
