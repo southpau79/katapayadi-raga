@@ -1,5 +1,5 @@
 """
-Katapayadi Sankhya & 72 Melakarta Raga Engine (v6.9 - Yogyata, Karaka Valency & Anushtubh Chandas Edition)
+Katapayadi Sankhya & 72 Melakarta Raga Engine (v6.9.1 - Yogyata, Karaka Valency, Anushtubh Chandas & Sacred Verse API)
 - Multi-script phonetic parsing (Roman ITRANS/HK, Devanagari, Kannada, Tamil, Telugu, Malayalam)
 - Live Random Sacred Verse Fetcher (Rigveda Samhita with Vedic accents + Bhagavad Gita JSON API + Upanishadic fallback)
 - Vedic Svara (Udatta, Anudatta, Svarita) diacritic parser & Siksha pitch-contour synthesis (zero-weight to Katapayadi)
@@ -157,22 +157,7 @@ DIGIT_CONSONANT_CHOICES = {
     "0": [{"devanagari": "ञ", "iast": "ña", "varga": "Ka-varga"}, {"devanagari": "न", "iast": "na", "varga": "Ṭa-varga"}],
 }
 
-# ==============================================================================
-# YOGYATA (ONTOLOGICAL SEMANTICS), KARAKA VALENCY & CHANDAS METER LEXICON
-# ==============================================================================
-# Ontological Classes (sem):
-#   ANIMATE     : sentient beings, deities, sages, persons
-#   ABSTRACT    : wisdom, truth, dharma, bliss, intellect
-#   ELEMENT_LOC : sky, fire, wind, world, cosmos
-#   SPEECH      : sacred speech, Veda, mantra, sound
-#   ANY         : pronouns / universal copulas
-#
-# Verb Valency & Selectional Restrictions:
-#   valency: 'trans' (requires Nom Karta + Acc Karma) or 'intrans' (closes on Nom Karta + Verb)
-#   subj_sem: set of allowed Karta classes
-#   obj_sem : set of allowed Karma classes (empty for intrans)
 SANSKRIT_MORPHOLOGICAL_LEXICON = [
-    # Canonical Complete Sutras & Rhetorical Verses
     {"dev": "धीः सुधीः कः नु अपि नः अरिः", "pos": "Sutra", "sem": "ANY", "gloss": "O Wisdom! When one is wise (sudhīḥ), who indeed can ever be our enemy?"},
     {"dev": "अहं ब्रह्मास्मि", "pos": "Sutra", "sem": "ANY", "gloss": "I am the Infinite Reality (Bṛhadāraṇyaka Up. 1.4.10)"},
     {"dev": "तत्त्वमसि", "pos": "Sutra", "sem": "ANY", "gloss": "Thou art That (Chāndogya Up. 6.8.7)"},
@@ -181,12 +166,10 @@ SANSKRIT_MORPHOLOGICAL_LEXICON = [
     {"dev": "रसो वै सः", "pos": "Sutra", "sem": "ANY", "gloss": "Verily, That Reality is Supreme Bliss (Taittirīya Up. 2.7)"},
     {"dev": "प्रज्ञानं ब्रह्म", "pos": "Sutra", "sem": "ANY", "gloss": "Pure consciousness is Brahman (Aitareya Up. 3.3)"},
 
-    # Vocatives (Voc)
     {"dev": "धीः", "pos": "Voc", "sem": "ABSTRACT", "gloss": "O Wisdom"},
     {"dev": "श्रीः", "pos": "Voc", "sem": "ABSTRACT", "gloss": "O Auspicious Grace"},
     {"dev": "भूः", "pos": "Voc", "sem": "ELEMENT_LOC", "gloss": "O Mother Earth"},
 
-    # Nominative Subjects / Copular Predicates (Nom)
     {"dev": "ऋषिः", "pos": "Nom", "sem": "ANIMATE", "gloss": "the Vedic sage"},
     {"dev": "अरिः", "pos": "Nom", "sem": "ANIMATE", "gloss": "the enemy"},
     {"dev": "ईशः", "pos": "Nom", "sem": "ANIMATE", "gloss": "the Lord"},
@@ -233,7 +216,6 @@ SANSKRIT_MORPHOLOGICAL_LEXICON = [
     {"dev": "गायत्री", "pos": "Nom", "sem": "SPEECH", "gloss": "Gāyatrī"},
     {"dev": "सरस्वती", "pos": "Nom", "sem": "ANIMATE", "gloss": "Sarasvatī"},
 
-    # Accusative Objects / Goals (Acc)
     {"dev": "खम्", "pos": "Acc", "sem": "ELEMENT_LOC", "gloss": "toward the infinite sky"},
     {"dev": "ऋतम्", "pos": "Acc", "sem": "ABSTRACT", "gloss": "cosmic truth"},
     {"dev": "अरिम्", "pos": "Acc", "sem": "ANIMATE", "gloss": "the adversary"},
@@ -257,18 +239,15 @@ SANSKRIT_MORPHOLOGICAL_LEXICON = [
     {"dev": "हृदयम्", "pos": "Acc", "sem": "ABSTRACT", "gloss": "spiritual heart"},
     {"dev": "भुवनम्", "pos": "Acc", "sem": "ELEMENT_LOC", "gloss": "the universe"},
 
-    # Relative Pronouns (Rel -> triggers Sannidhi EXPECT_CORRELATIVE)
     {"dev": "यत्", "pos": "Rel", "sem": "ANY", "gloss": "which"},
     {"dev": "यः", "pos": "Rel", "sem": "ANIMATE", "gloss": "whoever"},
     {"dev": "या", "pos": "Rel", "sem": "ANIMATE", "gloss": "she who"},
 
-    # Interrogatives (Int) & Genitive/Dative Pronouns (Pron)
     {"dev": "कः", "pos": "Int", "sem": "ANIMATE", "gloss": "who"},
     {"dev": "का", "pos": "Int", "sem": "ANY", "gloss": "what"},
     {"dev": "किम्", "pos": "Int", "sem": "ANY", "gloss": "what"},
     {"dev": "नः", "pos": "Pron", "sem": "ANIMATE", "gloss": "our"},
 
-    # Predicate / Attributive Adjectives (Adj)
     {"dev": "अनघः", "pos": "Adj", "sem": "ANIMATE", "gloss": "sinless"},
     {"dev": "सुधीः", "pos": "Adj", "sem": "ANIMATE", "gloss": "wise"},
     {"dev": "सत्यः", "pos": "Adj", "sem": "ANIMATE", "gloss": "truthful"},
@@ -283,7 +262,6 @@ SANSKRIT_MORPHOLOGICAL_LEXICON = [
     {"dev": "वीरः", "pos": "Adj", "sem": "ANIMATE", "gloss": "heroic"},
     {"dev": "धन्यः", "pos": "Adj", "sem": "ANIMATE", "gloss": "blessed"},
 
-    # Indeclinables, Pre-verbal Negation & Enclitic Particles
     {"dev": "अपि", "pos": "Part", "sem": "ANY", "gloss": "even / indeed"},
     {"dev": "नु", "pos": "Part", "sem": "ANY", "gloss": "indeed"},
     {"dev": "एव", "pos": "Part", "sem": "ANY", "gloss": "verily / alone"},
@@ -298,7 +276,6 @@ SANSKRIT_MORPHOLOGICAL_LEXICON = [
     {"dev": "न", "pos": "Neg", "sem": "ANY", "gloss": "not"},
     {"dev": "मा", "pos": "NegImp", "sem": "ANY", "gloss": "do not"},
 
-    # Finite Tinanta Verbs with Yogyata Selectional Restrictions & Valency
     {"dev": "रक्षति", "pos": "Verb", "valency": "trans", "subj_sem": ["ANIMATE"], "obj_sem": ["ABSTRACT", "ANIMATE", "ELEMENT_LOC", "SPEECH"], "gloss": "protects"},
     {"dev": "इयाय", "pos": "Verb", "valency": "trans", "subj_sem": ["ANIMATE"], "obj_sem": ["ELEMENT_LOC", "ANIMATE"], "gloss": "approached"},
     {"dev": "नयति", "pos": "Verb", "valency": "trans", "subj_sem": ["ANIMATE"], "obj_sem": ["ANIMATE", "ELEMENT_LOC", "ABSTRACT"], "gloss": "leads"},
@@ -320,7 +297,6 @@ SANSKRIT_MORPHOLOGICAL_LEXICON = [
     {"dev": "राजते", "pos": "Verb", "valency": "intrans", "subj_sem": ["ANIMATE", "ABSTRACT", "ELEMENT_LOC", "SPEECH"], "obj_sem": [], "gloss": "shines resplendently"},
 ]
 
-# Classical Corpus PMI / Semantic Collocation Bonuses (DCS / Gita / Rigveda co-occurrences)
 COLLOCATION_PMI_BONUSES = {
     ("ऋषिः", "ऋतम्"): 5.5,
     ("ऋतम्", "रक्षति"): 6.0,
@@ -337,21 +313,74 @@ COLLOCATION_PMI_BONUSES = {
     ("नादम्", "शृणोति"): 5.5,
 }
 
-# Anushtubh (Sloka) 8-syllable Pada Pathya Cadences on Syllables 5-6-7 (0-indexed: 4, 5, 6)
-# Odd Padas (1 & 3): L - G - G (ya-gana)
-# Even Padas (2 & 4): L - G - L (ja-gana)
 IAST_LONG_VOWELS = {"ā", "ī", "ū", "ṝ", "ḹ", "e", "o"}
 IAST_ALL_VOWELS = {"a", "i", "u", "ṛ", "ḷ", "ā", "ī", "ū", "ṝ", "ḹ", "e", "o"}
 
 
+@lru_cache(maxsize=1)
+def _fetch_rigveda_bank_cached() -> dict:
+    try:
+        url = "https://deeplearningforsanskrit.github.io/rigveda-samhita/rigveda.json"
+        with httpx.Client(timeout=6.0, headers={"User-Agent": "KatapayadiRagaEngine/2.9"}) as client:
+            resp = client.get(url)
+            if resp.status_code == 200:
+                data = resp.json()
+                if isinstance(data, dict) and len(data) > 100:
+                    return data
+    except Exception:
+        pass
+    return {}
+
+
+def fetch_random_sacred_verse(corpus: str = "any") -> dict:
+    choice = corpus if corpus in ("rigveda", "gita", "curated") else random.choice(["rigveda", "gita", "rigveda"])
+
+    if choice == "gita":
+        try:
+            ch = random.randint(1, 18)
+            sl = random.randint(1, GITA_CHAPTER_COUNTS[ch])
+            url = f"https://vedicscriptures.github.io/bhagavad-gita/{ch}/{sl}/"
+            with httpx.Client(timeout=4.5, headers={"User-Agent": "KatapayadiRagaEngine/2.9"}) as client:
+                resp = client.get(url)
+                if resp.status_code == 200:
+                    payload = resp.json()
+                    slok = (payload.get("slok") or "").strip()
+                    translit = (payload.get("transliteration") or "").strip()
+                    eng = ""
+                    for author_key in ("siva", "purohit", "chinmay", "gambir", "prabhupada"):
+                        block = payload.get(author_key)
+                        if isinstance(block, dict) and block.get("et"):
+                            eng = block["et"].strip()
+                            break
+                    if slok:
+                        return {
+                            "source": f"Bhagavad Gītā {ch}.{sl}",
+                            "devanagari": slok,
+                            "iast": translit or transliterate(slok, sanscript.DEVANAGARI, sanscript.IAST),
+                            "translation": eng or "Sacred verse from the Śrīmad Bhagavad Gītā.",
+                        }
+        except Exception:
+            pass
+
+    if choice == "rigveda":
+        rv_bank = _fetch_rigveda_bank_cached()
+        if rv_bank:
+            rik_key = random.choice(list(rv_bank.keys()))
+            entry = rv_bank[rik_key]
+            samhita_text = entry.get("samhita") if isinstance(entry, dict) else str(entry)
+            if samhita_text:
+                clean_dev = samhita_text.strip()
+                return {
+                    "source": f"Ṛgveda Saṁhitā {rik_key} (Accented)",
+                    "devanagari": clean_dev,
+                    "iast": transliterate(clean_dev, sanscript.DEVANAGARI, sanscript.IAST),
+                    "translation": f"Accented Vedic mantra ({rik_key}) with Udātta (॑) and Anudātta (॒) svara marks.",
+                }
+
+    return random.choice(CURATED_SACRED_VERSES)
+
+
 def compute_iast_laghu_guru(iast_text: str) -> list:
-    """
-    Computes classical Sanskrit Chandas syllable weights ('L' = Laghu, 'G' = Guru)
-    from canonical IAST transliteration:
-      - Diphthongs (ai, au) or long vowels (ā, ī, ū, ṝ, e, o) -> G
-      - Short vowel followed by 2+ consonants (conjunct) or anusvāra (ṁ/ṃ) or visarga (ḥ) -> G
-      - Otherwise -> L
-    """
     s = re.sub(r"[^a-zA-Zāīūṛṝḷḹṅñṭḍṇśṣḥṁṃ]", "", (iast_text or "").lower())
     weights = []
     i = 0
@@ -359,7 +388,6 @@ def compute_iast_laghu_guru(iast_text: str) -> list:
     while i < n:
         ch = s[i]
         if ch in IAST_ALL_VOWELS:
-            # Check diphthongs ai / au
             if ch == "a" and i + 1 < n and s[i + 1] in ("i", "u"):
                 weights.append("G")
                 i += 2
@@ -368,7 +396,6 @@ def compute_iast_laghu_guru(iast_text: str) -> list:
                 weights.append("G")
                 i += 1
                 continue
-            # Short vowel: inspect trailing consonant cluster / anusvara / visarga
             j = i + 1
             cons_count = 0
             has_ayogavaha = False
@@ -389,13 +416,6 @@ def compute_iast_laghu_guru(iast_text: str) -> list:
 
 
 def score_anushtubh_cadence(prev_syl_count: int, word_weights: list) -> float:
-    """
-    Scores a candidate word's syllables against the 8-syllable Anushtubh (Sloka) Pada meter:
-    - Syllables 5, 6, 7 (indices 4, 5, 6 mod 8):
-      * Odd Padas (pada_idx % 2 == 0): L - G - G
-      * Even Padas (pada_idx % 2 == 1): L - G - L
-    - Syllable 8 (index 7 mod 8): Guru (G) pada-end anchor bonus
-    """
     if not word_weights:
         return 0.0
     score = 0.0
@@ -405,14 +425,14 @@ def score_anushtubh_cadence(prev_syl_count: int, word_weights: list) -> float:
         pos_in_pada = abs_idx % 8
         is_even_pada = (pada_num % 2 == 1)
 
-        if pos_in_pada == 4:  # 5th syllable -> Laghu (L)
+        if pos_in_pada == 4:
             score += 1.8 if w == "L" else -1.2
-        elif pos_in_pada == 5:  # 6th syllable -> Guru (G)
+        elif pos_in_pada == 5:
             score += 2.0 if w == "G" else -1.5
-        elif pos_in_pada == 6:  # 7th syllable -> G in odd pada, L in even pada
+        elif pos_in_pada == 6:
             expected = "L" if is_even_pada else "G"
             score += 2.2 if w == expected else -1.5
-        elif pos_in_pada == 7:  # 8th syllable -> Guru pause
+        elif pos_in_pada == 7:
             score += 1.2 if w == "G" else 0.0
     return score
 
@@ -466,7 +486,7 @@ def analyze_vedic_svara_contour(user_input: str) -> dict:
         "total_accents": len(events),
         "phrases": phrases,
         "summary": (
-            f"Vedic Svara Active ({counts['Udatta']} Udātta • {counts['Anudatta']} Anudātta • {counts['Svarita']} Svarita)"
+            f"Vedic Svara Active ({counts['Udatta']} Udātta • ${counts['Anudatta']} Anudātta • ${counts['Svarita']} Svarita)".replace("$", "")
             if has_vedic_svara
             else "Unmarked / Classical Prosodic Contour"
         ),
@@ -629,10 +649,6 @@ def _verify_sanskrit_with_inria(dev_sentence: str) -> dict:
 
 
 def _format_valency_and_chandas_verse(words: list) -> dict:
-    """
-    Segments POS-, Yogyata-, and Valency-tagged words into grammatical Sanskrit clauses
-    closed strictly by Karaka valency (Intransitive Verb, Transitive Karta+Karma+Verb, or Copular Nom+Nom/Adj).
-    """
     if len(words) == 1 and words[0]["pos"] == "Sutra":
         dev = words[0]["dev"]
         if any(w in dev for w in ("कः", "किम्", "का")) and not dev.endswith("?"):
@@ -665,13 +681,11 @@ def _format_valency_and_chandas_verse(words: list) -> dict:
         if is_last:
             should_close = True
         elif pos == "Verb":
-            # Close verbal clause once finite Tiṅanta verb completes the predicate
             if nxt_pos not in ("Part", "Ind"):
                 should_close = True
         elif pos in ("Part", "Ind") and any(x["pos"] == "Verb" for x in cur_clause):
             should_close = True
         elif has_karta and not has_karma and len(cur_clause) >= 3 and pos in ("Adj", "Nom", "Int", "Part"):
-            # Copular nominal clause (asti implied), e.g., "उमा धीः का!" or "गौः माम् ईशः एव"
             if nxt_pos in ("Nom", "Voc", "Conj", "Rel"):
                 should_close = True
 
@@ -715,14 +729,7 @@ def _format_valency_and_chandas_verse(words: list) -> dict:
 
 
 def _beam_search_sanskrit_verses(forward_str: str, lex_index: dict, beam_width: int = 16) -> list:
-    """
-    Unified Paninian + Chandas Beam Search:
-      Total Score = w1 * Syntax(Akanksha + Sannidhi) + w2 * Yogyata(Ontology + PMI)
-                  + w3 * Meter(Anushtubh L-G-G / L-G-L) - w4 * GlobalRepetitionPenalty
-    """
     n = len(forward_str)
-    # State tuple:
-    # (score, words, used_counts, syl_count, karta_sem, karma_sem, expect_correlative)
     dp = [[] for _ in range(n + 1)]
     dp[0] = [(0.0, [], {}, 0, None, None, False)]
 
@@ -751,19 +758,16 @@ def _beam_search_sanskrit_verses(forward_str: str, lex_index: dict, beam_width: 
                         pos = cand["pos"]
                         sem = cand["sem"]
 
-                        # 1. STRICT SANNIDHI RULES (Pre-verbal Negation & Correlative Locking)
                         if prev_pos == "Neg" and pos not in ("Verb", "Adj"):
-                            continue  # 'na' only precedes Verb or Predicate Adj
+                            continue
                         if prev_pos == "NegImp" and pos != "Verb":
-                            continue  # 'ma' only precedes imperative/injunctive Verb
+                            continue
                         if pos in ("Neg", "NegImp") and i + span == n:
-                            continue  # Cannot end a verse on dangling negation
+                            continue
 
-                        # 2. GLOBAL ANTI-REPETITION PENALTY
                         prior_uses = used_counts.get(cand["dev"], 0)
                         rep_penalty = -14.0 * (prior_uses ** 1.7) if prior_uses > 0 else 2.5
 
-                        # 3. YOGYATA (ONTOLOGICAL SELECTIONAL RESTRICTIONS & PMI COLLOCATIONS)
                         yogyata_score = 0.0
                         next_karta = karta_sem
                         next_karma = karma_sem
@@ -777,12 +781,11 @@ def _beam_search_sanskrit_verses(forward_str: str, lex_index: dict, beam_width: 
                                 yogyata_score += 3.5
                             elif exp_corr and cand["dev"] in ("सः", "सा", "तत्"):
                                 next_corr = False
-                                yogyata_score += 8.5  # Correlative Yat <-> Tat resolved!
+                                yogyata_score += 8.5
                             if next_karta is None:
                                 next_karta = sem
                                 yogyata_score += 4.5
                             else:
-                                # Second Nominative acts as Copular Predicate (e.g., "Gauh mam Isah eva")
                                 yogyata_score += 4.0
                         elif pos == "Acc":
                             if exp_corr and cand["dev"] == "तत्":
@@ -792,9 +795,8 @@ def _beam_search_sanskrit_verses(forward_str: str, lex_index: dict, beam_width: 
                                 next_karma = sem
                                 yogyata_score += 5.0
                             else:
-                                yogyata_score -= 3.5  # Avoid double uncoordinated accusatives
+                                yogyata_score -= 3.5
                         elif pos == "Adj":
-                            # Adjective agrees semantically with Karta
                             if karta_sem and (sem == "ANY" or sem == karta_sem):
                                 yogyata_score += 5.5
                             else:
@@ -803,40 +805,35 @@ def _beam_search_sanskrit_verses(forward_str: str, lex_index: dict, beam_width: 
                             valency = cand["valency"]
                             subj_ok = (karta_sem is None or karta_sem == "ANY" or karta_sem in cand["subj_sem"])
                             if not subj_ok:
-                                yogyata_score -= 22.0  # Reject semantically unfit agent (e.g., fire walking)
+                                yogyata_score -= 22.0
                             else:
                                 yogyata_score += 6.0
 
                             if valency == "trans":
                                 if karma_sem is None:
-                                    yogyata_score -= 8.0  # Transitive verb missing Karma object
+                                    yogyata_score -= 8.0
                                 elif karma_sem == "ANY" or karma_sem in cand["obj_sem"]:
-                                    yogyata_score += 8.5  # Full Karta + Karma + Sakarmaka Verb satisfaction!
+                                    yogyata_score += 8.5
                                 else:
-                                    yogyata_score -= 22.0  # Reject unfit object (e.g., watering the sky)
+                                    yogyata_score -= 22.0
                             else:
-                                # Intransitive verb closes cleanly without Karma
                                 yogyata_score += 6.5 if karma_sem is None else -4.0
 
-                            # Reset clause Karta/Karma slots after finite Verb closure
                             next_karta = None
                             next_karma = None
                         elif pos in ("Part", "Conj", "Ind"):
                             if prev_pos in ("Part", "Conj", "Neg", "NegImp"):
-                                yogyata_score -= 9.0  # Prevent particle stacking (api api, nu api)
+                                yogyata_score -= 9.0
                             else:
                                 yogyata_score += 2.8
 
-                        # Classical Corpus PMI Collocation Bonus
                         if prev_word:
                             pmi = COLLOCATION_PMI_BONUSES.get((prev_word["dev"], cand["dev"]), 0.0)
                             yogyata_score += pmi
 
-                        # 4. ANUSHTUBH (SLOKA) CHANDAS CADENCE SCORE
-                        chandas_score = score_anushtubh_cadence(syl_count, cand["lg"])
+                        chandas_score = scoreAnushtubhCadence(syl_count, cand["lg"]) if "scoreAnushtubhCadence" in globals() else score_anushtubh_cadence(syl_count, cand["lg"])
                         next_syl_count = syl_count + len(cand["lg"])
 
-                        # Multi-consonant lexical richness bonus
                         span_bonus = (len(chunk) ** 1.45) * 2.2
 
                         next_counts = dict(used_counts)
@@ -870,7 +867,6 @@ def _beam_search_sanskrit_verses(forward_str: str, lex_index: dict, beam_width: 
                 }
                 dp[i + 1].append((cur_score - 3.0, word_seq + [fallback], used_counts, syl_count + 1, karta_sem, karma_sem, exp_corr))
 
-    # Penalize unclosed correlative Yat without Tat at end of passage
     final_scored = []
     for st in dp[n]:
         sc = st[0] - (8.0 if st[6] else 0.0)
