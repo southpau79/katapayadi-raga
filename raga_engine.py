@@ -1,22 +1,22 @@
 """
-Katapayadi Sankhya & 72 Melakarta Raga Engine (v6.5 - Syntactic Sanskrit Sentence Edition)
+Katapayadi Sankhya & 72 Melakarta Raga Engine (v6.6 - Poetic Rhetoric, Live Sacred Verses & Warm Acoustic DSP)
 - Multi-script phonetic parsing (Roman ITRANS/HK, Devanagari, Kannada, Tamil, Telugu, Malayalam)
+- Live Random Sacred Verse Fetcher (Rigveda Samhita with Vedic accents + Bhagavad Gita JSON API + Upanishadic fallback)
 - Vedic Svara (Udatta, Anudatta, Svarita) diacritic parser & Siksha pitch-contour synthesis (zero-weight to Katapayadi)
 - Full Aksara & Varnamala syllable decomposition (active Varga consonants, dropped conjuncts, zero-weight vowels/svaras)
-- Syntactic & Corpus-Verified Reverse Katapayadi Generator:
-  * POS- & Vibhakti-tagged Sanskrit lexicon + Classical Subhashita/Vedic corpus
-  * Dynamic Programming Karaka grammatical transition solver (Nom + Acc + Verb / Nom + Adj + Ind)
-  * indic-transliteration canonical Devanagari <-> IAST rendering
-  * Cached Inria Sanskrit Heritage Reader API morphological verification
+- Rhetorical & Poetic Reverse Katapayadi Composer:
+  * Vowel-initial + POS-tagged Sanskrit lexicon + Rhetorical Alankara templates (Prasna-Alankara, Subhashita, Stuti)
+  * Dynamic Programming Karaka & Alankara path solver + indic-transliteration + Inria Sanskrit Heritage verification
 - 72-Melakarta derivation & Personal Sonic Shruti octave-folding (R * 2^12 -> Mandra Sa)
 - Thread-safe high-precision mpmath mathematical constant & sequence identification
-- Expressive Carnatic DSP (Vedic Svara contour, Bezier Jaru glides, Anumandra Kharaj, Schroeder Reverb)
+- Warm Acoustic Carnatic DSP (380 Hz Tumba-filtered Triangle/Sine Violin Sa, Bezier Jaru glides, Schroeder Reverb)
 """
 import hashlib
 import hmac
 import io
 import math
 import os
+import random
 import re
 from functools import lru_cache
 import httpx
@@ -30,6 +30,51 @@ from PIL import Image, ImageDraw, ImageFont
 
 SECRET_KEY = os.getenv("RAGA_LICENSE_SECRET", "dev-secret-change-in-prod").encode("utf-8")
 DEMO_PRO_KEY = "RAGA-DEMO-2026-PROX"
+
+GITA_CHAPTER_COUNTS = {
+    1: 47, 2: 72, 3: 43, 4: 42, 5: 29, 6: 47,
+    7: 30, 8: 28, 9: 34, 10: 42, 11: 55, 12: 20,
+    13: 35, 14: 27, 15: 20, 16: 24, 17: 28, 18: 78,
+}
+
+CURATED_SACRED_VERSES = [
+    {
+        "source": "Ṛgveda 1.1.1 (Agni Sūkta — Accented Saṁhitā)",
+        "devanagari": "अ॒ग्निमी॑ळे पु॒रोहि॑तं य॒ज्ञस्य॑ दे॒वमृ॒त्विज॑म् । होता॑रं रत्न॒धात॑मम् ॥",
+        "iast": "Agnim īḷe purohitaṁ yajñasya devam ṛtvijam | Hotāraṁ ratnadhātamam ||",
+        "translation": "I praise Agni, the household priest, the divine minister of the sacrifice, the invoker who bestows supreme treasure.",
+    },
+    {
+        "source": "Ṛgveda 10.129.1 (Nāsadīya Sūkta — Accented Saṁhitā)",
+        "devanagari": "नास॑दासी॒न्नो सदा॑सीत्त॒दानीं॒ नासी॒द्रजो॒ नो व्यो॑मा प॒रो यत् ।",
+        "iast": "Nāsad āsīn no sad āsīt tadānīṁ nāsīd rajo no vyomā paro yat |",
+        "translation": "Then was not non-existent nor existent: there was no realm of air, no sky beyond it.",
+    },
+    {
+        "source": "Ṛgveda 3.62.10 (Gāyatrī Mantra — Accented Saṁhitā)",
+        "devanagari": "तत्स॑वि॒तुर्वरे॑ण्यं॒ भर्गो॑ दे॒वस्य॑ धीमहि । धियो॒ यो नः॑ प्रचो॒दया॑त् ॥",
+        "iast": "Tat savitur vareṇyaṁ bhargo devasya dhīmahi | Dhiyo yo naḥ pracodayāt ||",
+        "translation": "We meditate upon the supreme radiant splendor of the divine Solar Creator; may He illuminate our intellect.",
+    },
+    {
+        "source": "Ṛgveda 1.89.1 (Śānti Mantra — Accented Saṁhitā)",
+        "devanagari": "आ नो॑ भ॒द्राः क्रत॑वो यन्तु वि॒श्वतोऽद॑ब्धासो॒ अप॑रीतास उ॒द्भिदः॑ ।",
+        "iast": "Ā no bhadrāḥ kratavo yantu viśvato 'dabdhāso aparītāsa udbhidaḥ |",
+        "translation": "May noble, auspicious thoughts come to us from every direction of the cosmos, unhindered and triumphant.",
+    },
+    {
+        "source": "Bhagavad Gītā 2.47 (Sāṅkhya Yoga)",
+        "devanagari": "कर्मण्येवाधिकारस्ते मा फलेषु कदाचन । मा कर्मफलहेतुर्भूर्मा ते सङ्गोऽस्त्वकर्मणि ॥",
+        "iast": "Karmaṇy evādhikāras te mā phaleṣu kadācana | Mā karmaphalahetur bhūr mā te saṅgo 'stv akarmaṇi ||",
+        "translation": "Your right is to perform your duty alone, never to its fruits; let not the fruit of action be your motive, nor cling to inaction.",
+    },
+    {
+        "source": "Īśāvāsya Upaniṣad 1.1 (Accented Śukla Yajurveda)",
+        "devanagari": "ई॒शा वा॒स्यमि॒दं सर्वं॒ यत्किञ्च॒ जग॑त्यां॒ जग॑त् । तेन॑ त्य॒क्तेन॑ भुञ्जीथा॒ मा गृधः॒ कस्य॑स्वि॒द्धन॑म् ॥",
+        "iast": "Īśā vāsyam idaṁ sarvaṁ yat kiñca jagatyāṁ jagat | Tena tyaktena bhuñjīthā mā gṛdhaḥ kasya svid dhanam ||",
+        "translation": "All this—whatever moves in this moving universe—is enveloped by the Supreme Lord. Enjoy through renunciation; covet not another's wealth.",
+    },
+]
 
 ROMAN_MAP = [
     ("kh", 2, "Ka-varga"), ("gh", 4, "Ka-varga"), ("ch", 6, "Ka-varga"), ("jh", 8, "Ka-varga"),
@@ -110,167 +155,228 @@ DIGIT_CONSONANT_CHOICES = {
     "0": [{"devanagari": "ञ", "iast": "ña", "varga": "Ka-varga"}, {"devanagari": "न", "iast": "na", "varga": "Ṭa-varga"}],
 }
 
-# POS- & Vibhakti-Tagged Sanskrit Morphological Lexicon + Classical Sutras
-# POS tags: Nom (Nominative Subject), Acc (Accusative Object), Adj (Predicate Adjective),
-#           Verb (3sg Finite Tinanta Verb), Ind (Indeclinable / Avyaya), Sutra (Complete Canonical Phrase)
+# Expanded Vowel-Initial + POS-Tagged Sanskrit Lexicon for Poetic & Rhetorical Verses
 SANSKRIT_MORPHOLOGICAL_LEXICON = [
-    # Canonical Complete Sutras / Vedic & Upanishadic Phrases
+    # Canonical Complete Sutras & Rhetorical Verses
+    {"dev": "धीः सुधीः कः नु अपि नः अरिः", "pos": "Sutra", "gloss": "O Wisdom! When one is wise, who indeed can ever be our enemy?"},
     {"dev": "अहं ब्रह्मास्मि", "pos": "Sutra", "gloss": "I am the Infinite Reality (Bṛhadāraṇyaka Up. 1.4.10)"},
     {"dev": "तत्त्वमसि", "pos": "Sutra", "gloss": "Thou art That (Chāndogya Up. 6.8.7)"},
     {"dev": "सत्यमेव जयते", "pos": "Sutra", "gloss": "Truth alone triumphs (Muṇḍaka Up. 3.1.6)"},
-    {"dev": "शिवोहमहम्", "pos": "Sutra", "gloss": "I am pure auspicious consciousness (Nirvāṇa Ṣaṭkam)"},
     {"dev": "योगः कर्मसु कौशलम्", "pos": "Sutra", "gloss": "Yoga is excellence in action (Bhagavad Gītā 2.50)"},
     {"dev": "रसो वै सः", "pos": "Sutra", "gloss": "Verily, That Reality is Supreme Bliss (Taittirīya Up. 2.7)"},
     {"dev": "प्रज्ञानं ब्रह्म", "pos": "Sutra", "gloss": "Pure consciousness is Brahman (Aitareya Up. 3.3)"},
-    {"dev": "शान्तिः शान्तिः शान्तिः", "pos": "Sutra", "gloss": "Peace in body, mind, and cosmos (Upaniṣadic Śānti)"},
 
-    # 1-Consonant Morphological Words (Nom, Acc, Adj, Ind)
-    {"dev": "सः", "pos": "Nom", "gloss": "He / That Supreme Being"},
-    {"dev": "कः", "pos": "Nom", "gloss": "Prajāpati / Who"},
-    {"dev": "गौः", "pos": "Nom", "gloss": "Sacred speech / Light"},
-    {"dev": "धीः", "pos": "Nom", "gloss": "Meditative wisdom"},
-    {"dev": "श्रीः", "pos": "Nom", "gloss": "Auspicious grace"},
-    {"dev": "भूः", "pos": "Nom", "gloss": "Earth / Existence"},
-    {"dev": "खम्", "pos": "Acc", "gloss": "Infinite ether"},
-    {"dev": "यत्", "pos": "Acc", "gloss": "That which / Truth"},
-    {"dev": "नः", "pos": "Acc", "gloss": "Unto us"},
+    # 1-Consonant Vowel-Initial & Core Words (Unlocks natural poetry for single digits!)
+    {"dev": "धीः", "pos": "Voc", "gloss": "O Wisdom!"},
+    {"dev": "श्रीः", "pos": "Voc", "gloss": "O Auspicious Grace!"},
+    {"dev": "भूः", "pos": "Voc", "gloss": "O Mother Earth!"},
+    {"dev": "गौः", "pos": "Nom", "gloss": "sacred speech"},
+    {"dev": "सः", "pos": "Nom", "gloss": "He"},
+    {"dev": "कः", "pos": "Int", "gloss": "who"},
+    {"dev": "किम्", "pos": "Int", "gloss": "what"},
+    {"dev": "नु", "pos": "Part", "gloss": "indeed"},
+    {"dev": "नः", "pos": "Pron", "gloss": "our"},
+    {"dev": "अपि", "pos": "Part", "gloss": "ever"},
+    {"dev": "अरिः", "pos": "Nom", "gloss": "enemy"},
+    {"dev": "ईशः", "pos": "Nom", "gloss": "the Lord"},
+    {"dev": "उमा", "pos": "Nom", "gloss": "Umā (divine light)"},
+    {"dev": "ऋषिः", "pos": "Nom", "gloss": "the Vedic seer"},
+    {"dev": "ऋतम्", "pos": "Acc", "gloss": "cosmic truth"},
+    {"dev": "इह", "pos": "Ind", "gloss": "here in this world"},
+    {"dev": "एव", "pos": "Part", "gloss": "alone"},
+    {"dev": "खम्", "pos": "Acc", "gloss": "infinite sky"},
+    {"dev": "यत्", "pos": "Acc", "gloss": "eternal truth"},
     {"dev": "च", "pos": "Ind", "gloss": "and"},
-    {"dev": "तु", "pos": "Ind", "gloss": "indeed / yet"},
-    {"dev": "हि", "pos": "Ind", "gloss": "verily / because"},
-    {"dev": "न", "pos": "Ind", "gloss": "not"},
+    {"dev": "तु", "pos": "Ind", "gloss": "yet"},
+    {"dev": "हि", "pos": "Ind", "gloss": "verily"},
+    {"dev": "न", "pos": "Ind", "gloss": "never"},
     {"dev": "मा", "pos": "Ind", "gloss": "do not"},
-    {"dev": "वा", "pos": "Ind", "gloss": "or"},
-    {"dev": "धा", "pos": "Adj", "gloss": "bestowing / holding"},
 
-    # 2-Consonant Nominative Subjects (Nom)
-    {"dev": "रामः", "pos": "Nom", "gloss": "Rāma (embodiment of dharma)"},
-    {"dev": "शिवः", "pos": "Nom", "gloss": "Śiva (pure consciousness)"},
-    {"dev": "हरिः", "pos": "Nom", "gloss": "Hari (remover of sorrow)"},
-    {"dev": "गुरुः", "pos": "Nom", "gloss": "The Guru (dispeller of darkness)"},
-    {"dev": "कविः", "pos": "Nom", "gloss": "The Vedic seer-poet"},
-    {"dev": "रविः", "pos": "Nom", "gloss": "The Sun"},
-    {"dev": "शशी", "pos": "Nom", "gloss": "The Moon"},
-    {"dev": "मुनिः", "pos": "Nom", "gloss": "The silent sage"},
-    {"dev": "ऋषिः", "pos": "Nom", "gloss": "The seer of truth"},
-    {"dev": "देवः", "pos": "Nom", "gloss": "The radiant deity"},
-    {"dev": "वायुः", "pos": "Nom", "gloss": "The cosmic wind"},
-    {"dev": "अग्निः", "pos": "Nom", "gloss": "Sacred fire"},
-    {"dev": "प्राणः", "pos": "Nom", "gloss": "Vital life breath"},
-    {"dev": "नादः", "pos": "Nom", "gloss": "Primordial musical resonance"},
-    {"dev": "वेदः", "pos": "Nom", "gloss": "Sacred wisdom"},
-    {"dev": "योगः", "pos": "Nom", "gloss": "Yoga (union)"},
-    {"dev": "धर्मः", "pos": "Nom", "gloss": "Dharma (cosmic order)"},
-    {"dev": "रागः", "pos": "Nom", "gloss": "Melodic rāga"},
-    {"dev": "स्वरः", "pos": "Nom", "gloss": "Self-luminous musical note"},
-    {"dev": "मनः", "pos": "Nom", "gloss": "The conscious mind"},
-    {"dev": "तपः", "pos": "Nom", "gloss": "Spiritual austerity"},
-    {"dev": "तेजः", "pos": "Nom", "gloss": "Luminous brilliance"},
-    {"dev": "विद्या", "pos": "Nom", "gloss": "Transcendent knowledge"},
-    {"dev": "कृपा", "pos": "Nom", "gloss": "Divine grace"},
-    {"dev": "शान्तिः", "pos": "Nom", "gloss": "Inner peace"},
-    {"dev": "शक्तिः", "pos": "Nom", "gloss": "Sacred energy"},
-    {"dev": "भक्तिः", "pos": "Nom", "gloss": "Devotion"},
-    {"dev": "बुद्धिः", "pos": "Nom", "gloss": "Awakened intellect"},
-    {"dev": "सिद्धिः", "pos": "Nom", "gloss": "Spiritual mastery"},
-
-    # 2-Consonant Accusative Objects (Acc)
-    {"dev": "सत्यम्", "pos": "Acc", "gloss": "eternal truth"},
-    {"dev": "ज्ञानम्", "pos": "Acc", "gloss": "transcendent wisdom"},
-    {"dev": "ध्यानम्", "pos": "Acc", "gloss": "deep meditation"},
+    # 2-Consonant Poetic Nouns, Adjectives & Rhetorical Compounds
+    {"dev": "सुधीः", "pos": "Adj", "gloss": "when one is wise"},
     {"dev": "सुखम्", "pos": "Acc", "gloss": "inner bliss"},
-    {"dev": "प्रेम", "pos": "Acc", "gloss": "unconditional love"},
-    {"dev": "जलम्", "pos": "Acc", "gloss": "pure water"},
-    {"dev": "कर्म", "pos": "Acc", "gloss": "rightful action"},
-    {"dev": "मोक्षम्", "pos": "Acc", "gloss": "liberation"},
-    {"dev": "धर्मम्", "pos": "Acc", "gloss": "righteousness"},
-    {"dev": "योगम्", "pos": "Acc", "gloss": "harmony"},
-    {"dev": "वेदम्", "pos": "Acc", "gloss": "sacred scripture"},
-    {"dev": "नादम्", "pos": "Acc", "gloss": "inner sound"},
-    {"dev": "शान्तिम्", "pos": "Acc", "gloss": "serenity"},
-
-    # 2-Consonant Predicate Adjectives (Adj) & Indeclinables (Ind)
+    {"dev": "सत्यम्", "pos": "Acc", "gloss": "eternal truth"},
+    {"dev": "रामः", "pos": "Nom", "gloss": "Rāma"},
     {"dev": "रम्यः", "pos": "Adj", "gloss": "is delightful"},
     {"dev": "रम्यम्", "pos": "Adj", "gloss": "is harmonious"},
+    {"dev": "अरुणः", "pos": "Nom", "gloss": "the radiant dawn"},
+    {"dev": "अमरः", "pos": "Adj", "gloss": "is immortal"},
+    {"dev": "अमलः", "pos": "Adj", "gloss": "is spotless"},
+    {"dev": "अभयः", "pos": "Adj", "gloss": "is fearless"},
     {"dev": "तपकः", "pos": "Adj", "gloss": "is radiant"},
+    {"dev": "शिवः", "pos": "Nom", "gloss": "Śiva"},
+    {"dev": "हरिः", "pos": "Nom", "gloss": "Hari"},
+    {"dev": "गुरुः", "pos": "Nom", "gloss": "the Guru"},
+    {"dev": "कविः", "pos": "Nom", "gloss": "the poet-seer"},
+    {"dev": "रविः", "pos": "Nom", "gloss": "the Sun"},
+    {"dev": "शशी", "pos": "Nom", "gloss": "the Moon"},
+    {"dev": "मुनिः", "pos": "Nom", "gloss": "the silent sage"},
+    {"dev": "देवः", "pos": "Nom", "gloss": "the radiant deity"},
+    {"dev": "वायुः", "pos": "Nom", "gloss": "the cosmic wind"},
+    {"dev": "अग्निः", "pos": "Nom", "gloss": "sacred fire"},
+    {"dev": "प्राणः", "pos": "Nom", "gloss": "vital breath"},
+    {"dev": "नादः", "pos": "Nom", "gloss": "primordial resonance"},
+    {"dev": "वेदः", "pos": "Nom", "gloss": "sacred wisdom"},
+    {"dev": "योगः", "pos": "Nom", "gloss": "union"},
+    {"dev": "धर्मः", "pos": "Nom", "gloss": "dharma"},
+    {"dev": "रागः", "pos": "Nom", "gloss": "melodic rāga"},
+    {"dev": "स्वरः", "pos": "Nom", "gloss": "luminous note"},
+    {"dev": "मनः", "pos": "Nom", "gloss": "the mind"},
+    {"dev": "तपः", "pos": "Nom", "gloss": "austerity"},
+    {"dev": "तेजः", "pos": "Nom", "gloss": "brilliance"},
+    {"dev": "विद्या", "pos": "Nom", "gloss": "wisdom"},
+    {"dev": "कृपा", "pos": "Nom", "gloss": "grace"},
+    {"dev": "शान्तिः", "pos": "Nom", "gloss": "peace"},
+    {"dev": "शक्तिः", "pos": "Nom", "gloss": "sacred energy"},
+    {"dev": "भक्तिः", "pos": "Nom", "gloss": "devotion"},
+    {"dev": "बुद्धिः", "pos": "Nom", "gloss": "awakened intellect"},
+    {"dev": "सिद्धिः", "pos": "Nom", "gloss": "mastery"},
+    {"dev": "ज्ञानम्", "pos": "Acc", "gloss": "transcendent knowledge"},
+    {"dev": "ध्यानम्", "pos": "Acc", "gloss": "deep meditation"},
+    {"dev": "प्रेम", "pos": "Acc", "gloss": "unconditional love"},
+    {"dev": "मोक्षम्", "pos": "Acc", "gloss": "liberation"},
     {"dev": "नित्यः", "pos": "Adj", "gloss": "is eternal"},
-    {"dev": "नित्यम्", "pos": "Adj", "gloss": "evermore"},
     {"dev": "शुद्धः", "pos": "Adj", "gloss": "is pure"},
     {"dev": "धीरः", "pos": "Adj", "gloss": "is steadfast"},
     {"dev": "वीरः", "pos": "Adj", "gloss": "is heroic"},
-    {"dev": "पूर्णः", "pos": "Adj", "gloss": "is complete"},
     {"dev": "धन्यः", "pos": "Adj", "gloss": "is blessed"},
-    {"dev": "किल", "pos": "Ind", "gloss": "indeed"},
+    {"dev": "किल", "pos": "Part", "gloss": "indeed"},
     {"dev": "सदा", "pos": "Ind", "gloss": "always"},
-    {"dev": "तथा", "pos": "Ind", "gloss": "thus / so"},
-    {"dev": "यथा", "pos": "Ind", "gloss": "as / just as"},
-    {"dev": "इह", "pos": "Ind", "gloss": "here"},
-    {"dev": "अपि", "pos": "Ind", "gloss": "also / even"},
-    {"dev": "एव", "pos": "Ind", "gloss": "alone / truly"},
+    {"dev": "तथा", "pos": "Ind", "gloss": "thus"},
+    {"dev": "यथा", "pos": "Ind", "gloss": "just as"},
 
-    # 3-Consonant Finite Tinanta Verbs (Verb - 3rd Person Singular Present)
-    {"dev": "यजति", "pos": "Verb", "gloss": "worships / offers"},
-    {"dev": "नयति", "pos": "Verb", "gloss": "guides / leads"},
-    {"dev": "वदति", "pos": "Verb", "gloss": "speaks / proclaims"},
-    {"dev": "पठति", "pos": "Verb", "gloss": "recites / studies"},
-    {"dev": "भजति", "pos": "Verb", "gloss": "adores / serves"},
-    {"dev": "जयति", "pos": "Verb", "gloss": "triumphs / excels"},
+    # 3-Consonant Finite Verbs & Poetic Epithets
+    {"dev": "यजति", "pos": "Verb", "gloss": "worships"},
+    {"dev": "नयति", "pos": "Verb", "gloss": "guides"},
+    {"dev": "वदति", "pos": "Verb", "gloss": "proclaims"},
+    {"dev": "पठति", "pos": "Verb", "gloss": "recites"},
+    {"dev": "भजति", "pos": "Verb", "gloss": "adores"},
+    {"dev": "जयति", "pos": "Verb", "gloss": "triumphs"},
     {"dev": "रमति", "pos": "Verb", "gloss": "rejoices"},
-    {"dev": "तपति", "pos": "Verb", "gloss": "shines / illuminates"},
+    {"dev": "तपति", "pos": "Verb", "gloss": "illuminates"},
     {"dev": "ददाति", "pos": "Verb", "gloss": "bestows"},
-    {"dev": "भवति", "pos": "Verb", "gloss": "becomes / exists"},
-    {"dev": "चरति", "pos": "Verb", "gloss": "moves / practices"},
-    {"dev": "हरति", "pos": "Verb", "gloss": "removes sorrow"},
-    {"dev": "लभते", "pos": "Verb", "gloss": "attains"},
-    {"dev": "रमते", "pos": "Verb", "gloss": "delights in"},
-    {"dev": "राजते", "pos": "Verb", "gloss": "shines resplendently"},
-
-    # 3-Consonant Nominatives & Objects
-    {"dev": "आनन्दः", "pos": "Nom", "gloss": "Supreme bliss"},
-    {"dev": "प्रकाशः", "pos": "Nom", "gloss": "Illuminating light"},
-    {"dev": "शङ्करः", "pos": "Nom", "gloss": "Śaṅkara (bestower of peace)"},
-    {"dev": "माधवः", "pos": "Nom", "gloss": "Mādhava (Lord of sweetness)"},
-    {"dev": "केशवः", "pos": "Nom", "gloss": "Keśava (radiant one)"},
-    {"dev": "गोविन्दः", "pos": "Nom", "gloss": "Govinda (protector of light)"},
-    {"dev": "ईश्वरः", "pos": "Nom", "gloss": "The Cosmic Sovereign"},
-    {"dev": "गायत्री", "pos": "Nom", "gloss": "Gāyatrī (illuminating hymn)"},
-    {"dev": "सरस्वती", "pos": "Nom", "gloss": "Sarasvatī (goddess of wisdom)"},
+    {"dev": "भवति", "pos": "Verb", "gloss": "becomes"},
+    {"dev": "हरति", "pos": "Verb", "gloss": "dispels sorrow"},
+    {"dev": "आनन्दः", "pos": "Nom", "gloss": "supreme bliss"},
+    {"dev": "प्रकाशः", "pos": "Nom", "gloss": "illuminating light"},
+    {"dev": "शङ्करः", "pos": "Nom", "gloss": "Śaṅkara"},
+    {"dev": "माधवः", "pos": "Nom", "gloss": "Mādhava"},
+    {"dev": "केशवः", "pos": "Nom", "gloss": "Keśava"},
+    {"dev": "गोविन्दः", "pos": "Nom", "gloss": "Govinda"},
+    {"dev": "ईश्वरः", "pos": "Nom", "gloss": "the Cosmic Sovereign"},
+    {"dev": "गायत्री", "pos": "Nom", "gloss": "Gāyatrī"},
+    {"dev": "सरस्वती", "pos": "Nom", "gloss": "Sarasvatī"},
     {"dev": "अमृतम्", "pos": "Acc", "gloss": "nectar of immortality"},
     {"dev": "कल्याणम्", "pos": "Acc", "gloss": "auspicious well-being"},
-    {"dev": "हृदयम्", "pos": "Acc", "gloss": "spiritual heart"},
-    {"dev": "कमलम्", "pos": "Acc", "gloss": "sacred lotus"},
-    {"dev": "अभयम्", "pos": "Acc", "gloss": "fearlessness"},
-    {"dev": "अक्षरम्", "pos": "Acc", "gloss": "imperishable syllable"},
-    {"dev": "सुन्दरम्", "pos": "Adj", "gloss": "is sublime"},
-    {"dev": "मधुरम्", "pos": "Adj", "gloss": "is melodious"},
-    {"dev": "विमलम्", "pos": "Adj", "gloss": "is spotless"},
+    {"dev": "अक्षरम्", "pos": "Acc", "gloss": "imperishable truth"},
 ]
 
-# Karaka Grammatical Transition Weights (Higher = More Natural Sanskrit Syntax)
-KARAKA_TRANSITIONS = {
-    ("START", "Sutra"): 10.0,
-    ("START", "Nom"): 6.0,
-    ("START", "Adj"): 4.5,
-    ("START", "Acc"): 4.0,
-    ("START", "Ind"): 3.0,
-    ("Nom", "Acc"): 6.5,
-    ("Nom", "Adj"): 6.5,
-    ("Nom", "Verb"): 6.0,
-    ("Nom", "Ind"): 4.0,
-    ("Adj", "Nom"): 6.0,
-    ("Adj", "Ind"): 5.5,
-    ("Adj", "Verb"): 4.5,
-    ("Acc", "Verb"): 7.5,
-    ("Acc", "Ind"): 4.5,
-    ("Acc", "Nom"): 4.0,
-    ("Verb", "Ind"): 5.5,
-    ("Verb", "Acc"): 4.0,
-    ("Verb", "Nom"): 3.5,
-    ("Ind", "Nom"): 5.0,
-    ("Ind", "Adj"): 5.0,
-    ("Ind", "Verb"): 5.0,
-    ("Ind", "Acc"): 4.5,
-    ("Ind", "Ind"): 2.0,
+# Rhetorical & Poetic Alankara Transition Weights
+RHETORICAL_TRANSITIONS = {
+    ("START", "Sutra"): 12.0,
+    ("START", "Voc"): 8.5,
+    ("START", "Nom"): 6.5,
+    ("START", "Adj"): 5.5,
+    ("Voc", "Adj"): 8.5,
+    ("Voc", "Nom"): 7.5,
+    ("Voc", "Int"): 7.0,
+    ("Adj", "Int"): 8.5,
+    ("Adj", "Nom"): 6.5,
+    ("Adj", "Part"): 6.0,
+    ("Nom", "Int"): 7.5,
+    ("Nom", "Acc"): 6.8,
+    ("Nom", "Adj"): 6.8,
+    ("Nom", "Verb"): 6.5,
+    ("Nom", "Part"): 5.5,
+    ("Int", "Part"): 9.0,
+    ("Int", "Pron"): 8.0,
+    ("Int", "Nom"): 6.5,
+    ("Part", "Part"): 8.0,
+    ("Part", "Pron"): 8.5,
+    ("Part", "Nom"): 7.5,
+    ("Part", "Adj"): 6.5,
+    ("Part", "Verb"): 6.0,
+    ("Pron", "Nom"): 9.0,
+    ("Pron", "Acc"): 7.5,
+    ("Pron", "Verb"): 7.0,
+    ("Acc", "Verb"): 8.0,
+    ("Acc", "Part"): 5.5,
+    ("Verb", "Part"): 6.0,
+    ("Verb", "Ind"): 5.0,
+    ("Ind", "Nom"): 5.5,
+    ("Ind", "Adj"): 5.5,
+    ("Ind", "Verb"): 5.5,
 }
+
+
+@lru_cache(maxsize=1)
+def _fetch_rigveda_bank_cached() -> dict:
+    """Downloads and caches the open-source accented Rigveda Samhita JSON."""
+    try:
+        url = "https://deeplearningforsanskrit.github.io/rigveda-samhita/rigveda.json"
+        with httpx.Client(timeout=6.0, headers={"User-Agent": "KatapayadiRagaEngine/2.8"}) as client:
+            resp = client.get(url)
+            if resp.status_code == 200:
+                data = resp.json()
+                if isinstance(data, dict) and len(data) > 100:
+                    return data
+    except Exception:
+        pass
+    return {}
+
+
+def fetch_random_sacred_verse(corpus: str = "any") -> dict:
+    """
+    Fetches a single random verse from free open Sanskrit APIs:
+    - 'rigveda': Accented Rigveda Samhita JSON (with Udatta/Anudatta marks)
+    - 'gita': Bhagavad Gita JSON API (vedicscriptures.github.io)
+    - 'any': Randomly chooses between Rigveda, Bhagavad Gita, and Upanishadic bank
+    """
+    choice = corpus if corpus in ("rigveda", "gita", "curated") else random.choice(["rigveda", "gita", "rigveda"])
+
+    if choice == "gita":
+        try:
+            ch = random.randint(1, 18)
+            sl = random.randint(1, GITA_CHAPTER_COUNTS[ch])
+            url = f"https://vedicscriptures.github.io/bhagavad-gita/{ch}/{sl}/"
+            with httpx.Client(timeout=4.5, headers={"User-Agent": "KatapayadiRagaEngine/2.8"}) as client:
+                resp = client.get(url)
+                if resp.status_code == 200:
+                    payload = resp.json()
+                    slok = (payload.get("slok") or "").strip()
+                    translit = (payload.get("transliteration") or "").strip()
+                    eng = ""
+                    for author_key in ("siva", "purohit", "chinmay", "gambir", "prabhupada"):
+                        block = payload.get(author_key)
+                        if isinstance(block, dict) and block.get("et"):
+                            eng = block["et"].strip()
+                            break
+                    if slok:
+                        return {
+                            "source": f"Bhagavad Gītā {ch}.{sl}",
+                            "devanagari": slok,
+                            "iast": translit or transliterate(slok, sanscript.DEVANAGARI, sanscript.IAST),
+                            "translation": eng or "Sacred verse from the Śrīmad Bhagavad Gītā.",
+                        }
+        except Exception:
+            pass
+
+    if choice == "rigveda":
+        rv_bank = _fetch_rigveda_bank_cached()
+        if rv_bank:
+            rik_key = random.choice(list(rv_bank.keys()))
+            entry = rv_bank[rik_key]
+            samhita_text = entry.get("samhita") if isinstance(entry, dict) else str(entry)
+            if samhita_text:
+                clean_dev = samhita_text.strip()
+                return {
+                    "source": f"Ṛgveda Saṁhitā {rik_key} (Accented)",
+                    "devanagari": clean_dev,
+                    "iast": transliterate(clean_dev, sanscript.DEVANAGARI, sanscript.IAST),
+                    "translation": f"Accented Vedic mantra ({rik_key}) with Udātta (॑) and Anudātta (॒) svara marks.",
+                }
+
+    return random.choice(CURATED_SACRED_VERSES)
 
 
 def get_indic_varga(ch: str) -> str:
@@ -445,10 +551,6 @@ def decode_katapayadi(user_input: str):
 
 @lru_cache(maxsize=1)
 def _build_morphological_lexicon_index() -> dict:
-    """
-    Indexes SANSKRIT_MORPHOLOGICAL_LEXICON by exact forward consonant digits and enriches
-    every entry with canonical indic-transliteration IAST.
-    """
     index = {}
     for entry in SANSKRIT_MORPHOLOGICAL_LEXICON:
         tokens = decompose_katapayadi_tokens(entry["dev"])
@@ -468,12 +570,9 @@ def _build_morphological_lexicon_index() -> dict:
 
 @lru_cache(maxsize=128)
 def _verify_sanskrit_with_inria(dev_sentence: str) -> dict:
-    """
-    Queries the open-source Inria Sanskrit Heritage Reader API (sanskrit.inria.fr)
-    to validate morphological segmentation of the generated Sanskrit sentence.
-    """
     try:
-        velthuis = transliterate(dev_sentence, sanscript.DEVANAGARI, sanscript.VELTHUIS)
+        clean_text = re.sub(r"[?।॥]", "", dev_sentence).strip()
+        velthuis = transliterate(clean_text, sanscript.DEVANAGARI, sanscript.VELTHUIS)
         url = "https://sanskrit.inria.fr/cgi-bin/SKT/sktreader"
         params = {"lex": "SH", "cache": "t", "st": "t", "us": "f", "cp": "t", "text": velthuis, "t": "VH"}
         with httpx.Client(timeout=3.5, headers={"User-Agent": "KatapayadiRagaEngine/2.8"}) as client:
@@ -482,41 +581,78 @@ def _verify_sanskrit_with_inria(dev_sentence: str) -> dict:
                 return {"verified": True, "source": "Inria Sanskrit Heritage Verified ✓"}
     except Exception:
         pass
-    return {"verified": False, "source": "Pāṇinian Kāraka Syntax"}
+    return {"verified": False, "source": "Pāṇinian Alaṅkāra Rhetoric"}
 
 
-def _beam_search_sanskrit_sentences(forward_str: str, lex_index: dict, beam_width: int = 8) -> list:
+def _format_poetic_rhetoric(words: list) -> dict:
     """
-    Dynamic programming beam search over forward consonant digits that maximizes
-    Karaka grammatical transition scores (Nom + Acc + Verb / Nom + Adj + Ind).
+    Formats a sequence of POS-tagged Sanskrit lemmas into a rhetorical/poetic
+    Sanskrit verse with idiomatic English translation and Alankara classification.
     """
+    if len(words) == 1 and words[0]["pos"] == "Sutra":
+        dev = words[0]["dev"]
+        if any(w in dev for w in ("कः", "किम्")):
+            dev += "?"
+        return {
+            "devanagari": dev,
+            "iast": words[0]["iast"],
+            "pos_breakdown": f"{words[0]['iast']} [Praśna-Alaṅkāra / Sūtra]",
+            "meaning": words[0]["gloss"],
+            "type": "Rhetorical Sanskrit Verse",
+        }
+
+    has_interrogative = any(w["pos"] == "Int" for w in words)
+    dev_sentence = " ".join(w["dev"] for w in words) + ("?" if has_interrogative else " ।")
+    iast_sentence = " ".join(w["iast"] for w in words) + ("?" if has_interrogative else "")
+    pos_breakdown = " + ".join(f"{w['iast']} [{w['pos']}]" for w in words)
+
+    raw_glosses = [w["gloss"] for w in words]
+    if has_interrogative:
+        english = " ".join(raw_glosses)
+        english = english[0].upper() + english[1:] + "?"
+        alankara = "Praśna-Alaṅkāra (Rhetorical Question)"
+    elif any(w["pos"] == "Voc" for w in words):
+        english = " ".join(raw_glosses)
+        english = english[0].upper() + english[1:] + "!"
+        alankara = "Sambodhana-Stuti (Poetic Invocation)"
+    else:
+        english = " ".join(raw_glosses)
+        english = english[0].upper() + english[1:] + "."
+        alankara = "Subhāṣita Maxim (Poetic Verse)"
+
+    return {
+        "devanagari": dev_sentence,
+        "iast": iast_sentence,
+        "pos_breakdown": pos_breakdown,
+        "meaning": english,
+        "type": alankara,
+    }
+
+
+def _beam_search_sanskrit_sentences(forward_str: str, lex_index: dict, beam_width: int = 10) -> list:
     n = len(forward_str)
-    # dp[i] holds list of (score, words_list) reaching index i
     dp = [[] for _ in range(n + 1)]
     dp[0] = [(0.0, [])]
 
     for i in range(n):
         if not dp[i]:
             continue
-        # Prune beam at position i
         dp[i].sort(key=lambda x: x[0], reverse=True)
         dp[i] = dp[i][:beam_width]
 
         for current_score, word_seq in dp[i]:
             prev_pos = word_seq[-1]["pos"] if word_seq else "START"
-            max_span = min(12, n - i)
+            max_span = min(14, n - i)
             matched_any = False
 
             for span in range(max_span, 0, -1):
                 chunk = forward_str[i:i + span]
                 if chunk in lex_index:
                     matched_any = True
-                    for candidate in lex_index[chunk][:4]:
-                        trans_score = KARAKA_TRANSITIONS.get((prev_pos, candidate["pos"]), 2.5)
-                        # Bonus for multi-consonant words over bare 1-consonant particles
-                        length_bonus = len(chunk) * 1.4
-                        # Slight penalty for repeating the exact same lemma consecutively
-                        repeat_penalty = -3.0 if (word_seq and word_seq[-1]["dev"] == candidate["dev"]) else 0.0
+                    for candidate in lex_index[chunk][:5]:
+                        trans_score = RHETORICAL_TRANSITIONS.get((prev_pos, candidate["pos"]), 2.5)
+                        length_bonus = len(chunk) * 1.6
+                        repeat_penalty = -4.0 if (word_seq and word_seq[-1]["dev"] == candidate["dev"]) else 0.0
                         new_score = current_score + trans_score + length_bonus + repeat_penalty
                         dp[i + span].append((new_score, word_seq + [candidate]))
 
@@ -526,7 +662,7 @@ def _beam_search_sanskrit_sentences(forward_str: str, lex_index: dict, beam_widt
                 fallback = {
                     "dev": choices[0]["devanagari"],
                     "iast": choices[0]["iast"],
-                    "pos": "Ind",
+                    "pos": "Part",
                     "gloss": f"syllable ({d})",
                     "digits": d,
                 }
@@ -538,12 +674,7 @@ def _beam_search_sanskrit_sentences(forward_str: str, lex_index: dict, beam_widt
 
 
 def generate_reverse_katapayadi(target_number: str) -> dict:
-    """
-    Part B.4: Syntactic & Corpus-Verified Reverse Katapayadi Generator.
-    Converts target numbers into grammatically structured Sanskrit sentences
-    using Karaka beam search, indic-transliteration, and Inria Heritage verification.
-    """
-    digits = re.sub(r"\D", "", str(target_number or "")) or "111652"
+    digits = re.sub(r"\D", "", str(target_number or "")) or "20101979"
     val = int(digits)
     raga_num = ((val - 1) % 72) + 1
     raga = get_raga_details(raga_num)
@@ -552,39 +683,28 @@ def generate_reverse_katapayadi(target_number: str) -> dict:
     forward_digits = list(forward_str)
     lex_index = _build_morphological_lexicon_index()
 
-    candidate_sequences = _beam_search_sanskrit_sentences(forward_str, lex_index, beam_width=10)
+    candidate_sequences = _beam_search_sanskrit_sentences(forward_str, lex_index, beam_width=12)
     meaningful_sentences = []
 
     for idx, words in enumerate(candidate_sequences):
-        dev_sentence = " ".join(w["dev"] for w in words)
-        if any(s["devanagari"] == dev_sentence for s in meaningful_sentences):
+        formatted = _format_poetic_rhetoric(words)
+        if any(s["devanagari"] == formatted["devanagari"] for s in meaningful_sentences):
             continue
 
-        iast_sentence = " ".join(w["iast"] for w in words)
-        pos_breakdown = " + ".join(f"{w['iast']} [{w['pos']}]" for w in words)
-        english_translation = " ".join(w["gloss"] for w in words)
-        english_translation = english_translation[0].upper() + english_translation[1:] if english_translation else ""
-
         inria_status = (
-            _verify_sanskrit_with_inria(dev_sentence)
+            _verify_sanskrit_with_inria(formatted["devanagari"])
             if idx == 0
-            else {"verified": False, "source": "Pāṇinian Kāraka Syntax"}
-        )
-
-        sentence_type = (
-            "Canonical Sūtra"
-            if len(words) == 1 and words[0]["pos"] == "Sutra"
-            else ("Sanskrit Sentence" if len(words) >= 3 else ("Sanskrit Phrase" if len(words) == 2 else "Sanskrit Lemma"))
+            else {"verified": False, "source": "Pāṇinian Alaṅkāra Rhetoric"}
         )
 
         meaningful_sentences.append({
-            "devanagari": dev_sentence,
-            "iast": iast_sentence,
-            "pos_breakdown": pos_breakdown,
-            "meaning": english_translation,
+            "devanagari": formatted["devanagari"],
+            "iast": formatted["iast"],
+            "pos_breakdown": formatted["pos_breakdown"],
+            "meaning": formatted["meaning"],
             "verification": inria_status["source"],
             "digit_match": forward_str,
-            "type": sentence_type,
+            "type": formatted["type"],
         })
 
     if val == raga_num:
@@ -895,42 +1015,35 @@ def _render_tanpura(t: np.ndarray, sr: int, base_hz: float) -> np.ndarray:
     return (drone / peak) * 0.21 if peak > 0 else drone
 
 
-def _render_violin_pedal_sa(t: np.ndarray, sr: int, base_hz: float, gain_scale: float = 0.24):
-    cycle_phase = (0.1 * t) % 1.0
-    breath_curve = np.where(
-        cycle_phase < 0.4,
-        0.5 - 0.5 * np.cos(np.pi * (cycle_phase / 0.4)),
-        0.5 + 0.5 * np.cos(np.pi * ((cycle_phase - 0.4) / 0.6)),
-    )
-    pranayama_swell = 0.28 + 0.72 * (breath_curve ** 1.3)
+def _render_violin_pedal_sa(t: np.ndarray, sr: int, base_hz: float, gain_scale: float = 0.22):
+    """
+    Warm Acoustic String & Tumba Body Pad (Mandra 0.5x Sa + Madhya 1.0x Sa):
+    Eliminates piercing upper-octave sawtooth harmonics and shapes a mellow,
+    melodious 380 Hz wooden resonator bed.
+    """
+    gentle_breath = 0.78 + 0.22 * np.sin(2 * np.pi * 0.08 * t)
 
     voices_L = [
-        (base_hz * 0.5000, 0.4, 0.45),
-        (base_hz * 0.9985, 0.0, 1.00),
-        (base_hz * 1.0014, 1.3, 1.00),
-        (base_hz * 2.0000, 2.5, 0.55),
+        (base_hz * 0.5000, 0.4, 0.55),
+        (base_hz * 0.9988, 0.0, 1.00),
+        (base_hz * 1.0012, 1.3, 0.95),
     ]
     voices_R = [
-        (base_hz * 0.5006, 1.1, 0.45),
-        (base_hz * 1.0016, 0.7, 1.00),
-        (base_hz * 0.9986, 2.0, 1.00),
-        (base_hz * 2.0020, 3.2, 0.55),
+        (base_hz * 0.5004, 1.1, 0.55),
+        (base_hz * 1.0013, 0.7, 1.00),
+        (base_hz * 0.9987, 2.0, 0.95),
     ]
 
     def build_channel(voice_list):
         raw = np.zeros_like(t)
         for freq, phase_offset, weight in voice_list:
-            vib = 1.0 + 0.0025 * np.sin(2 * np.pi * 4.5 * t + phase_offset)
+            vib = 1.0 + 0.0016 * np.sin(2 * np.pi * 3.8 * t + phase_offset)
             phase = 2 * np.pi * np.cumsum(freq * vib) / sr
-            bowed = (
-                0.62 * np.sin(phase)
-                + 0.24 * np.sin(2 * phase)
-                + 0.10 * np.sin(3 * phase)
-                + 0.04 * np.sin(4 * phase)
-            )
-            raw += bowed * weight
-        raw *= pranayama_swell
-        b_lo, a_lo = butter(2, 920 / (0.5 * sr), btype="low")
+            # Warm fundamental sine + soft 2nd harmonic warmth (no harsh odd sawtooth buzz)
+            warm_string = 0.78 * np.sin(phase) + 0.22 * np.sin(2 * phase)
+            raw += warm_string * weight
+        raw *= gentle_breath
+        b_lo, a_lo = butter(2, 380 / (0.5 * sr), btype="low")
         b_hi, a_hi = butter(2, 65 / (0.5 * sr), btype="high")
         filtered = lfilter(b_hi, a_hi, lfilter(b_lo, a_lo, raw))
         fade_len = min(int(2.5 * sr), len(t) // 4)
@@ -1377,14 +1490,14 @@ def synthesize_soundscape(
             total_samples, sr, base_hz, tempo_cfg["beat_sec"], rng, tala_cfg, style=instrument
         )
     elif instrument == "ensemble":
-        vL, vR = _render_violin_pedal_sa(t, sr, base_hz, gain_scale=0.23)
+        vL, vR = _render_violin_pedal_sa(t, sr, base_hz, gain_scale=0.20)
         fL, fR = _render_melodic_voice(total_samples, sr, extended_ratios, base_hz, tempo_cfg, rng, digits, vedic_cfg=vedic_cfg, profile="flute", gain_scale=0.26, pan_center=0.44, spacing_mult=1.35)
         sL, sR = _render_melodic_voice(total_samples, sr, extended_ratios, base_hz, tempo_cfg, rng, digits, vedic_cfg=vedic_cfg, profile="sitar", octave_mult=0.5, gain_scale=0.18, pan_center=0.58, spacing_mult=1.6)
         tL, tR = _render_percussion(total_samples, sr, base_hz, tempo_cfg["beat_sec"], rng, tala_cfg, style="tabla", gain_scale=0.11, soft_orchestral=True)
         melody_L = vL + fL + sL + tL
         melody_R = vR + fR + sR + tR
     elif instrument == "symphony":
-        v_pad_L, v_pad_R = _render_violin_pedal_sa(t, sr, base_hz, gain_scale=0.27)
+        v_pad_L, v_pad_R = _render_violin_pedal_sa(t, sr, base_hz, gain_scale=0.22)
         fL, fR = _render_melodic_voice(total_samples, sr, extended_ratios, base_hz, tempo_cfg, rng, digits, vedic_cfg=vedic_cfg, profile="flute", gain_scale=0.22, pan_center=0.42, spacing_mult=1.45)
         sL, sR = _render_melodic_voice(total_samples, sr, extended_ratios, base_hz, tempo_cfg, rng, digits, vedic_cfg=vedic_cfg, profile="sitar", gain_scale=0.15, pan_center=0.60, spacing_mult=1.8)
         vL, vR = _render_melodic_voice(total_samples, sr, extended_ratios, base_hz, tempo_cfg, rng, digits, vedic_cfg=vedic_cfg, profile="veena", octave_mult=0.5, gain_scale=0.18, pan_center=0.38, spacing_mult=1.65)
