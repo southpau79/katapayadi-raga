@@ -1,4 +1,4 @@
-/* Akṣaranāda — अक्षरनादः | Frontend Engine (v6.10 Synced) */
+/* Akṣaranāda — अक्षरनादः | Frontend Engine (v6.11 Synced — Kāraka-to-SVO English Prose) */
 const API_BASE_URL = "https://katapayadi-api.onrender.com";
 
 const DEFAULT_MANTRA = {
@@ -749,8 +749,8 @@ const SANSKRIT_MORPHOLOGICAL_LEXICON = [
   { dev: "धन्यः", iast: "dhanyaḥ", pos: "Adj", vibhakti: "Nom", sem: "ANIMATE", gloss: "blessed" },
   { dev: "च", iast: "ca", pos: "Conj", vibhakti: "Ind", sem: "ANY", gloss: "and" },
   { dev: "वा", iast: "vā", pos: "Conj", vibhakti: "Ind", sem: "ANY", gloss: "or" },
-  { dev: "अपि", iast: "api", pos: "Part", vibhakti: "Ind", sem: "ANY", gloss: "even / indeed" },
-  { dev: "नु", iast: "nu", pos: "Part", vibhakti: "Ind", sem: "ANY", gloss: "indeed" },
+  { dev: "अपि", iast: "api", pos: "Part", vibhakti: "Ind", sem: "ANY", gloss: "indeed" },
+  { dev: "नु", iast: "nu", pos: "Part", vibhakti: "Ind", sem: "ANY", gloss: "truly" },
   { dev: "एव", iast: "eva", pos: "Part", vibhakti: "Ind", sem: "ANY", gloss: "verily" },
   { dev: "किल", iast: "kila", pos: "Part", vibhakti: "Ind", sem: "ANY", gloss: "indeed" },
   { dev: "सदा", iast: "sadā", pos: "Ind", vibhakti: "Ind", sem: "ANY", gloss: "always" },
@@ -884,6 +884,156 @@ function getLexiconIndex() {
   return LEXICON_INDEX;
 }
 
+function inflectEnglishNegatedVerb(verbGloss, negType) {
+  const v = (verbGloss || "").trim();
+  if (negType === "NegImp") {
+    return `do not ${v}`;
+  }
+  const pastToBase = {
+    "drank": "did not drink",
+    "went": "did not go",
+    "approached": "did not approach",
+    "both approached": "both did not approach"
+  };
+  if (pastToBase[v]) return pastToBase[v];
+  if (v.endsWith("es") && v.length > 3) return `does not ${v.slice(0, -2)}`;
+  if (v.endsWith("s") && !v.endsWith("ss") && v.length > 2) return `does not ${v.slice(0, -1)}`;
+  return `does not ${v}`;
+}
+
+function translateClauseToEnglishSVO(clause, punctLat) {
+  const vocatives = [];
+  const leadConjs = [];
+  const subjects = [];
+  let pendingAdjs = [];
+  const objects = [];
+  const genitives = [];
+  const obliques = [];
+  const adverbs = [];
+  const particles = [];
+  const verbs = [];
+  let negType = null;
+
+  clause.forEach((w, idx) => {
+    const pos = w.pos;
+    const vib = w.vibhakti || pos;
+    const gloss = (w.gloss || "").trim();
+
+    if (pos === "Voc") {
+      vocatives.push(`${gloss}!`);
+    } else if (pos === "Conj") {
+      if (idx === 0) {
+        leadConjs.push(gloss);
+      } else if (subjects.length) {
+        subjects.push(gloss);
+      } else {
+        leadConjs.push(gloss);
+      }
+    } else if (pos === "Adj") {
+      if (subjects.length && !verbs.length && subjects.length === 1) {
+        subjects[subjects.length - 1] = `${gloss} ${subjects[subjects.length - 1]}`;
+      } else {
+        pendingAdjs.push(gloss);
+      }
+    } else if (["Nom", "Int", "Rel"].includes(pos)) {
+      const nounPhrase = pendingAdjs.length ? `${pendingAdjs.join(" ")} ${gloss}` : gloss;
+      pendingAdjs = [];
+      subjects.push(nounPhrase);
+    } else if (pos === "Acc") {
+      const objPhrase = pendingAdjs.length ? `${pendingAdjs.join(" ")} ${gloss}` : gloss;
+      pendingAdjs = [];
+      objects.push(objPhrase);
+    } else if (pos === "Obl") {
+      if (vib === "Gen") {
+        genitives.push(gloss);
+      } else {
+        obliques.push(gloss);
+      }
+    } else if (pos === "Neg" || pos === "NegImp") {
+      negType = pos;
+    } else if (pos === "Verb") {
+      verbs.push(gloss);
+    } else if (pos === "Ind") {
+      adverbs.push(gloss);
+    } else if (pos === "Part") {
+      particles.push(gloss);
+    }
+  });
+
+  if (genitives.length) {
+    const genStr = genitives.join(" ");
+    if (objects.length) {
+      if (genStr === "our") {
+        objects[0] = `our ${objects[0]}`;
+      } else {
+        objects[objects.length - 1] = `${objects[objects.length - 1]} ${genStr}`;
+      }
+    } else if (subjects.length) {
+      if (genStr === "our") {
+        subjects[0] = `our ${subjects[0]}`;
+      } else {
+        subjects[subjects.length - 1] = `${subjects[subjects.length - 1]} ${genStr}`;
+      }
+    } else {
+      obliques.unshift(genStr);
+    }
+  }
+
+  const predAdjs = pendingAdjs;
+  const svoTokens = [];
+  if (vocatives.length) svoTokens.push(...vocatives);
+  if (leadConjs.length) svoTokens.push(...leadConjs);
+  if (particles.length && !verbs.length && subjects.length <= 1) {
+    svoTokens.push(...particles);
+  }
+
+  if (verbs.length) {
+    if (subjects.length) svoTokens.push(...subjects);
+    if (adverbs.length) svoTokens.push(...adverbs);
+    if (particles.length && subjects.length) svoTokens.push(...particles);
+
+    let verbPhrase = verbs.join(" ");
+    if (negType) {
+      verbPhrase = inflectEnglishNegatedVerb(verbPhrase, negType);
+    }
+    svoTokens.push(verbPhrase);
+
+    if (objects.length) svoTokens.push(...objects);
+    if (predAdjs.length) svoTokens.push(...predAdjs);
+    if (obliques.length) svoTokens.push(...obliques);
+  } else {
+    if (subjects.length >= 2) {
+      const subjPart = subjects[0];
+      const predPart = subjects.slice(1).join(" ");
+      const copula = subjPart.includes("and") ? "are" : "is";
+      svoTokens.push(subjPart);
+      if (particles.length) svoTokens.push(...particles);
+      svoTokens.push(copula);
+      if (negType) svoTokens.push("not");
+      svoTokens.push(predPart);
+    } else {
+      if (subjects.length) svoTokens.push(...subjects);
+      if (predAdjs.length) {
+        if (subjects.length) {
+          svoTokens.push("is");
+          if (negType) svoTokens.push("not");
+        }
+        svoTokens.push(...predAdjs);
+      }
+      if (objects.length) svoTokens.push(...objects);
+      if (obliques.length) svoTokens.push(...obliques);
+      if (adverbs.length) svoTokens.push(...adverbs);
+      if (particles.length && subjects.length > 1) svoTokens.push(...particles);
+    }
+  }
+
+  let sentence = svoTokens.filter(Boolean).join(" ").trim();
+  if (!sentence) return "";
+  sentence = sentence[0].toUpperCase() + sentence.slice(1);
+  if (!/[?!.]$/.test(sentence)) sentence += punctLat;
+  return sentence;
+}
+
 function formatValencyAndChandasVerse(words) {
   if (words.length === 1 && words[0].pos === "Sutra") {
     let dev = words[0].dev;
@@ -944,12 +1094,11 @@ function formatValencyAndChandasVerse(words) {
 
     const cDev = clause.map(w => w.dev).join(" ") + punctDev;
     const cIast = clause.map(w => w.iast).join(" ") + punctLat;
-    let cEng = clause.map(w => w.gloss).join(" ");
-    if (cEng) cEng = cEng[0].toUpperCase() + cEng.slice(1) + punctLat;
+    const cEng = translateClauseToEnglishSVO(clause, punctLat);
 
     devParts.push(cDev);
     iastParts.push(cIast);
-    engParts.push(cEng);
+    if (cEng) engParts.push(cEng);
   });
 
   const posBreakdown = words.map(w => `${w.iast} [${w.vibhakti || w.pos}:${w.sem}]`).join(" + ");
@@ -1255,11 +1404,11 @@ function scheduleRemoteReverseFetch(targetStr, currentTopInput) {
         renderReverseSuggestionCards(remoteItems);
         if (statusEl) statusEl.textContent = remoteItems[0].verification || "Inria & Kāraka Lock Verified";
       } else if (statusEl) {
-        statusEl.textContent = "Strict Kartā & Vibhakti Solver Active";
+        statusEl.textContent = "Strict Kartā & SVO Solver Active";
       }
     } catch (err) {
       clearTimeout(timeoutId);
-      if (statusEl) statusEl.textContent = "Local Kartā & Vibhakti Solver Active";
+      if (statusEl) statusEl.textContent = "Local Kartā & SVO Solver Active";
     }
   }, 600);
 }
