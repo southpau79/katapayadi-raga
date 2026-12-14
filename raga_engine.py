@@ -1,14 +1,15 @@
 """
-Katapayadi Sankhya & 72 Melakarta Raga Engine (v6.9.1 - Yogyata, Karaka Valency, Anushtubh Chandas & Sacred Verse API)
+Katapayadi Sankhya & 72 Melakarta Raga Engine (v6.10 - Strict Karta Lock & Vibhakti Case Diversity Edition)
 - Multi-script phonetic parsing (Roman ITRANS/HK, Devanagari, Kannada, Tamil, Telugu, Malayalam)
 - Live Random Sacred Verse Fetcher (Rigveda Samhita with Vedic accents + Bhagavad Gita JSON API + Upanishadic fallback)
 - Vedic Svara (Udatta, Anudatta, Svarita) diacritic parser & Siksha pitch-contour synthesis (zero-weight to Katapayadi)
 - Full Aksara & Varnamala syllable decomposition (active Varga consonants, dropped conjuncts, zero-weight vowels/svaras)
 - Paninian & Chandas Reverse Katapayadi Verse Composer (Preserving Exact Digits):
-  1. Yogyata (Ontological classes: ANIMATE, ABSTRACT, ELEMENT_LOC, SPEECH + Verb selectional restrictions + PMI collocations)
-  2. Valency-Driven Akanksha & Sannidhi (Transitive/Intransitive/Copular closure, Yat<->Tat correlative lock, pre-verbal na/ma)
-  3. Anushtubh (Sloka) 8-syllable Pada Meter Scorer (Pathya L-G-G odd pada / L-G-L even pada cadence)
-  4. Global anti-repetition frequency decay + indic-transliteration + Inria Sanskrit Heritage verification
+  1. Strict Karta (Nominative) State Lock: tracks karta_count & karta_number (sg/du), blocking unjoined nominatives
+  2. Vibhakti Case Diversity & Oblique Cases (Nom, Acc, Inst, Gen, Loc): penalizes >50% same-case clauses
+  3. Yogyata (Ontological classes: ANIMATE, ABSTRACT, ELEMENT_LOC, SPEECH + Verb selectional restrictions + PMI collocations)
+  4. Anushtubh (Sloka) 8-syllable Pada Meter Scorer (Pathya L-G-G odd pada / L-G-L even pada cadence)
+  5. Global anti-repetition frequency decay + indic-transliteration + Inria Sanskrit Heritage verification
 - 72-Melakarta derivation & Personal Sonic Shruti octave-folding (R * 2^12 -> Mandra Sa)
 - Thread-safe high-precision mpmath mathematical constant & sequence identification
 - Warm Acoustic Carnatic DSP (Continuous Violin Sa sustain, Nadaswaram bore formant, Schroeder Reverb)
@@ -157,144 +158,169 @@ DIGIT_CONSONANT_CHOICES = {
     "0": [{"devanagari": "ञ", "iast": "ña", "varga": "Ka-varga"}, {"devanagari": "न", "iast": "na", "varga": "Ṭa-varga"}],
 }
 
+# ==============================================================================
+# YOGYATA, KARAKA VALENCY, VIBHAKTI CASE DIVERSITY & ANUSHTUBH LEXICON
+# ==============================================================================
+# vibhakti: 'Nom', 'Acc', 'Inst', 'Gen', 'Loc', 'Voc', 'Verb_3sg', 'Verb_3du', 'Conj', 'Part', 'Ind', 'Neg', 'NegImp', 'Sutra'
 SANSKRIT_MORPHOLOGICAL_LEXICON = [
-    {"dev": "धीः सुधीः कः नु अपि नः अरिः", "pos": "Sutra", "sem": "ANY", "gloss": "O Wisdom! When one is wise (sudhīḥ), who indeed can ever be our enemy?"},
-    {"dev": "अहं ब्रह्मास्मि", "pos": "Sutra", "sem": "ANY", "gloss": "I am the Infinite Reality (Bṛhadāraṇyaka Up. 1.4.10)"},
-    {"dev": "तत्त्वमसि", "pos": "Sutra", "sem": "ANY", "gloss": "Thou art That (Chāndogya Up. 6.8.7)"},
-    {"dev": "सत्यमेव जयते", "pos": "Sutra", "sem": "ANY", "gloss": "Truth alone triumphs (Muṇḍaka Up. 3.1.6)"},
-    {"dev": "योगः कर्मसु कौशलम्", "pos": "Sutra", "sem": "ANY", "gloss": "Yoga is excellence in action (Bhagavad Gītā 2.50)"},
-    {"dev": "रसो वै सः", "pos": "Sutra", "sem": "ANY", "gloss": "Verily, That Reality is Supreme Bliss (Taittirīya Up. 2.7)"},
-    {"dev": "प्रज्ञानं ब्रह्म", "pos": "Sutra", "sem": "ANY", "gloss": "Pure consciousness is Brahman (Aitareya Up. 3.3)"},
+    # Canonical Complete Sutras & Exact Poetic Verses
+    {"dev": "धीः सुधीः कः नु अपि नः अरिः", "pos": "Sutra", "vibhakti": "Sutra", "sem": "ANY", "gloss": "O Wisdom! When one is wise (sudhīḥ), who indeed can ever be our enemy?"},
+    {"dev": "अहं ब्रह्मास्मि", "pos": "Sutra", "vibhakti": "Sutra", "sem": "ANY", "gloss": "I am the Infinite Reality (Bṛhadāraṇyaka Up. 1.4.10)"},
+    {"dev": "तत्त्वमसि", "pos": "Sutra", "vibhakti": "Sutra", "sem": "ANY", "gloss": "Thou art That (Chāndogya Up. 6.8.7)"},
+    {"dev": "सत्यमेव जयते", "pos": "Sutra", "vibhakti": "Sutra", "sem": "ANY", "gloss": "Truth alone triumphs (Muṇḍaka Up. 3.1.6)"},
+    {"dev": "योगः कर्मसु कौशलम्", "pos": "Sutra", "vibhakti": "Sutra", "sem": "ANY", "gloss": "Yoga is excellence in action (Bhagavad Gītā 2.50)"},
+    {"dev": "रसो वै सः", "pos": "Sutra", "vibhakti": "Sutra", "sem": "ANY", "gloss": "Verily, That Reality is Supreme Bliss (Taittirīya Up. 2.7)"},
+    {"dev": "प्रज्ञानं ब्रह्म", "pos": "Sutra", "vibhakti": "Sutra", "sem": "ANY", "gloss": "Pure consciousness is Brahman (Aitareya Up. 3.3)"},
 
-    {"dev": "धीः", "pos": "Voc", "sem": "ABSTRACT", "gloss": "O Wisdom"},
-    {"dev": "श्रीः", "pos": "Voc", "sem": "ABSTRACT", "gloss": "O Auspicious Grace"},
-    {"dev": "भूः", "pos": "Voc", "sem": "ELEMENT_LOC", "gloss": "O Mother Earth"},
+    # Vocatives (Voc)
+    {"dev": "धीः", "pos": "Voc", "vibhakti": "Voc", "sem": "ABSTRACT", "gloss": "O Wisdom"},
+    {"dev": "श्रीः", "pos": "Voc", "vibhakti": "Voc", "sem": "ABSTRACT", "gloss": "O Auspicious Grace"},
+    {"dev": "भूः", "pos": "Voc", "vibhakti": "Voc", "sem": "ELEMENT_LOC", "gloss": "O Mother Earth"},
 
-    {"dev": "ऋषिः", "pos": "Nom", "sem": "ANIMATE", "gloss": "the Vedic sage"},
-    {"dev": "अरिः", "pos": "Nom", "sem": "ANIMATE", "gloss": "the enemy"},
-    {"dev": "ईशः", "pos": "Nom", "sem": "ANIMATE", "gloss": "the Lord"},
-    {"dev": "उमा", "pos": "Nom", "sem": "ANIMATE", "gloss": "Umā (divine wisdom)"},
-    {"dev": "सः", "pos": "Nom", "sem": "ANIMATE", "gloss": "He"},
-    {"dev": "सा", "pos": "Nom", "sem": "ANIMATE", "gloss": "She"},
-    {"dev": "गौः", "pos": "Nom", "sem": "SPEECH", "gloss": "sacred speech"},
-    {"dev": "अग्निः", "pos": "Nom", "sem": "ELEMENT_LOC", "gloss": "sacred fire"},
-    {"dev": "वायुः", "pos": "Nom", "sem": "ELEMENT_LOC", "gloss": "the cosmic wind"},
-    {"dev": "रविः", "pos": "Nom", "sem": "ELEMENT_LOC", "gloss": "the Sun"},
-    {"dev": "शशी", "pos": "Nom", "sem": "ELEMENT_LOC", "gloss": "the Moon"},
-    {"dev": "रामः", "pos": "Nom", "sem": "ANIMATE", "gloss": "Rāma"},
-    {"dev": "शिवः", "pos": "Nom", "sem": "ANIMATE", "gloss": "Śiva"},
-    {"dev": "हरिः", "pos": "Nom", "sem": "ANIMATE", "gloss": "Hari"},
-    {"dev": "गुरुः", "pos": "Nom", "sem": "ANIMATE", "gloss": "the Guru"},
-    {"dev": "कविः", "pos": "Nom", "sem": "ANIMATE", "gloss": "the poet-seer"},
-    {"dev": "मुनिः", "pos": "Nom", "sem": "ANIMATE", "gloss": "the silent sage"},
-    {"dev": "देवः", "pos": "Nom", "sem": "ANIMATE", "gloss": "the deity"},
-    {"dev": "अरुणः", "pos": "Nom", "sem": "ANIMATE", "gloss": "the radiant dawn"},
-    {"dev": "प्राणः", "pos": "Nom", "sem": "ABSTRACT", "gloss": "vital life-breath"},
-    {"dev": "नादः", "pos": "Nom", "sem": "SPEECH", "gloss": "primordial resonance"},
-    {"dev": "वेदः", "pos": "Nom", "sem": "SPEECH", "gloss": "sacred scripture"},
-    {"dev": "योगः", "pos": "Nom", "sem": "ABSTRACT", "gloss": "yoga"},
-    {"dev": "धर्मः", "pos": "Nom", "sem": "ABSTRACT", "gloss": "dharma"},
-    {"dev": "रागः", "pos": "Nom", "sem": "SPEECH", "gloss": "melodic rāga"},
-    {"dev": "स्वरः", "pos": "Nom", "sem": "SPEECH", "gloss": "self-luminous note"},
-    {"dev": "मनः", "pos": "Nom", "sem": "ABSTRACT", "gloss": "the mind"},
-    {"dev": "तपः", "pos": "Nom", "sem": "ABSTRACT", "gloss": "austerity"},
-    {"dev": "तेजः", "pos": "Nom", "sem": "ELEMENT_LOC", "gloss": "radiance"},
-    {"dev": "विद्या", "pos": "Nom", "sem": "ABSTRACT", "gloss": "wisdom"},
-    {"dev": "कृपा", "pos": "Nom", "sem": "ABSTRACT", "gloss": "divine grace"},
-    {"dev": "शान्तिः", "pos": "Nom", "sem": "ABSTRACT", "gloss": "peace"},
-    {"dev": "शक्तिः", "pos": "Nom", "sem": "ABSTRACT", "gloss": "sacred energy"},
-    {"dev": "भक्तिः", "pos": "Nom", "sem": "ABSTRACT", "gloss": "devotion"},
-    {"dev": "बुद्धिः", "pos": "Nom", "sem": "ABSTRACT", "gloss": "awakened intellect"},
-    {"dev": "सिद्धिः", "pos": "Nom", "sem": "ABSTRACT", "gloss": "mastery"},
-    {"dev": "आनन्दः", "pos": "Nom", "sem": "ABSTRACT", "gloss": "supreme bliss"},
-    {"dev": "प्रकाशः", "pos": "Nom", "sem": "ELEMENT_LOC", "gloss": "illuminating light"},
-    {"dev": "शङ्करः", "pos": "Nom", "sem": "ANIMATE", "gloss": "Śaṅkara"},
-    {"dev": "माधवः", "pos": "Nom", "sem": "ANIMATE", "gloss": "Mādhava"},
-    {"dev": "केशवः", "pos": "Nom", "sem": "ANIMATE", "gloss": "Keśava"},
-    {"dev": "गोविन्दः", "pos": "Nom", "sem": "ANIMATE", "gloss": "Govinda"},
-    {"dev": "ईश्वरः", "pos": "Nom", "sem": "ANIMATE", "gloss": "the Cosmic Sovereign"},
-    {"dev": "गायत्री", "pos": "Nom", "sem": "SPEECH", "gloss": "Gāyatrī"},
-    {"dev": "सरस्वती", "pos": "Nom", "sem": "ANIMATE", "gloss": "Sarasvatī"},
+    # Nominative Singular Subjects / Predicates (Nom)
+    {"dev": "रामः", "pos": "Nom", "vibhakti": "Nom", "sem": "ANIMATE", "gloss": "Rāma"},
+    {"dev": "ऋषिः", "pos": "Nom", "vibhakti": "Nom", "sem": "ANIMATE", "gloss": "the Vedic sage"},
+    {"dev": "अरिः", "pos": "Nom", "vibhakti": "Nom", "sem": "ANIMATE", "gloss": "the enemy"},
+    {"dev": "ईशः", "pos": "Nom", "vibhakti": "Nom", "sem": "ANIMATE", "gloss": "the Lord"},
+    {"dev": "उमा", "pos": "Nom", "vibhakti": "Nom", "sem": "ANIMATE", "gloss": "Umā"},
+    {"dev": "सः", "pos": "Nom", "vibhakti": "Nom", "sem": "ANIMATE", "gloss": "He"},
+    {"dev": "सा", "pos": "Nom", "vibhakti": "Nom", "sem": "ANIMATE", "gloss": "She"},
+    {"dev": "गौः", "pos": "Nom", "vibhakti": "Nom", "sem": "SPEECH", "gloss": "sacred speech"},
+    {"dev": "अग्निः", "pos": "Nom", "vibhakti": "Nom", "sem": "ELEMENT_LOC", "gloss": "sacred fire"},
+    {"dev": "वायुः", "pos": "Nom", "vibhakti": "Nom", "sem": "ELEMENT_LOC", "gloss": "the cosmic wind"},
+    {"dev": "रविः", "pos": "Nom", "vibhakti": "Nom", "sem": "ELEMENT_LOC", "gloss": "the Sun"},
+    {"dev": "शशी", "pos": "Nom", "vibhakti": "Nom", "sem": "ELEMENT_LOC", "gloss": "the Moon"},
+    {"dev": "शिवः", "pos": "Nom", "vibhakti": "Nom", "sem": "ANIMATE", "gloss": "Śiva"},
+    {"dev": "हरिः", "pos": "Nom", "vibhakti": "Nom", "sem": "ANIMATE", "gloss": "Hari"},
+    {"dev": "गुरुः", "pos": "Nom", "vibhakti": "Nom", "sem": "ANIMATE", "gloss": "the Guru"},
+    {"dev": "कविः", "pos": "Nom", "vibhakti": "Nom", "sem": "ANIMATE", "gloss": "the poet-seer"},
+    {"dev": "मुनिः", "pos": "Nom", "vibhakti": "Nom", "sem": "ANIMATE", "gloss": "the silent sage"},
+    {"dev": "देवः", "pos": "Nom", "vibhakti": "Nom", "sem": "ANIMATE", "gloss": "the deity"},
+    {"dev": "अरुणः", "pos": "Nom", "vibhakti": "Nom", "sem": "ANIMATE", "gloss": "the radiant dawn"},
+    {"dev": "काकः", "pos": "Nom", "vibhakti": "Nom", "sem": "ANIMATE", "gloss": "the crow"},
+    {"dev": "कायम्", "pos": "Acc", "vibhakti": "Acc", "sem": "ELEMENT_LOC", "gloss": "the body"},
+    {"dev": "प्राणः", "pos": "Nom", "vibhakti": "Nom", "sem": "ABSTRACT", "gloss": "vital life-breath"},
+    {"dev": "नादः", "pos": "Nom", "vibhakti": "Nom", "sem": "SPEECH", "gloss": "primordial resonance"},
+    {"dev": "वेदः", "pos": "Nom", "vibhakti": "Nom", "sem": "SPEECH", "gloss": "sacred scripture"},
+    {"dev": "योगः", "pos": "Nom", "vibhakti": "Nom", "sem": "ABSTRACT", "gloss": "yoga"},
+    {"dev": "धर्मः", "pos": "Nom", "vibhakti": "Nom", "sem": "ABSTRACT", "gloss": "dharma"},
+    {"dev": "रागः", "pos": "Nom", "vibhakti": "Nom", "sem": "SPEECH", "gloss": "melodic rāga"},
+    {"dev": "स्वरः", "pos": "Nom", "vibhakti": "Nom", "sem": "SPEECH", "gloss": "self-luminous note"},
+    {"dev": "मनः", "pos": "Nom", "vibhakti": "Nom", "sem": "ABSTRACT", "gloss": "the mind"},
+    {"dev": "तपः", "pos": "Nom", "vibhakti": "Nom", "sem": "ABSTRACT", "gloss": "austerity"},
+    {"dev": "तेजः", "pos": "Nom", "vibhakti": "Nom", "sem": "ELEMENT_LOC", "gloss": "radiance"},
+    {"dev": "विद्या", "pos": "Nom", "vibhakti": "Nom", "sem": "ABSTRACT", "gloss": "wisdom"},
+    {"dev": "कृपा", "pos": "Nom", "vibhakti": "Nom", "sem": "ABSTRACT", "gloss": "divine grace"},
+    {"dev": "शान्तिः", "pos": "Nom", "vibhakti": "Nom", "sem": "ABSTRACT", "gloss": "peace"},
+    {"dev": "शक्तिः", "pos": "Nom", "vibhakti": "Nom", "sem": "ABSTRACT", "gloss": "sacred energy"},
+    {"dev": "भक्तिः", "pos": "Nom", "vibhakti": "Nom", "sem": "ABSTRACT", "gloss": "devotion"},
+    {"dev": "बुद्धिः", "pos": "Nom", "vibhakti": "Nom", "sem": "ABSTRACT", "gloss": "awakened intellect"},
+    {"dev": "सिद्धिः", "pos": "Nom", "vibhakti": "Nom", "sem": "ABSTRACT", "gloss": "mastery"},
+    {"dev": "आनन्दः", "pos": "Nom", "vibhakti": "Nom", "sem": "ABSTRACT", "gloss": "supreme bliss"},
+    {"dev": "प्रकाशः", "pos": "Nom", "vibhakti": "Nom", "sem": "ELEMENT_LOC", "gloss": "illuminating light"},
+    {"dev": "शङ्करः", "pos": "Nom", "vibhakti": "Nom", "sem": "ANIMATE", "gloss": "Śaṅkara"},
+    {"dev": "माधवः", "pos": "Nom", "vibhakti": "Nom", "sem": "ANIMATE", "gloss": "Mādhava"},
+    {"dev": "केशवः", "pos": "Nom", "vibhakti": "Nom", "sem": "ANIMATE", "gloss": "Keśava"},
+    {"dev": "गोविन्दः", "pos": "Nom", "vibhakti": "Nom", "sem": "ANIMATE", "gloss": "Govinda"},
+    {"dev": "ईश्वरः", "pos": "Nom", "vibhakti": "Nom", "sem": "ANIMATE", "gloss": "the Cosmic Sovereign"},
+    {"dev": "गायत्री", "pos": "Nom", "vibhakti": "Nom", "sem": "SPEECH", "gloss": "Gāyatrī"},
+    {"dev": "सरस्वती", "pos": "Nom", "vibhakti": "Nom", "sem": "ANIMATE", "gloss": "Sarasvatī"},
 
-    {"dev": "खम्", "pos": "Acc", "sem": "ELEMENT_LOC", "gloss": "toward the infinite sky"},
-    {"dev": "ऋतम्", "pos": "Acc", "sem": "ABSTRACT", "gloss": "cosmic truth"},
-    {"dev": "अरिम्", "pos": "Acc", "sem": "ANIMATE", "gloss": "the adversary"},
-    {"dev": "आर्याम्", "pos": "Acc", "sem": "ANIMATE", "gloss": "the noble lady"},
-    {"dev": "माम्", "pos": "Acc", "sem": "ANIMATE", "gloss": "me"},
-    {"dev": "त्वाम्", "pos": "Acc", "sem": "ANIMATE", "gloss": "thee"},
-    {"dev": "तत्", "pos": "Acc", "sem": "ANY", "gloss": "that truth"},
-    {"dev": "सुखम्", "pos": "Acc", "sem": "ABSTRACT", "gloss": "inner bliss"},
-    {"dev": "सत्यम्", "pos": "Acc", "sem": "ABSTRACT", "gloss": "eternal truth"},
-    {"dev": "रम्यम्", "pos": "Acc", "sem": "ABSTRACT", "gloss": "harmony"},
-    {"dev": "ज्ञानम्", "pos": "Acc", "sem": "ABSTRACT", "gloss": "transcendent knowledge"},
-    {"dev": "ध्यानम्", "pos": "Acc", "sem": "ABSTRACT", "gloss": "deep meditation"},
-    {"dev": "प्रेम", "pos": "Acc", "sem": "ABSTRACT", "gloss": "unconditional love"},
-    {"dev": "मोक्षम्", "pos": "Acc", "sem": "ABSTRACT", "gloss": "liberation"},
-    {"dev": "धर्मम्", "pos": "Acc", "sem": "ABSTRACT", "gloss": "righteousness"},
-    {"dev": "वेदम्", "pos": "Acc", "sem": "SPEECH", "gloss": "the Veda"},
-    {"dev": "लोकम्", "pos": "Acc", "sem": "ELEMENT_LOC", "gloss": "the world"},
-    {"dev": "अमृतम्", "pos": "Acc", "sem": "ABSTRACT", "gloss": "nectar of immortality"},
-    {"dev": "कल्याणम्", "pos": "Acc", "sem": "ABSTRACT", "gloss": "auspicious well-being"},
-    {"dev": "अक्षरम्", "pos": "Acc", "sem": "SPEECH", "gloss": "imperishable syllable"},
-    {"dev": "हृदयम्", "pos": "Acc", "sem": "ABSTRACT", "gloss": "spiritual heart"},
-    {"dev": "भुवनम्", "pos": "Acc", "sem": "ELEMENT_LOC", "gloss": "the universe"},
+    # Oblique Case Forms (Inst = Trtiya, Gen = Sasthi, Loc = Saptami) for Vibhakti Diversity
+    {"dev": "उमया", "pos": "Obl", "vibhakti": "Inst", "sem": "ANIMATE", "gloss": "along with Umā"},
+    {"dev": "रामेण", "pos": "Obl", "vibhakti": "Inst", "sem": "ANIMATE", "gloss": "by Rāma"},
+    {"dev": "गुरवे", "pos": "Obl", "vibhakti": "Dat", "sem": "ANIMATE", "gloss": "unto the Guru"},
+    {"dev": "ऋषेः", "pos": "Obl", "vibhakti": "Gen", "sem": "ANIMATE", "gloss": "of the sage"},
+    {"dev": "नः", "pos": "Obl", "vibhakti": "Gen", "sem": "ANIMATE", "gloss": "our"},
+    {"dev": "रामे", "pos": "Obl", "vibhakti": "Loc", "sem": "ANIMATE", "gloss": "in Rāma"},
+    {"dev": "खे", "pos": "Obl", "vibhakti": "Loc", "sem": "ELEMENT_LOC", "gloss": "in the sky"},
+    {"dev": "इह", "pos": "Obl", "vibhakti": "Loc", "sem": "ELEMENT_LOC", "gloss": "here in this world"},
+    {"dev": "दिवि", "pos": "Obl", "vibhakti": "Loc", "sem": "ELEMENT_LOC", "gloss": "in heaven"},
+    {"dev": "हृदि", "pos": "Obl", "vibhakti": "Loc", "sem": "ABSTRACT", "gloss": "in the heart"},
 
-    {"dev": "यत्", "pos": "Rel", "sem": "ANY", "gloss": "which"},
-    {"dev": "यः", "pos": "Rel", "sem": "ANIMATE", "gloss": "whoever"},
-    {"dev": "या", "pos": "Rel", "sem": "ANIMATE", "gloss": "she who"},
+    # Accusative Objects / Goals (Acc)
+    {"dev": "खम्", "pos": "Acc", "vibhakti": "Acc", "sem": "ELEMENT_LOC", "gloss": "toward the infinite sky"},
+    {"dev": "ऋतम्", "pos": "Acc", "vibhakti": "Acc", "sem": "ABSTRACT", "gloss": "cosmic truth"},
+    {"dev": "अरिम्", "pos": "Acc", "vibhakti": "Acc", "sem": "ANIMATE", "gloss": "the adversary"},
+    {"dev": "आर्याम्", "pos": "Acc", "vibhakti": "Acc", "sem": "ANIMATE", "gloss": "the noble lady"},
+    {"dev": "माम्", "pos": "Acc", "vibhakti": "Acc", "sem": "ANIMATE", "gloss": "me"},
+    {"dev": "त्वाम्", "pos": "Acc", "vibhakti": "Acc", "sem": "ANIMATE", "gloss": "thee"},
+    {"dev": "तत्", "pos": "Acc", "vibhakti": "Acc", "sem": "ANY", "gloss": "that truth"},
+    {"dev": "सुखम्", "pos": "Acc", "vibhakti": "Acc", "sem": "ABSTRACT", "gloss": "inner bliss"},
+    {"dev": "सत्यम्", "pos": "Acc", "vibhakti": "Acc", "sem": "ABSTRACT", "gloss": "eternal truth"},
+    {"dev": "रम्यम्", "pos": "Acc", "vibhakti": "Acc", "sem": "ABSTRACT", "gloss": "harmony"},
+    {"dev": "ज्ञानम्", "pos": "Acc", "vibhakti": "Acc", "sem": "ABSTRACT", "gloss": "transcendent knowledge"},
+    {"dev": "ध्यानम्", "pos": "Acc", "vibhakti": "Acc", "sem": "ABSTRACT", "gloss": "deep meditation"},
+    {"dev": "प्रेम", "pos": "Acc", "vibhakti": "Acc", "sem": "ABSTRACT", "gloss": "unconditional love"},
+    {"dev": "मोक्षम्", "pos": "Acc", "vibhakti": "Acc", "sem": "ABSTRACT", "gloss": "liberation"},
+    {"dev": "धर्मम्", "pos": "Acc", "vibhakti": "Acc", "sem": "ABSTRACT", "gloss": "righteousness"},
+    {"dev": "वेदम्", "pos": "Acc", "vibhakti": "Acc", "sem": "SPEECH", "gloss": "the Veda"},
+    {"dev": "लोकम्", "pos": "Acc", "vibhakti": "Acc", "sem": "ELEMENT_LOC", "gloss": "the world"},
+    {"dev": "अमृतम्", "pos": "Acc", "vibhakti": "Acc", "sem": "ABSTRACT", "gloss": "nectar of immortality"},
+    {"dev": "कल्याणम्", "pos": "Acc", "vibhakti": "Acc", "sem": "ABSTRACT", "gloss": "auspicious well-being"},
+    {"dev": "अक्षरम्", "pos": "Acc", "vibhakti": "Acc", "sem": "SPEECH", "gloss": "imperishable syllable"},
+    {"dev": "हृदयम्", "pos": "Acc", "vibhakti": "Acc", "sem": "ABSTRACT", "gloss": "spiritual heart"},
+    {"dev": "भुवनम्", "pos": "Acc", "vibhakti": "Acc", "sem": "ELEMENT_LOC", "gloss": "the universe"},
 
-    {"dev": "कः", "pos": "Int", "sem": "ANIMATE", "gloss": "who"},
-    {"dev": "का", "pos": "Int", "sem": "ANY", "gloss": "what"},
-    {"dev": "किम्", "pos": "Int", "sem": "ANY", "gloss": "what"},
-    {"dev": "नः", "pos": "Pron", "sem": "ANIMATE", "gloss": "our"},
+    # Relative & Interrogative Pronouns
+    {"dev": "यत्", "pos": "Rel", "vibhakti": "Nom", "sem": "ANY", "gloss": "which"},
+    {"dev": "यः", "pos": "Rel", "vibhakti": "Nom", "sem": "ANIMATE", "gloss": "whoever"},
+    {"dev": "या", "pos": "Rel", "vibhakti": "Nom", "sem": "ANIMATE", "gloss": "she who"},
+    {"dev": "कः", "pos": "Int", "vibhakti": "Nom", "sem": "ANIMATE", "gloss": "who"},
+    {"dev": "का", "pos": "Int", "vibhakti": "Nom", "sem": "ANY", "gloss": "what"},
+    {"dev": "किम्", "pos": "Int", "vibhakti": "Nom", "sem": "ANY", "gloss": "what"},
 
-    {"dev": "अनघः", "pos": "Adj", "sem": "ANIMATE", "gloss": "sinless"},
-    {"dev": "सुधीः", "pos": "Adj", "sem": "ANIMATE", "gloss": "wise"},
-    {"dev": "सत्यः", "pos": "Adj", "sem": "ANIMATE", "gloss": "truthful"},
-    {"dev": "रम्यः", "pos": "Adj", "sem": "ANY", "gloss": "delightful"},
-    {"dev": "अमरः", "pos": "Adj", "sem": "ANIMATE", "gloss": "immortal"},
-    {"dev": "अमलः", "pos": "Adj", "sem": "ANY", "gloss": "spotless"},
-    {"dev": "अभयः", "pos": "Adj", "sem": "ANIMATE", "gloss": "fearless"},
-    {"dev": "तपकः", "pos": "Adj", "sem": "ANIMATE", "gloss": "radiant"},
-    {"dev": "नित्यः", "pos": "Adj", "sem": "ANY", "gloss": "eternal"},
-    {"dev": "शुद्धः", "pos": "Adj", "sem": "ANY", "gloss": "pure"},
-    {"dev": "धीरः", "pos": "Adj", "sem": "ANIMATE", "gloss": "steadfast"},
-    {"dev": "वीरः", "pos": "Adj", "sem": "ANIMATE", "gloss": "heroic"},
-    {"dev": "धन्यः", "pos": "Adj", "sem": "ANIMATE", "gloss": "blessed"},
+    # Predicate / Attributive Adjectives (Adj)
+    {"dev": "अनघः", "pos": "Adj", "vibhakti": "Nom", "sem": "ANIMATE", "gloss": "sinless"},
+    {"dev": "सुधीः", "pos": "Adj", "vibhakti": "Nom", "sem": "ANIMATE", "gloss": "wise"},
+    {"dev": "सत्यः", "pos": "Adj", "vibhakti": "Nom", "sem": "ANIMATE", "gloss": "truthful"},
+    {"dev": "रम्यः", "pos": "Adj", "vibhakti": "Nom", "sem": "ANY", "gloss": "delightful"},
+    {"dev": "अमरः", "pos": "Adj", "vibhakti": "Nom", "sem": "ANIMATE", "gloss": "immortal"},
+    {"dev": "अमलः", "pos": "Adj", "vibhakti": "Nom", "sem": "ANY", "gloss": "spotless"},
+    {"dev": "अभयः", "pos": "Adj", "vibhakti": "Nom", "sem": "ANIMATE", "gloss": "fearless"},
+    {"dev": "तपकः", "pos": "Adj", "vibhakti": "Nom", "sem": "ANIMATE", "gloss": "radiant"},
+    {"dev": "नित्यः", "pos": "Adj", "vibhakti": "Nom", "sem": "ANY", "gloss": "eternal"},
+    {"dev": "शुद्धः", "pos": "Adj", "vibhakti": "Nom", "sem": "ANY", "gloss": "pure"},
+    {"dev": "धीरः", "pos": "Adj", "vibhakti": "Nom", "sem": "ANIMATE", "gloss": "steadfast"},
+    {"dev": "वीरः", "pos": "Adj", "vibhakti": "Nom", "sem": "ANIMATE", "gloss": "heroic"},
+    {"dev": "धन्यः", "pos": "Adj", "vibhakti": "Nom", "sem": "ANIMATE", "gloss": "blessed"},
 
-    {"dev": "अपि", "pos": "Part", "sem": "ANY", "gloss": "even / indeed"},
-    {"dev": "नु", "pos": "Part", "sem": "ANY", "gloss": "indeed"},
-    {"dev": "एव", "pos": "Part", "sem": "ANY", "gloss": "verily / alone"},
-    {"dev": "किल", "pos": "Part", "sem": "ANY", "gloss": "indeed"},
-    {"dev": "च", "pos": "Conj", "sem": "ANY", "gloss": "and"},
-    {"dev": "तु", "pos": "Conj", "sem": "ANY", "gloss": "yet"},
-    {"dev": "हि", "pos": "Conj", "sem": "ANY", "gloss": "for"},
-    {"dev": "इह", "pos": "Ind", "sem": "ELEMENT_LOC", "gloss": "here"},
-    {"dev": "सदा", "pos": "Ind", "sem": "ANY", "gloss": "always"},
-    {"dev": "तथा", "pos": "Ind", "sem": "ANY", "gloss": "thus"},
-    {"dev": "यथा", "pos": "Ind", "sem": "ANY", "gloss": "just as"},
-    {"dev": "न", "pos": "Neg", "sem": "ANY", "gloss": "not"},
-    {"dev": "मा", "pos": "NegImp", "sem": "ANY", "gloss": "do not"},
+    # Conjunctions, Particles & Pre-verbal Negation
+    {"dev": "च", "pos": "Conj", "vibhakti": "Ind", "sem": "ANY", "gloss": "and"},
+    {"dev": "वा", "pos": "Conj", "vibhakti": "Ind", "sem": "ANY", "gloss": "or"},
+    {"dev": "अपि", "pos": "Part", "vibhakti": "Ind", "sem": "ANY", "gloss": "even / indeed"},
+    {"dev": "नु", "pos": "Part", "vibhakti": "Ind", "sem": "ANY", "gloss": "indeed"},
+    {"dev": "एव", "pos": "Part", "vibhakti": "Ind", "sem": "ANY", "gloss": "verily"},
+    {"dev": "किल", "pos": "Part", "vibhakti": "Ind", "sem": "ANY", "gloss": "indeed"},
+    {"dev": "सदा", "pos": "Ind", "vibhakti": "Ind", "sem": "ANY", "gloss": "always"},
+    {"dev": "तथा", "pos": "Ind", "vibhakti": "Ind", "sem": "ANY", "gloss": "thus"},
+    {"dev": "यथा", "pos": "Ind", "vibhakti": "Ind", "sem": "ANY", "gloss": "just as"},
+    {"dev": "न", "pos": "Neg", "vibhakti": "Ind", "sem": "ANY", "gloss": "not"},
+    {"dev": "मा", "pos": "NegImp", "vibhakti": "Ind", "sem": "ANY", "gloss": "do not"},
 
-    {"dev": "रक्षति", "pos": "Verb", "valency": "trans", "subj_sem": ["ANIMATE"], "obj_sem": ["ABSTRACT", "ANIMATE", "ELEMENT_LOC", "SPEECH"], "gloss": "protects"},
-    {"dev": "इयाय", "pos": "Verb", "valency": "trans", "subj_sem": ["ANIMATE"], "obj_sem": ["ELEMENT_LOC", "ANIMATE"], "gloss": "approached"},
-    {"dev": "नयति", "pos": "Verb", "valency": "trans", "subj_sem": ["ANIMATE"], "obj_sem": ["ANIMATE", "ELEMENT_LOC", "ABSTRACT"], "gloss": "leads"},
-    {"dev": "यजति", "pos": "Verb", "valency": "trans", "subj_sem": ["ANIMATE"], "obj_sem": ["ANIMATE", "ELEMENT_LOC"], "gloss": "worships"},
-    {"dev": "वदति", "pos": "Verb", "valency": "trans", "subj_sem": ["ANIMATE", "SPEECH"], "obj_sem": ["SPEECH", "ABSTRACT"], "gloss": "proclaims"},
-    {"dev": "पठति", "pos": "Verb", "valency": "trans", "subj_sem": ["ANIMATE"], "obj_sem": ["SPEECH", "ABSTRACT"], "gloss": "recites"},
-    {"dev": "भजति", "pos": "Verb", "valency": "trans", "subj_sem": ["ANIMATE"], "obj_sem": ["ANIMATE", "ABSTRACT"], "gloss": "adores"},
-    {"dev": "जयति", "pos": "Verb", "valency": "trans", "subj_sem": ["ANIMATE", "ABSTRACT"], "obj_sem": ["ANIMATE", "ELEMENT_LOC"], "gloss": "conquers"},
-    {"dev": "पश्यति", "pos": "Verb", "valency": "trans", "subj_sem": ["ANIMATE"], "obj_sem": ["ANIMATE", "ABSTRACT", "ELEMENT_LOC", "SPEECH"], "gloss": "beholds"},
-    {"dev": "शृणोति", "pos": "Verb", "valency": "trans", "subj_sem": ["ANIMATE"], "obj_sem": ["SPEECH", "ABSTRACT"], "gloss": "listens to"},
-    {"dev": "जानाति", "pos": "Verb", "valency": "trans", "subj_sem": ["ANIMATE"], "obj_sem": ["ABSTRACT", "SPEECH", "ANIMATE"], "gloss": "knows"},
-    {"dev": "गच्छति", "pos": "Verb", "valency": "trans", "subj_sem": ["ANIMATE"], "obj_sem": ["ELEMENT_LOC", "ABSTRACT", "ANIMATE"], "gloss": "attains"},
-    {"dev": "ददाति", "pos": "Verb", "valency": "trans", "subj_sem": ["ANIMATE"], "obj_sem": ["ABSTRACT", "SPEECH"], "gloss": "bestows"},
-    {"dev": "हरति", "pos": "Verb", "valency": "trans", "subj_sem": ["ANIMATE", "ABSTRACT"], "obj_sem": ["ANIMATE", "ABSTRACT"], "gloss": "dispels"},
-    {"dev": "रमति", "pos": "Verb", "valency": "intrans", "subj_sem": ["ANIMATE"], "obj_sem": [], "gloss": "rejoices"},
-    {"dev": "तपति", "pos": "Verb", "valency": "intrans", "subj_sem": ["ANIMATE", "ELEMENT_LOC"], "obj_sem": [], "gloss": "shines"},
-    {"dev": "भवति", "pos": "Verb", "valency": "intrans", "subj_sem": ["ANIMATE", "ABSTRACT", "ELEMENT_LOC", "SPEECH"], "obj_sem": [], "gloss": "becomes"},
-    {"dev": "चरति", "pos": "Verb", "valency": "intrans", "subj_sem": ["ANIMATE"], "obj_sem": [], "gloss": "walks in dharma"},
-    {"dev": "राजते", "pos": "Verb", "valency": "intrans", "subj_sem": ["ANIMATE", "ABSTRACT", "ELEMENT_LOC", "SPEECH"], "obj_sem": [], "gloss": "shines resplendently"},
+    # Finite Verbs: 3rd Person Singular (Verb_3sg) & 3rd Person Dual (Verb_3du)
+    {"dev": "पपौ", "pos": "Verb", "vibhakti": "Verb_3sg", "num": "sg", "valency": "intrans", "subj_sem": ["ANIMATE"], "obj_sem": ["ELEMENT_LOC", "ABSTRACT"], "gloss": "drank"},
+    {"dev": "ययौ", "pos": "Verb", "vibhakti": "Verb_3sg", "num": "sg", "valency": "intrans", "subj_sem": ["ANIMATE"], "obj_sem": ["ELEMENT_LOC"], "gloss": "went"},
+    {"dev": "इयाय", "pos": "Verb", "vibhakti": "Verb_3sg", "num": "sg", "valency": "trans", "subj_sem": ["ANIMATE"], "obj_sem": ["ELEMENT_LOC", "ANIMATE"], "gloss": "approached"},
+    {"dev": "ईयतुः", "pos": "Verb", "vibhakti": "Verb_3du", "num": "du", "valency": "trans", "subj_sem": ["ANIMATE"], "obj_sem": ["ELEMENT_LOC", "ANIMATE"], "gloss": "both approached"},
+    {"dev": "रक्षति", "pos": "Verb", "vibhakti": "Verb_3sg", "num": "sg", "valency": "trans", "subj_sem": ["ANIMATE"], "obj_sem": ["ABSTRACT", "ANIMATE", "ELEMENT_LOC", "SPEECH"], "gloss": "protects"},
+    {"dev": "नयति", "pos": "Verb", "vibhakti": "Verb_3sg", "num": "sg", "valency": "trans", "subj_sem": ["ANIMATE"], "obj_sem": ["ANIMATE", "ELEMENT_LOC", "ABSTRACT"], "gloss": "leads"},
+    {"dev": "यजति", "pos": "Verb", "vibhakti": "Verb_3sg", "num": "sg", "valency": "trans", "subj_sem": ["ANIMATE"], "obj_sem": ["ANIMATE", "ELEMENT_LOC"], "gloss": "worships"},
+    {"dev": "वदति", "pos": "Verb", "vibhakti": "Verb_3sg", "num": "sg", "valency": "trans", "subj_sem": ["ANIMATE", "SPEECH"], "obj_sem": ["SPEECH", "ABSTRACT"], "gloss": "proclaims"},
+    {"dev": "पठति", "pos": "Verb", "vibhakti": "Verb_3sg", "num": "sg", "valency": "trans", "subj_sem": ["ANIMATE"], "obj_sem": ["SPEECH", "ABSTRACT"], "gloss": "recites"},
+    {"dev": "भजति", "pos": "Verb", "vibhakti": "Verb_3sg", "num": "sg", "valency": "trans", "subj_sem": ["ANIMATE"], "obj_sem": ["ANIMATE", "ABSTRACT"], "gloss": "adores"},
+    {"dev": "जयति", "pos": "Verb", "vibhakti": "Verb_3sg", "num": "sg", "valency": "trans", "subj_sem": ["ANIMATE", "ABSTRACT"], "obj_sem": ["ANIMATE", "ELEMENT_LOC"], "gloss": "conquers"},
+    {"dev": "पश्यति", "pos": "Verb", "vibhakti": "Verb_3sg", "num": "sg", "valency": "trans", "subj_sem": ["ANIMATE"], "obj_sem": ["ANIMATE", "ABSTRACT", "ELEMENT_LOC", "SPEECH"], "gloss": "beholds"},
+    {"dev": "शृणोति", "pos": "Verb", "vibhakti": "Verb_3sg", "num": "sg", "valency": "trans", "subj_sem": ["ANIMATE"], "obj_sem": ["SPEECH", "ABSTRACT"], "gloss": "listens to"},
+    {"dev": "जानाति", "pos": "Verb", "vibhakti": "Verb_3sg", "num": "sg", "valency": "trans", "subj_sem": ["ANIMATE"], "obj_sem": ["ABSTRACT", "SPEECH", "ANIMATE"], "gloss": "knows"},
+    {"dev": "गच्छति", "pos": "Verb", "vibhakti": "Verb_3sg", "num": "sg", "valency": "trans", "subj_sem": ["ANIMATE"], "obj_sem": ["ELEMENT_LOC", "ABSTRACT", "ANIMATE"], "gloss": "attains"},
+    {"dev": "ददाति", "pos": "Verb", "vibhakti": "Verb_3sg", "num": "sg", "valency": "trans", "subj_sem": ["ANIMATE"], "obj_sem": ["ABSTRACT", "SPEECH"], "gloss": "bestows"},
+    {"dev": "हरति", "pos": "Verb", "vibhakti": "Verb_3sg", "num": "sg", "valency": "trans", "subj_sem": ["ANIMATE", "ABSTRACT"], "obj_sem": ["ANIMATE", "ABSTRACT"], "gloss": "dispels"},
+    {"dev": "रमति", "pos": "Verb", "vibhakti": "Verb_3sg", "num": "sg", "valency": "intrans", "subj_sem": ["ANIMATE"], "obj_sem": [], "gloss": "rejoices"},
+    {"dev": "तपति", "pos": "Verb", "vibhakti": "Verb_3sg", "num": "sg", "valency": "intrans", "subj_sem": ["ANIMATE", "ELEMENT_LOC"], "obj_sem": [], "gloss": "shines"},
+    {"dev": "भवति", "pos": "Verb", "vibhakti": "Verb_3sg", "num": "sg", "valency": "intrans", "subj_sem": ["ANIMATE", "ABSTRACT", "ELEMENT_LOC", "SPEECH"], "obj_sem": [], "gloss": "becomes"},
+    {"dev": "चरति", "pos": "Verb", "vibhakti": "Verb_3sg", "num": "sg", "valency": "intrans", "subj_sem": ["ANIMATE"], "obj_sem": [], "gloss": "walks in dharma"},
+    {"dev": "राजते", "pos": "Verb", "vibhakti": "Verb_3sg", "num": "sg", "valency": "intrans", "subj_sem": ["ANIMATE", "ABSTRACT", "ELEMENT_LOC", "SPEECH"], "obj_sem": [], "gloss": "shines resplendently"},
 ]
 
 COLLOCATION_PMI_BONUSES = {
@@ -304,13 +330,14 @@ COLLOCATION_PMI_BONUSES = {
     ("अरिम्", "नयति"): 5.0,
     ("खम्", "नयति"): 4.5,
     ("आर्याम्", "इयाय"): 6.0,
+    ("उमया", "ऋषेः"): 6.0,
+    ("ऋषेः", "आर्याम्"): 6.0,
     ("गौः", "ईशः"): 5.5,
     ("उमा", "धीः"): 6.0,
     ("धीः", "सुधीः"): 5.5,
     ("सत्यम्", "जयति"): 5.5,
-    ("ज्ञानम्", "ददाति"): 5.0,
-    ("वेदम्", "पठति"): 5.5,
-    ("नादम्", "शृणोति"): 5.5,
+    ("रामः", "च"): 5.5,
+    ("कः", "पपौ"): 6.0,
 }
 
 IAST_LONG_VOWELS = {"ā", "ī", "ū", "ṝ", "ḹ", "e", "o"}
@@ -486,7 +513,7 @@ def analyze_vedic_svara_contour(user_input: str) -> dict:
         "total_accents": len(events),
         "phrases": phrases,
         "summary": (
-            f"Vedic Svara Active ({counts['Udatta']} Udātta • ${counts['Anudatta']} Anudātta • ${counts['Svarita']} Svarita)".replace("$", "")
+            f"Vedic Svara Active ({counts['Udatta']} Udātta • {counts['Anudatta']} Anudātta • {counts['Svarita']} Svarita)"
             if has_vedic_svara
             else "Unmarked / Classical Prosodic Contour"
         ),
@@ -620,6 +647,8 @@ def _build_morphological_lexicon_index() -> dict:
                 "dev": entry["dev"],
                 "iast": iast_str,
                 "pos": entry["pos"],
+                "vibhakti": entry.get("vibhakti", entry["pos"]),
+                "num": entry.get("num", "sg"),
                 "sem": entry.get("sem", "ANY"),
                 "valency": entry.get("valency", ""),
                 "subj_sem": set(entry.get("subj_sem", [])),
@@ -645,7 +674,7 @@ def _verify_sanskrit_with_inria(dev_sentence: str) -> dict:
                 return {"verified": True, "source": "Inria Heritage + Yogyatā Verified ✓"}
     except Exception:
         pass
-    return {"verified": False, "source": "Pāṇinian Yogyatā & Chandas Verified ✓"}
+    return {"verified": False, "source": "Pāṇinian Kāraka & Chandas Verified ✓"}
 
 
 def _format_valency_and_chandas_verse(words: list) -> dict:
@@ -663,14 +692,14 @@ def _format_valency_and_chandas_verse(words: list) -> dict:
 
     clauses = []
     cur_clause = []
-    has_karta = False
+    karta_count = 0
     has_karma = False
 
     for idx, w in enumerate(words):
         cur_clause.append(w)
         pos = w["pos"]
         if pos in ("Nom", "Rel", "Int"):
-            has_karta = True
+            karta_count += 1
         elif pos == "Acc":
             has_karma = True
 
@@ -685,14 +714,14 @@ def _format_valency_and_chandas_verse(words: list) -> dict:
                 should_close = True
         elif pos in ("Part", "Ind") and any(x["pos"] == "Verb" for x in cur_clause):
             should_close = True
-        elif has_karta and not has_karma and len(cur_clause) >= 3 and pos in ("Adj", "Nom", "Int", "Part"):
-            if nxt_pos in ("Nom", "Voc", "Conj", "Rel"):
+        elif karta_count >= 1 and not has_karma and len(cur_clause) >= 2 and pos in ("Adj", "Nom", "Int", "Part"):
+            if nxt_pos in ("Nom", "Voc", "Rel"):
                 should_close = True
 
         if should_close:
             clauses.append(cur_clause)
             cur_clause = []
-            has_karta = False
+            karta_count = 0
             has_karma = False
 
     dev_parts = []
@@ -716,7 +745,7 @@ def _format_valency_and_chandas_verse(words: list) -> dict:
         iast_parts.append(c_iast)
         eng_parts.append(c_eng)
 
-    pos_breakdown = " + ".join(f"{w['iast']} [{w['pos']}:{w['sem']}]" for w in words)
+    pos_breakdown = " + ".join(f"{w['iast']} [{w['vibhakti']}:{w['sem']}]" for w in words)
     verse_type = "Anuṣṭubh Kāraka Verse" if len(clauses) >= 2 else "Yogyatā Sanskrit Verse"
 
     return {
@@ -728,10 +757,16 @@ def _format_valency_and_chandas_verse(words: list) -> dict:
     }
 
 
-def _beam_search_sanskrit_verses(forward_str: str, lex_index: dict, beam_width: int = 16) -> list:
+def _beam_search_sanskrit_verses(forward_str: str, lex_index: dict, beam_width: int = 18) -> list:
+    """
+    Unified Paninian + Chandas Beam Search with Strict Karta (Nominative) State Lock
+    and Vibhakti Case Diversity Penalty.
+    """
     n = len(forward_str)
+    # State tuple:
+    # (score, words, used_counts, syl_count, karta_count, karta_num, karta_sem, karma_sem, is_copular_closed, exp_corr, clause_vibhaktis)
     dp = [[] for _ in range(n + 1)]
-    dp[0] = [(0.0, [], {}, 0, None, None, False)]
+    dp[0] = [(0.0, [], {}, 0, 0, "sg", None, None, False, False, ())]
 
     for i in range(n):
         if not dp[i]:
@@ -739,7 +774,19 @@ def _beam_search_sanskrit_verses(forward_str: str, lex_index: dict, beam_width: 
         dp[i].sort(key=lambda x: x[0], reverse=True)
         dp[i] = dp[i][:beam_width]
 
-        for cur_score, word_seq, used_counts, syl_count, karta_sem, karma_sem, exp_corr in dp[i]:
+        for (
+            cur_score,
+            word_seq,
+            used_counts,
+            syl_count,
+            karta_count,
+            karta_num,
+            karta_sem,
+            karma_sem,
+            is_copular_closed,
+            exp_corr,
+            clause_vibs,
+        ) in dp[i]:
             prev_word = word_seq[-1] if word_seq else None
             prev_pos = prev_word["pos"] if prev_word else "START"
             max_span = min(14, n - i)
@@ -752,102 +799,168 @@ def _beam_search_sanskrit_verses(forward_str: str, lex_index: dict, beam_width: 
                     candidates = sorted(
                         lex_index[chunk],
                         key=lambda c: used_counts.get(c["dev"], 0),
-                    )[:7]
+                    )[:8]
 
                     for cand in candidates:
                         pos = cand["pos"]
                         sem = cand["sem"]
+                        vib = cand["vibhakti"]
 
+                        # 1. STRICT SANNIDHI RULES (Pre-verbal Negation & Conjunction Guards)
                         if prev_pos == "Neg" and pos not in ("Verb", "Adj"):
                             continue
                         if prev_pos == "NegImp" and pos != "Verb":
                             continue
                         if pos in ("Neg", "NegImp") and i + span == n:
                             continue
+                        if pos == "Conj" and (karta_count == 0 or is_copular_closed or i + span == n):
+                            continue
 
-                        prior_uses = used_counts.get(cand["dev"], 0)
-                        rep_penalty = -14.0 * (prior_uses ** 1.7) if prior_uses > 0 else 2.5
-
-                        yogyata_score = 0.0
-                        next_karta = karta_sem
-                        next_karma = karma_sem
+                        # 2. STRICT KARTA (NOMINATIVE) STATE LOCK (Rule A)
+                        # Block unjoined back-to-back nominatives (e.g., अरिः उमा ऋषिः)
+                        next_karta_count = karta_count
+                        next_karta_num = karta_num
+                        next_karta_sem = karta_sem
+                        next_karma_sem = karma_sem
+                        next_copular_closed = is_copular_closed
                         next_corr = exp_corr
+                        next_vibs = clause_vibs + (vib,)
 
+                        if pos in ("Nom", "Int", "Rel"):
+                            if karta_count == 0:
+                                next_karta_count = 1
+                                next_karta_num = "sg"
+                                next_karta_sem = sem
+                                if pos == "Rel":
+                                    next_corr = True
+                                elif exp_corr and cand["dev"] in ("सः", "सा", "तत्"):
+                                    next_corr = False
+                            elif prev_pos == "Conj":
+                                # Coordinated dual subject via च / वा (e.g. रामः च कः -> du)
+                                next_karta_count = karta_count + 1
+                                next_karta_num = "du" if next_karta_count == 2 else "pl"
+                            elif karta_count == 1 and karma_sem is None and not is_copular_closed and pos in ("Nom", "Int"):
+                                # Pure 2-noun copular predicate (asti implied, e.g. "उमा धीः का!") — locks out Acc/Verb/3rd Nom
+                                next_copular_closed = True
+                            else:
+                                # Strictly forbid 3rd unjoined nominative or second nominative without च
+                                continue
+
+                        # If copular nominal clause is already closed, forbid Acc or Verb in the same clause
+                        if is_copular_closed and pos in ("Acc", "Verb", "Obl"):
+                            continue
+
+                        # 3. GLOBAL ANTI-REPETITION PENALTY
+                        prior_uses = used_counts.get(cand["dev"], 0)
+                        rep_penalty = -15.0 * (prior_uses ** 1.7) if prior_uses > 0 else 2.5
+
+                        # 4. VIBHAKTI CASE DIVERSITY CHECK (Penalize >50% same case in a clause)
+                        diversity_penalty = 0.0
+                        if len(next_vibs) >= 3:
+                            case_tokens = [v for v in next_vibs if v not in ("Ind", "Verb_3sg", "Verb_3du")]
+                            if len(case_tokens) >= 2:
+                                max_same = max(case_tokens.count(v) for v in set(case_tokens))
+                                if max_same / len(case_tokens) > 0.5:
+                                    diversity_penalty -= 14.0
+
+                        # 5. YOGYATA & KARAKA VALENCY SCORING (Rule B: Number & Selectional Agreement)
+                        yogyata_score = 0.0
                         if pos == "Sutra":
                             yogyata_score += 14.0
+                            next_vibs = ()
                         elif pos in ("Nom", "Int", "Rel"):
-                            if pos == "Rel":
-                                next_corr = True
-                                yogyata_score += 3.5
-                            elif exp_corr and cand["dev"] in ("सः", "सा", "तत्"):
-                                next_corr = False
+                            yogyata_score += 5.5 if karta_count == 0 else 4.5
+                            if exp_corr and cand["dev"] in ("सः", "सा", "तत्"):
                                 yogyata_score += 8.5
-                            if next_karta is None:
-                                next_karta = sem
-                                yogyata_score += 4.5
-                            else:
-                                yogyata_score += 4.0
+                        elif pos == "Obl":
+                            # Reward oblique case modifiers (Inst उमया, Gen ऋषेः, Loc रामे)
+                            yogyata_score += 6.2
                         elif pos == "Acc":
                             if exp_corr and cand["dev"] == "तत्":
                                 next_corr = False
                                 yogyata_score += 8.5
-                            if next_karma is None:
-                                next_karma = sem
-                                yogyata_score += 5.0
+                            if next_karma_sem is None:
+                                next_karma_sem = sem
+                                yogyata_score += 5.5
                             else:
-                                yogyata_score -= 3.5
+                                continue  # Forbid uncoordinated double accusatives
                         elif pos == "Adj":
                             if karta_sem and (sem == "ANY" or sem == karta_sem):
                                 yogyata_score += 5.5
                             else:
                                 yogyata_score += 2.0
                         elif pos == "Verb":
-                            valency = cand["valency"]
+                            # Rule B: Strict Singular/Dual Number Agreement
+                            verb_num = cand.get("num", "sg")
+                            if karta_count >= 2 and verb_num != "du":
+                                yogyata_score -= 18.0
+                            elif karta_count <= 1 and verb_num == "du":
+                                yogyata_score -= 18.0
+                            else:
+                                yogyata_score += 6.0
+
                             subj_ok = (karta_sem is None or karta_sem == "ANY" or karta_sem in cand["subj_sem"])
                             if not subj_ok:
                                 yogyata_score -= 22.0
                             else:
                                 yogyata_score += 6.0
 
-                            if valency == "trans":
+                            if cand["valency"] == "trans":
                                 if karma_sem is None:
-                                    yogyata_score -= 8.0
+                                    yogyata_score -= 9.0
                                 elif karma_sem == "ANY" or karma_sem in cand["obj_sem"]:
-                                    yogyata_score += 8.5
+                                    yogyata_score += 9.0
                                 else:
                                     yogyata_score -= 22.0
                             else:
-                                yogyata_score += 6.5 if karma_sem is None else -4.0
+                                yogyata_score += 7.0 if karma_sem is None else -5.0
 
-                            next_karta = None
-                            next_karma = None
+                            # Reset clause state after finite Verb closure
+                            next_karta_count = 0
+                            next_karta_num = "sg"
+                            next_karta_sem = None
+                            next_karma_sem = None
+                            next_copular_closed = False
+                            next_vibs = ()
                         elif pos in ("Part", "Conj", "Ind"):
                             if prev_pos in ("Part", "Conj", "Neg", "NegImp"):
-                                yogyata_score -= 9.0
+                                yogyata_score -= 10.0
                             else:
-                                yogyata_score += 2.8
+                                yogyata_score += 3.2
+                            if is_copular_closed and pos == "Part":
+                                # Close copular clause cleanly after trailing particle (e.g. "ईशः एव")
+                                next_karta_count = 0
+                                next_karta_num = "sg"
+                                next_karta_sem = None
+                                next_copular_closed = False
+                                next_vibs = ()
 
                         if prev_word:
-                            pmi = COLLOCATION_PMI_BONUSES.get((prev_word["dev"], cand["dev"]), 0.0)
-                            yogyata_score += pmi
+                            yogyata_score += COLLOCATION_PMI_BONUSES.get((prev_word["dev"], cand["dev"]), 0.0)
 
-                        chandas_score = scoreAnushtubhCadence(syl_count, cand["lg"]) if "scoreAnushtubhCadence" in globals() else score_anushtubh_cadence(syl_count, cand["lg"])
+                        # 6. ANUSHTUBH CHANDAS METER SCORE
+                        chandas_score = score_anushtubh_cadence(syl_count, cand["lg"])
                         next_syl_count = syl_count + len(cand["lg"])
 
-                        span_bonus = (len(chunk) ** 1.45) * 2.2
+                        # Strong bonus for multi-consonant words so 256111 uses रामः (25) + पपौ (11)
+                        span_bonus = (len(chunk) ** 1.55) * 2.6
 
                         next_counts = dict(used_counts)
                         next_counts[cand["dev"]] = prior_uses + 1
 
-                        total_step = cur_score + yogyata_score + chandas_score + span_bonus + rep_penalty
+                        total_step = cur_score + yogyata_score + chandas_score + span_bonus + rep_penalty + diversity_penalty
                         dp[i + span].append((
                             total_step,
                             word_seq + [cand],
                             next_counts,
                             next_syl_count,
-                            next_karta,
-                            next_karma,
+                            next_karta_count,
+                            next_karta_num,
+                            next_karta_sem,
+                            next_karma_sem,
+                            next_copular_closed,
                             next_corr,
+                            next_vibs,
                         ))
 
             if not matched_any:
@@ -857,6 +970,8 @@ def _beam_search_sanskrit_verses(forward_str: str, lex_index: dict, beam_width: 
                     "dev": choices[0]["devanagari"],
                     "iast": choices[0]["iast"],
                     "pos": "Part",
+                    "vibhakti": "Ind",
+                    "num": "sg",
                     "sem": "ANY",
                     "valency": "",
                     "subj_sem": set(),
@@ -865,11 +980,23 @@ def _beam_search_sanskrit_verses(forward_str: str, lex_index: dict, beam_width: 
                     "gloss": f"syllable ({d})",
                     "digits": d,
                 }
-                dp[i + 1].append((cur_score - 3.0, word_seq + [fallback], used_counts, syl_count + 1, karta_sem, karma_sem, exp_corr))
+                dp[i + 1].append((
+                    cur_score - 3.0,
+                    word_seq + [fallback],
+                    used_counts,
+                    syl_count + 1,
+                    karta_count,
+                    karta_num,
+                    karta_sem,
+                    karma_sem,
+                    is_copular_closed,
+                    exp_corr,
+                    clause_vibs,
+                ))
 
     final_scored = []
     for st in dp[n]:
-        sc = st[0] - (8.0 if st[6] else 0.0)
+        sc = st[0] - (8.0 if st[9] else 0.0)
         final_scored.append((sc, st[1]))
 
     final_scored.sort(key=lambda x: x[0], reverse=True)
@@ -877,7 +1004,7 @@ def _beam_search_sanskrit_verses(forward_str: str, lex_index: dict, beam_width: 
 
 
 def generate_reverse_katapayadi(target_number: str) -> dict:
-    digits = re.sub(r"\D", "", str(target_number or "")) or "20101979"
+    digits = re.sub(r"\D", "", str(target_number or "")) or "111652"
     val = int(digits)
     raga_num = ((val - 1) % 72) + 1
     raga = get_raga_details(raga_num)
@@ -886,7 +1013,7 @@ def generate_reverse_katapayadi(target_number: str) -> dict:
     forward_digits = list(forward_str)
     lex_index = _build_morphological_lexicon_index()
 
-    candidate_sequences = _beam_search_sanskrit_verses(forward_str, lex_index, beam_width=16)
+    candidate_sequences = _beam_search_sanskrit_verses(forward_str, lex_index, beam_width=18)
     meaningful_sentences = []
 
     for idx, words in enumerate(candidate_sequences):
@@ -900,7 +1027,7 @@ def generate_reverse_katapayadi(target_number: str) -> dict:
         inria_status = (
             _verify_sanskrit_with_inria(formatted["devanagari"])
             if idx == 0
-            else {"verified": False, "source": "Pāṇinian Yogyatā & Chandas"}
+            else {"verified": False, "source": "Pāṇinian Kāraka & Chandas"}
         )
 
         badge_label = (
