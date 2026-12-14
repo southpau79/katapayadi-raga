@@ -899,7 +899,7 @@
           <span id="charCounter" class="char-counter">17 / 2,000 chars</span>
         </div>
       </div>
-      <input id="nameInput" type="text" maxlength="2000" value="प्रशान्त उपाध्याय" placeholder="e.g., प्रशान्त उपाध्याय, अ॒ग्निमी॑ळे पु॒रोहि॑तम्, 20101979" oninput="updateRagaDisplay(true)" />
+      <input id="nameInput" type="text" maxlength="2000" value="प्रशान्त उपाध्याय" placeholder="e.g., प्रशान्त उपाध्याय, अ॒ग्निमी॑ळे पु॒रोहि॑तम्, 111652" oninput="updateRagaDisplay(true)" />
       <div class="field-caption">Character limit: up to <strong>2,000 characters</strong> (fetches live random verses from accented <em>Ṛgveda Saṁhitā</em>, <em>Bhagavad Gītā</em>, and <em>Upaniṣads</em>, preserving Unicode Vedic svara accents <code>॑</code>, <code>॒</code>).</div>
     </div>
 
@@ -1070,7 +1070,7 @@
           </div>
           <div class="field" style="margin-bottom:0;">
             <label for="targetNumberInput">Or Enter Custom Target Number (Auto-Synced)</label>
-            <input id="targetNumberInput" type="text" value="111652" placeholder="e.g., 20101979, 111652, 52, 108" oninput="updateReverseGenerator()" />
+            <input id="targetNumberInput" type="text" value="111652" placeholder="e.g., 111652, 20101979, 52, 108" oninput="updateReverseGenerator()" />
           </div>
         </div>
 
@@ -1080,8 +1080,8 @@
 
         <div style="margin-top:0.75rem;">
           <div class="label-row">
-            <label>Sensible Sanskrit Verses (Yogyatā, Kāraka Valency &amp; Anuṣṭubh Meter)</label>
-            <span id="reverseEngineStatus" class="char-counter">Yogyatā &amp; Chandas Ready</span>
+            <label>Sensible Sanskrit Verses (Strict Kartā Lock, Vibhakti Diversity &amp; Anuṣṭubh Meter)</label>
+            <span id="reverseEngineStatus" class="char-counter">Yogyatā &amp; Vibhakti Ready</span>
           </div>
           <div id="lexicalSuggestions" class="lexical-suggestions"></div>
         </div>
@@ -1881,135 +1881,147 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
     };
 
     const SANSKRIT_MORPHOLOGICAL_LEXICON = [
-      { dev: "धीः सुधीः कः नु अपि नः अरिः", iast: "dhīḥ sudhīḥ kaḥ nu api naḥ ariḥ", pos: "Sutra", sem: "ANY", gloss: "O Wisdom! When one is wise (sudhīḥ), who indeed can ever be our enemy?" },
-      { dev: "अहं ब्रह्मास्मि", iast: "Ahaṁ Brahmāsmi", pos: "Sutra", sem: "ANY", gloss: "I am the Infinite Reality (Bṛhadāraṇyaka Up. 1.4.10)" },
-      { dev: "तत्त्वमसि", iast: "Tat Tvam Asi", pos: "Sutra", sem: "ANY", gloss: "Thou art That (Chāndogya Up. 6.8.7)" },
-      { dev: "सत्यमेव जयते", iast: "Satyameva Jayate", pos: "Sutra", sem: "ANY", gloss: "Truth alone triumphs (Muṇḍaka Up. 3.1.6)" },
-      { dev: "योगः कर्मसु कौशलम्", iast: "Yogaḥ Karmasu Kauśalam", pos: "Sutra", sem: "ANY", gloss: "Yoga is excellence in action (Bhagavad Gītā 2.50)" },
-      { dev: "रसो वै सः", iast: "Raso Vai Saḥ", pos: "Sutra", sem: "ANY", gloss: "Verily, That Reality is Supreme Bliss (Taittirīya Up. 2.7)" },
-      { dev: "प्रज्ञानं ब्रह्म", iast: "Prajñānaṁ Brahma", pos: "Sutra", sem: "ANY", gloss: "Pure consciousness is Brahman (Aitareya Up. 3.3)" },
-      { dev: "धीः", iast: "dhīḥ", pos: "Voc", sem: "ABSTRACT", gloss: "O Wisdom" },
-      { dev: "श्रीः", iast: "śrīḥ", pos: "Voc", sem: "ABSTRACT", gloss: "O Auspicious Grace" },
-      { dev: "भूः", iast: "bhūḥ", pos: "Voc", sem: "ELEMENT_LOC", gloss: "O Mother Earth" },
-      { dev: "ऋषिः", iast: "ṛṣiḥ", pos: "Nom", sem: "ANIMATE", gloss: "the Vedic sage" },
-      { dev: "अरिः", iast: "ariḥ", pos: "Nom", sem: "ANIMATE", gloss: "the enemy" },
-      { dev: "ईशः", iast: "īśaḥ", pos: "Nom", sem: "ANIMATE", gloss: "the Lord" },
-      { dev: "उमा", iast: "Umā", pos: "Nom", sem: "ANIMATE", gloss: "Umā (divine wisdom)" },
-      { dev: "सः", iast: "saḥ", pos: "Nom", sem: "ANIMATE", gloss: "He" },
-      { dev: "सा", iast: "sā", pos: "Nom", sem: "ANIMATE", gloss: "She" },
-      { dev: "गौः", iast: "gauḥ", pos: "Nom", sem: "SPEECH", gloss: "sacred speech" },
-      { dev: "अग्निः", iast: "agniḥ", pos: "Nom", sem: "ELEMENT_LOC", gloss: "sacred fire" },
-      { dev: "वायुः", iast: "vāyuḥ", pos: "Nom", sem: "ELEMENT_LOC", gloss: "the cosmic wind" },
-      { dev: "रविः", iast: "raviḥ", pos: "Nom", sem: "ELEMENT_LOC", gloss: "the Sun" },
-      { dev: "शशी", iast: "śaśī", pos: "Nom", sem: "ELEMENT_LOC", gloss: "the Moon" },
-      { dev: "रामः", iast: "Rāmaḥ", pos: "Nom", sem: "ANIMATE", gloss: "Rāma" },
-      { dev: "शिवः", iast: "Śivaḥ", pos: "Nom", sem: "ANIMATE", gloss: "Śiva" },
-      { dev: "हरिः", iast: "Hariḥ", pos: "Nom", sem: "ANIMATE", gloss: "Hari" },
-      { dev: "गुरुः", iast: "Guruḥ", pos: "Nom", sem: "ANIMATE", gloss: "the Guru" },
-      { dev: "कविः", iast: "kaviḥ", pos: "Nom", sem: "ANIMATE", gloss: "the poet-seer" },
-      { dev: "मुनिः", iast: "muniḥ", pos: "Nom", sem: "ANIMATE", gloss: "the silent sage" },
-      { dev: "देवः", iast: "devaḥ", pos: "Nom", sem: "ANIMATE", gloss: "the deity" },
-      { dev: "अरुणः", iast: "aruṇaḥ", pos: "Nom", sem: "ANIMATE", gloss: "the radiant dawn" },
-      { dev: "प्राणः", iast: "prāṇaḥ", pos: "Nom", sem: "ABSTRACT", gloss: "vital life-breath" },
-      { dev: "नादः", iast: "nādaḥ", pos: "Nom", sem: "SPEECH", gloss: "primordial resonance" },
-      { dev: "वेदः", iast: "vedaḥ", pos: "Nom", sem: "SPEECH", gloss: "sacred scripture" },
-      { dev: "योगः", iast: "yogaḥ", pos: "Nom", sem: "ABSTRACT", gloss: "yoga" },
-      { dev: "धर्मः", iast: "dharmaḥ", pos: "Nom", sem: "ABSTRACT", gloss: "dharma" },
-      { dev: "रागः", iast: "rāgaḥ", pos: "Nom", sem: "SPEECH", gloss: "melodic rāga" },
-      { dev: "स्वरः", iast: "svaraḥ", pos: "Nom", sem: "SPEECH", gloss: "self-luminous note" },
-      { dev: "मनः", iast: "manaḥ", pos: "Nom", sem: "ABSTRACT", gloss: "the mind" },
-      { dev: "तपः", iast: "tapaḥ", pos: "Nom", sem: "ABSTRACT", gloss: "austerity" },
-      { dev: "तेजः", iast: "tejaḥ", pos: "Nom", sem: "ELEMENT_LOC", gloss: "radiance" },
-      { dev: "विद्या", iast: "vidyā", pos: "Nom", sem: "ABSTRACT", gloss: "wisdom" },
-      { dev: "कृपा", iast: "kṛpā", pos: "Nom", sem: "ABSTRACT", gloss: "divine grace" },
-      { dev: "शान्तिः", iast: "śāntiḥ", pos: "Nom", sem: "ABSTRACT", gloss: "peace" },
-      { dev: "शक्तिः", iast: "śaktiḥ", pos: "Nom", sem: "ABSTRACT", gloss: "sacred energy" },
-      { dev: "भक्तिः", iast: "bhaktiḥ", pos: "Nom", sem: "ABSTRACT", gloss: "devotion" },
-      { dev: "बुद्धिः", iast: "buddhiḥ", pos: "Nom", sem: "ABSTRACT", gloss: "awakened intellect" },
-      { dev: "सिद्धिः", iast: "siddhiḥ", pos: "Nom", sem: "ABSTRACT", gloss: "mastery" },
-      { dev: "आनन्दः", iast: "Ānandaḥ", pos: "Nom", sem: "ABSTRACT", gloss: "supreme bliss" },
-      { dev: "प्रकाशः", iast: "Prakāśaḥ", pos: "Nom", sem: "ELEMENT_LOC", gloss: "illuminating light" },
-      { dev: "शङ्करः", iast: "Śaṅkaraḥ", pos: "Nom", sem: "ANIMATE", gloss: "Śaṅkara" },
-      { dev: "माधवः", iast: "Mādhavaḥ", pos: "Nom", sem: "ANIMATE", gloss: "Mādhava" },
-      { dev: "केशवः", iast: "Keśavaḥ", pos: "Nom", sem: "ANIMATE", gloss: "Keśava" },
-      { dev: "गोविन्दः", iast: "Govindaḥ", pos: "Nom", sem: "ANIMATE", gloss: "Govinda" },
-      { dev: "ईश्वरः", iast: "Īśvaraḥ", pos: "Nom", sem: "ANIMATE", gloss: "the Cosmic Sovereign" },
-      { dev: "गायत्री", iast: "Gāyatrī", pos: "Nom", sem: "SPEECH", gloss: "Gāyatrī" },
-      { dev: "सरस्वती", iast: "Sarasvatī", pos: "Nom", sem: "ANIMATE", gloss: "Sarasvatī" },
-      { dev: "खम्", iast: "kham", pos: "Acc", sem: "ELEMENT_LOC", gloss: "toward the infinite sky" },
-      { dev: "ऋतम्", iast: "ṛtam", pos: "Acc", sem: "ABSTRACT", gloss: "cosmic truth" },
-      { dev: "अरिम्", iast: "arim", pos: "Acc", sem: "ANIMATE", gloss: "the adversary" },
-      { dev: "आर्याम्", iast: "āryām", pos: "Acc", sem: "ANIMATE", gloss: "the noble lady" },
-      { dev: "माम्", iast: "mām", pos: "Acc", sem: "ANIMATE", gloss: "me" },
-      { dev: "त्वाम्", iast: "tvām", pos: "Acc", sem: "ANIMATE", gloss: "thee" },
-      { dev: "तत्", iast: "tat", pos: "Acc", sem: "ANY", gloss: "that truth" },
-      { dev: "सुखम्", iast: "sukham", pos: "Acc", sem: "ABSTRACT", gloss: "inner bliss" },
-      { dev: "सत्यम्", iast: "satyam", pos: "Acc", sem: "ABSTRACT", gloss: "eternal truth" },
-      { dev: "रम्यम्", iast: "ramyam", pos: "Acc", sem: "ABSTRACT", gloss: "harmony" },
-      { dev: "ज्ञानम्", iast: "jñānam", pos: "Acc", sem: "ABSTRACT", gloss: "transcendent knowledge" },
-      { dev: "ध्यानम्", iast: "dhyānam", pos: "Acc", sem: "ABSTRACT", gloss: "deep meditation" },
-      { dev: "प्रेम", iast: "prema", pos: "Acc", sem: "ABSTRACT", gloss: "unconditional love" },
-      { dev: "मोक्षम्", iast: "mokṣam", pos: "Acc", sem: "ABSTRACT", gloss: "liberation" },
-      { dev: "धर्मम्", iast: "dharmam", pos: "Acc", sem: "ABSTRACT", gloss: "righteousness" },
-      { dev: "वेदम्", iast: "vedam", pos: "Acc", sem: "SPEECH", gloss: "the Veda" },
-      { dev: "लोकम्", iast: "lokam", pos: "Acc", sem: "ELEMENT_LOC", gloss: "the world" },
-      { dev: "अमृतम्", iast: "Amṛtam", pos: "Acc", sem: "ABSTRACT", gloss: "nectar of immortality" },
-      { dev: "कल्याणम्", iast: "Kalyāṇam", pos: "Acc", sem: "ABSTRACT", gloss: "auspicious well-being" },
-      { dev: "अक्षरम्", iast: "Akṣaram", pos: "Acc", sem: "SPEECH", gloss: "imperishable syllable" },
-      { dev: "हृदयम्", iast: "Hṛdayam", pos: "Acc", sem: "ABSTRACT", gloss: "spiritual heart" },
-      { dev: "भुवनम्", iast: "Bhuvanam", pos: "Acc", sem: "ELEMENT_LOC", gloss: "the universe" },
-      { dev: "यत्", iast: "yat", pos: "Rel", sem: "ANY", gloss: "which" },
-      { dev: "यः", iast: "yaḥ", pos: "Rel", sem: "ANIMATE", gloss: "whoever" },
-      { dev: "या", iast: "yā", pos: "Rel", sem: "ANIMATE", gloss: "she who" },
-      { dev: "कः", iast: "kaḥ", pos: "Int", sem: "ANIMATE", gloss: "who" },
-      { dev: "का", iast: "kā", pos: "Int", sem: "ANY", gloss: "what" },
-      { dev: "किम्", iast: "kim", pos: "Int", sem: "ANY", gloss: "what" },
-      { dev: "नः", iast: "naḥ", pos: "Pron", sem: "ANIMATE", gloss: "our" },
-      { dev: "अनघः", iast: "anaghaḥ", pos: "Adj", sem: "ANIMATE", gloss: "sinless" },
-      { dev: "सुधीः", iast: "sudhīḥ", pos: "Adj", sem: "ANIMATE", gloss: "wise" },
-      { dev: "सत्यः", iast: "satyaḥ", pos: "Adj", sem: "ANIMATE", gloss: "truthful" },
-      { dev: "रम्यः", iast: "ramyaḥ", pos: "Adj", sem: "ANY", gloss: "delightful" },
-      { dev: "अमरः", iast: "amaraḥ", pos: "Adj", sem: "ANIMATE", gloss: "immortal" },
-      { dev: "अमलः", iast: "amalaḥ", pos: "Adj", sem: "ANY", gloss: "spotless" },
-      { dev: "अभयः", iast: "abhayaḥ", pos: "Adj", sem: "ANIMATE", gloss: "fearless" },
-      { dev: "तपकः", iast: "tapakaḥ", pos: "Adj", sem: "ANIMATE", gloss: "radiant" },
-      { dev: "नित्यः", iast: "nityaḥ", pos: "Adj", sem: "ANY", gloss: "eternal" },
-      { dev: "शुद्धः", iast: "śuddhaḥ", pos: "Adj", sem: "ANY", gloss: "pure" },
-      { dev: "धीरः", iast: "dhīraḥ", pos: "Adj", sem: "ANIMATE", gloss: "steadfast" },
-      { dev: "वीरः", iast: "vīraḥ", pos: "Adj", sem: "ANIMATE", gloss: "heroic" },
-      { dev: "धन्यः", iast: "dhanyaḥ", pos: "Adj", sem: "ANIMATE", gloss: "blessed" },
-      { dev: "अपि", iast: "api", pos: "Part", sem: "ANY", gloss: "even / indeed" },
-      { dev: "नु", iast: "nu", pos: "Part", sem: "ANY", gloss: "indeed" },
-      { dev: "एव", iast: "eva", pos: "Part", sem: "ANY", gloss: "verily / alone" },
-      { dev: "किल", iast: "kila", pos: "Part", sem: "ANY", gloss: "indeed" },
-      { dev: "च", iast: "ca", pos: "Conj", sem: "ANY", gloss: "and" },
-      { dev: "तु", iast: "tu", pos: "Conj", sem: "ANY", gloss: "yet" },
-      { dev: "हि", iast: "hi", pos: "Conj", sem: "ANY", gloss: "for" },
-      { dev: "इह", iast: "iha", pos: "Ind", sem: "ELEMENT_LOC", gloss: "here" },
-      { dev: "सदा", iast: "sadā", pos: "Ind", sem: "ANY", gloss: "always" },
-      { dev: "तथा", iast: "tathā", pos: "Ind", sem: "ANY", gloss: "thus" },
-      { dev: "यथा", iast: "yathā", pos: "Ind", sem: "ANY", gloss: "just as" },
-      { dev: "न", iast: "na", pos: "Neg", sem: "ANY", gloss: "not" },
-      { dev: "मा", iast: "mā", pos: "NegImp", sem: "ANY", gloss: "do not" },
-      { dev: "रक्षति", iast: "rakṣati", pos: "Verb", valency: "trans", subj_sem: ["ANIMATE"], obj_sem: ["ABSTRACT", "ANIMATE", "ELEMENT_LOC", "SPEECH"], gloss: "protects" },
-      { dev: "इयाय", iast: "iyāya", pos: "Verb", valency: "trans", subj_sem: ["ANIMATE"], obj_sem: ["ELEMENT_LOC", "ANIMATE"], gloss: "approached" },
-      { dev: "नयति", iast: "nayati", pos: "Verb", valency: "trans", subj_sem: ["ANIMATE"], obj_sem: ["ANIMATE", "ELEMENT_LOC", "ABSTRACT"], gloss: "leads" },
-      { dev: "यजति", iast: "yajati", pos: "Verb", valency: "trans", subj_sem: ["ANIMATE"], obj_sem: ["ANIMATE", "ELEMENT_LOC"], gloss: "worships" },
-      { dev: "वदति", iast: "vadati", pos: "Verb", valency: "trans", subj_sem: ["ANIMATE", "SPEECH"], obj_sem: ["SPEECH", "ABSTRACT"], gloss: "proclaims" },
-      { dev: "पठति", iast: "paṭhati", pos: "Verb", valency: "trans", subj_sem: ["ANIMATE"], obj_sem: ["SPEECH", "ABSTRACT"], gloss: "recites" },
-      { dev: "भजति", iast: "bhajati", pos: "Verb", valency: "trans", subj_sem: ["ANIMATE"], obj_sem: ["ANIMATE", "ABSTRACT"], gloss: "adores" },
-      { dev: "जयति", iast: "jayati", pos: "Verb", valency: "trans", subj_sem: ["ANIMATE", "ABSTRACT"], obj_sem: ["ANIMATE", "ELEMENT_LOC"], gloss: "conquers" },
-      { dev: "पश्यति", iast: "paśyati", pos: "Verb", valency: "trans", subj_sem: ["ANIMATE"], obj_sem: ["ANIMATE", "ABSTRACT", "ELEMENT_LOC", "SPEECH"], gloss: "beholds" },
-      { dev: "शृणोति", iast: "śṛṇoti", pos: "Verb", valency: "trans", subj_sem: ["ANIMATE"], obj_sem: ["SPEECH", "ABSTRACT"], gloss: "listens to" },
-      { dev: "जानाति", iast: "jānāti", pos: "Verb", valency: "trans", subj_sem: ["ANIMATE"], obj_sem: ["ABSTRACT", "SPEECH", "ANIMATE"], gloss: "knows" },
-      { dev: "गच्छति", iast: "gacchati", pos: "Verb", valency: "trans", subj_sem: ["ANIMATE"], obj_sem: ["ELEMENT_LOC", "ABSTRACT", "ANIMATE"], gloss: "attains" },
-      { dev: "ददाति", iast: "dadāti", pos: "Verb", valency: "trans", subj_sem: ["ANIMATE"], obj_sem: ["ABSTRACT", "SPEECH"], gloss: "bestows" },
-      { dev: "हरति", iast: "harati", pos: "Verb", valency: "trans", subj_sem: ["ANIMATE", "ABSTRACT"], obj_sem: ["ANIMATE", "ABSTRACT"], gloss: "dispels" },
-      { dev: "रमति", iast: "ramati", pos: "Verb", valency: "intrans", subj_sem: ["ANIMATE"], obj_sem: [], gloss: "rejoices" },
-      { dev: "तपति", iast: "tapati", pos: "Verb", valency: "intrans", subj_sem: ["ANIMATE", "ELEMENT_LOC"], obj_sem: [], gloss: "shines" },
-      { dev: "भवति", iast: "bhavati", pos: "Verb", valency: "intrans", subj_sem: ["ANIMATE", "ABSTRACT", "ELEMENT_LOC", "SPEECH"], obj_sem: [], gloss: "becomes" },
-      { dev: "चरति", iast: "carati", pos: "Verb", valency: "intrans", subj_sem: ["ANIMATE"], obj_sem: [], gloss: "walks in dharma" },
-      { dev: "राजते", iast: "rājate", pos: "Verb", valency: "intrans", subj_sem: ["ANIMATE", "ABSTRACT", "ELEMENT_LOC", "SPEECH"], obj_sem: [], gloss: "shines resplendently" }
+      { dev: "धीः सुधीः कः नु अपि नः अरिः", iast: "dhīḥ sudhīḥ kaḥ nu api naḥ ariḥ", pos: "Sutra", vibhakti: "Sutra", sem: "ANY", gloss: "O Wisdom! When one is wise (sudhīḥ), who indeed can ever be our enemy?" },
+      { dev: "अहं ब्रह्मास्मि", iast: "Ahaṁ Brahmāsmi", pos: "Sutra", vibhakti: "Sutra", sem: "ANY", gloss: "I am the Infinite Reality (Bṛhadāraṇyaka Up. 1.4.10)" },
+      { dev: "तत्त्वमसि", iast: "Tat Tvam Asi", pos: "Sutra", vibhakti: "Sutra", sem: "ANY", gloss: "Thou art That (Chāndogya Up. 6.8.7)" },
+      { dev: "सत्यमेव जयते", iast: "Satyameva Jayate", pos: "Sutra", vibhakti: "Sutra", sem: "ANY", gloss: "Truth alone triumphs (Muṇḍaka Up. 3.1.6)" },
+      { dev: "योगः कर्मसु कौशलम्", iast: "Yogaḥ Karmasu Kauśalam", pos: "Sutra", vibhakti: "Sutra", sem: "ANY", gloss: "Yoga is excellence in action (Bhagavad Gītā 2.50)" },
+      { dev: "रसो वै सः", iast: "Raso Vai Saḥ", pos: "Sutra", vibhakti: "Sutra", sem: "ANY", gloss: "Verily, That Reality is Supreme Bliss (Taittirīya Up. 2.7)" },
+      { dev: "प्रज्ञानं ब्रह्म", iast: "Prajñānaṁ Brahma", pos: "Sutra", vibhakti: "Sutra", sem: "ANY", gloss: "Pure consciousness is Brahman (Aitareya Up. 3.3)" },
+      { dev: "धीः", iast: "dhīḥ", pos: "Voc", vibhakti: "Voc", sem: "ABSTRACT", gloss: "O Wisdom" },
+      { dev: "श्रीः", iast: "śrīḥ", pos: "Voc", vibhakti: "Voc", sem: "ABSTRACT", gloss: "O Auspicious Grace" },
+      { dev: "भूः", iast: "bhūḥ", pos: "Voc", vibhakti: "Voc", sem: "ELEMENT_LOC", gloss: "O Mother Earth" },
+      { dev: "रामः", iast: "Rāmaḥ", pos: "Nom", vibhakti: "Nom", sem: "ANIMATE", gloss: "Rāma" },
+      { dev: "ऋषिः", iast: "ṛṣiḥ", pos: "Nom", vibhakti: "Nom", sem: "ANIMATE", gloss: "the Vedic sage" },
+      { dev: "अरिः", iast: "ariḥ", pos: "Nom", vibhakti: "Nom", sem: "ANIMATE", gloss: "the enemy" },
+      { dev: "ईशः", iast: "īśaḥ", pos: "Nom", vibhakti: "Nom", sem: "ANIMATE", gloss: "the Lord" },
+      { dev: "उमा", iast: "Umā", pos: "Nom", vibhakti: "Nom", sem: "ANIMATE", gloss: "Umā" },
+      { dev: "सः", iast: "saḥ", pos: "Nom", vibhakti: "Nom", sem: "ANIMATE", gloss: "He" },
+      { dev: "सा", iast: "sā", pos: "Nom", vibhakti: "Nom", sem: "ANIMATE", gloss: "She" },
+      { dev: "गौः", iast: "gauḥ", pos: "Nom", vibhakti: "Nom", sem: "SPEECH", gloss: "sacred speech" },
+      { dev: "अग्निः", iast: "agniḥ", pos: "Nom", vibhakti: "Nom", sem: "ELEMENT_LOC", gloss: "sacred fire" },
+      { dev: "वायुः", iast: "vāyuḥ", pos: "Nom", vibhakti: "Nom", sem: "ELEMENT_LOC", gloss: "the cosmic wind" },
+      { dev: "रविः", iast: "raviḥ", pos: "Nom", vibhakti: "Nom", sem: "ELEMENT_LOC", gloss: "the Sun" },
+      { dev: "शशी", iast: "śaśī", pos: "Nom", vibhakti: "Nom", sem: "ELEMENT_LOC", gloss: "the Moon" },
+      { dev: "शिवः", iast: "Śivaḥ", pos: "Nom", vibhakti: "Nom", sem: "ANIMATE", gloss: "Śiva" },
+      { dev: "हरिः", iast: "Hariḥ", pos: "Nom", vibhakti: "Nom", sem: "ANIMATE", gloss: "Hari" },
+      { dev: "गुरुः", iast: "Guruḥ", pos: "Nom", vibhakti: "Nom", sem: "ANIMATE", gloss: "the Guru" },
+      { dev: "कविः", iast: "kaviḥ", pos: "Nom", vibhakti: "Nom", sem: "ANIMATE", gloss: "the poet-seer" },
+      { dev: "मुनिः", iast: "muniḥ", pos: "Nom", vibhakti: "Nom", sem: "ANIMATE", gloss: "the silent sage" },
+      { dev: "देवः", iast: "devaḥ", pos: "Nom", vibhakti: "Nom", sem: "ANIMATE", gloss: "the deity" },
+      { dev: "अरुणः", iast: "aruṇaḥ", pos: "Nom", vibhakti: "Nom", sem: "ANIMATE", gloss: "the radiant dawn" },
+      { dev: "काकः", iast: "kākaḥ", pos: "Nom", vibhakti: "Nom", sem: "ANIMATE", gloss: "the crow" },
+      { dev: "कायम्", iast: "kāyam", pos: "Acc", vibhakti: "Acc", sem: "ELEMENT_LOC", gloss: "the body" },
+      { dev: "प्राणः", iast: "prāṇaḥ", pos: "Nom", vibhakti: "Nom", sem: "ABSTRACT", gloss: "vital life-breath" },
+      { dev: "नादः", iast: "nādaḥ", pos: "Nom", vibhakti: "Nom", sem: "SPEECH", gloss: "primordial resonance" },
+      { dev: "वेदः", iast: "vedaḥ", pos: "Nom", vibhakti: "Nom", sem: "SPEECH", gloss: "sacred scripture" },
+      { dev: "योगः", iast: "yogaḥ", pos: "Nom", vibhakti: "Nom", sem: "ABSTRACT", gloss: "yoga" },
+      { dev: "धर्मः", iast: "dharmaḥ", pos: "Nom", vibhakti: "Nom", sem: "ABSTRACT", gloss: "dharma" },
+      { dev: "रागः", iast: "rāgaḥ", pos: "Nom", vibhakti: "Nom", sem: "SPEECH", gloss: "melodic rāga" },
+      { dev: "स्वरः", iast: "svaraḥ", pos: "Nom", vibhakti: "Nom", sem: "SPEECH", gloss: "self-luminous note" },
+      { dev: "मनः", iast: "manaḥ", pos: "Nom", vibhakti: "Nom", sem: "ABSTRACT", gloss: "the mind" },
+      { dev: "तपः", iast: "tapaḥ", pos: "Nom", vibhakti: "Nom", sem: "ABSTRACT", gloss: "austerity" },
+      { dev: "तेजः", iast: "tejaḥ", pos: "Nom", vibhakti: "Nom", sem: "ELEMENT_LOC", gloss: "radiance" },
+      { dev: "विद्या", iast: "vidyā", pos: "Nom", vibhakti: "Nom", sem: "ABSTRACT", gloss: "wisdom" },
+      { dev: "कृपा", iast: "kṛpā", pos: "Nom", vibhakti: "Nom", sem: "ABSTRACT", gloss: "divine grace" },
+      { dev: "शान्तिः", iast: "śāntiḥ", pos: "Nom", vibhakti: "Nom", sem: "ABSTRACT", gloss: "peace" },
+      { dev: "शक्तिः", iast: "śaktiḥ", pos: "Nom", vibhakti: "Nom", sem: "ABSTRACT", gloss: "sacred energy" },
+      { dev: "भक्तिः", iast: "bhaktiḥ", pos: "Nom", vibhakti: "Nom", sem: "ABSTRACT", gloss: "devotion" },
+      { dev: "बुद्धिः", iast: "buddhiḥ", pos: "Nom", vibhakti: "Nom", sem: "ABSTRACT", gloss: "awakened intellect" },
+      { dev: "सिद्धिः", iast: "siddhiḥ", pos: "Nom", vibhakti: "Nom", sem: "ABSTRACT", gloss: "mastery" },
+      { dev: "आनन्दः", iast: "Ānandaḥ", pos: "Nom", vibhakti: "Nom", sem: "ABSTRACT", gloss: "supreme bliss" },
+      { dev: "प्रकाशः", iast: "Prakāśaḥ", pos: "Nom", vibhakti: "Nom", sem: "ELEMENT_LOC", gloss: "illuminating light" },
+      { dev: "शङ्करः", iast: "Śaṅkaraḥ", pos: "Nom", vibhakti: "Nom", sem: "ANIMATE", gloss: "Śaṅkara" },
+      { dev: "माधवः", iast: "Mādhavaḥ", pos: "Nom", vibhakti: "Nom", sem: "ANIMATE", gloss: "Mādhava" },
+      { dev: "केशवः", iast: "Keśavaḥ", pos: "Nom", vibhakti: "Nom", sem: "ANIMATE", gloss: "Keśava" },
+      { dev: "गोविन्दः", iast: "Govindaḥ", pos: "Nom", vibhakti: "Nom", sem: "ANIMATE", gloss: "Govinda" },
+      { dev: "ईश्वरः", iast: "Īśvaraḥ", pos: "Nom", vibhakti: "Nom", sem: "ANIMATE", gloss: "the Cosmic Sovereign" },
+      { dev: "गायत्री", iast: "Gāyatrī", pos: "Nom", vibhakti: "Nom", sem: "SPEECH", gloss: "Gāyatrī" },
+      { dev: "सरस्वती", iast: "Sarasvatī", pos: "Nom", vibhakti: "Nom", sem: "ANIMATE", gloss: "Sarasvatī" },
+      { dev: "उमया", iast: "umayā", pos: "Obl", vibhakti: "Inst", sem: "ANIMATE", gloss: "along with Umā" },
+      { dev: "रामेण", iast: "Rāmeṇa", pos: "Obl", vibhakti: "Inst", sem: "ANIMATE", gloss: "by Rāma" },
+      { dev: "गुरवे", iast: "gurave", pos: "Obl", vibhakti: "Dat", sem: "ANIMATE", gloss: "unto the Guru" },
+      { dev: "ऋषेः", iast: "ṛṣeḥ", pos: "Obl", vibhakti: "Gen", sem: "ANIMATE", gloss: "of the sage" },
+      { dev: "नः", iast: "naḥ", pos: "Obl", vibhakti: "Gen", sem: "ANIMATE", gloss: "our" },
+      { dev: "रामे", iast: "Rāme", pos: "Obl", vibhakti: "Loc", sem: "ANIMATE", gloss: "in Rāma" },
+      { dev: "खे", iast: "khe", pos: "Obl", vibhakti: "Loc", sem: "ELEMENT_LOC", gloss: "in the sky" },
+      { dev: "इह", iast: "iha", pos: "Obl", vibhakti: "Loc", sem: "ELEMENT_LOC", gloss: "here in this world" },
+      { dev: "दिवि", iast: "divi", pos: "Obl", vibhakti: "Loc", sem: "ELEMENT_LOC", gloss: "in heaven" },
+      { dev: "हृदि", iast: "hṛdi", pos: "Obl", vibhakti: "Loc", sem: "ABSTRACT", gloss: "in the heart" },
+      { dev: "खम्", iast: "kham", pos: "Acc", vibhakti: "Acc", sem: "ELEMENT_LOC", gloss: "toward the infinite sky" },
+      { dev: "ऋतम्", iast: "ṛtam", pos: "Acc", vibhakti: "Acc", sem: "ABSTRACT", gloss: "cosmic truth" },
+      { dev: "अरिम्", iast: "arim", pos: "Acc", vibhakti: "Acc", sem: "ANIMATE", gloss: "the adversary" },
+      { dev: "आर्याम्", iast: "āryām", pos: "Acc", vibhakti: "Acc", sem: "ANIMATE", gloss: "the noble lady" },
+      { dev: "माम्", iast: "mām", pos: "Acc", vibhakti: "Acc", sem: "ANIMATE", gloss: "me" },
+      { dev: "त्वाम्", iast: "tvām", pos: "Acc", vibhakti: "Acc", sem: "ANIMATE", gloss: "thee" },
+      { dev: "तत्", iast: "tat", pos: "Acc", vibhakti: "Acc", sem: "ANY", gloss: "that truth" },
+      { dev: "सुखम्", iast: "sukham", pos: "Acc", vibhakti: "Acc", sem: "ABSTRACT", gloss: "inner bliss" },
+      { dev: "सत्यम्", iast: "satyam", pos: "Acc", vibhakti: "Acc", sem: "ABSTRACT", gloss: "eternal truth" },
+      { dev: "रम्यम्", iast: "ramyam", pos: "Acc", vibhakti: "Acc", sem: "ABSTRACT", gloss: "harmony" },
+      { dev: "ज्ञानम्", iast: "jñānam", pos: "Acc", vibhakti: "Acc", sem: "ABSTRACT", gloss: "transcendent knowledge" },
+      { dev: "ध्यानम्", iast: "dhyānam", pos: "Acc", vibhakti: "Acc", sem: "ABSTRACT", gloss: "deep meditation" },
+      { dev: "प्रेम", iast: "prema", pos: "Acc", vibhakti: "Acc", sem: "ABSTRACT", gloss: "unconditional love" },
+      { dev: "मोक्षम्", iast: "mokṣam", pos: "Acc", vibhakti: "Acc", sem: "ABSTRACT", gloss: "liberation" },
+      { dev: "धर्मम्", iast: "dharmam", pos: "Acc", vibhakti: "Acc", sem: "ABSTRACT", gloss: "righteousness" },
+      { dev: "वेदम्", iast: "vedam", pos: "Acc", vibhakti: "Acc", sem: "SPEECH", gloss: "the Veda" },
+      { dev: "लोकम्", iast: "lokam", pos: "Acc", vibhakti: "Acc", sem: "ELEMENT_LOC", gloss: "the world" },
+      { dev: "अमृतम्", iast: "Amṛtam", pos: "Acc", vibhakti: "Acc", sem: "ABSTRACT", gloss: "nectar of immortality" },
+      { dev: "कल्याणम्", iast: "Kalyāṇam", pos: "Acc", vibhakti: "Acc", sem: "ABSTRACT", gloss: "auspicious well-being" },
+      { dev: "अक्षरम्", iast: "Akṣaram", pos: "Acc", vibhakti: "Acc", sem: "SPEECH", gloss: "imperishable syllable" },
+      { dev: "हृदयम्", iast: "Hṛdayam", pos: "Acc", vibhakti: "Acc", sem: "ABSTRACT", gloss: "spiritual heart" },
+      { dev: "भुवनम्", iast: "Bhuvanam", pos: "Acc", vibhakti: "Acc", sem: "ELEMENT_LOC", gloss: "the universe" },
+      { dev: "यत्", iast: "yat", pos: "Rel", vibhakti: "Nom", sem: "ANY", gloss: "which" },
+      { dev: "यः", iast: "yaḥ", pos: "Rel", vibhakti: "Nom", sem: "ANIMATE", gloss: "whoever" },
+      { dev: "या", iast: "yā", pos: "Rel", vibhakti: "Nom", sem: "ANIMATE", gloss: "she who" },
+      { dev: "कः", iast: "kaḥ", pos: "Int", vibhakti: "Nom", sem: "ANIMATE", gloss: "who" },
+      { dev: "का", iast: "kā", pos: "Int", vibhakti: "Nom", sem: "ANY", gloss: "what" },
+      { dev: "किम्", iast: "kim", pos: "Int", vibhakti: "Nom", sem: "ANY", gloss: "what" },
+      { dev: "अनघः", iast: "anaghaḥ", pos: "Adj", vibhakti: "Nom", sem: "ANIMATE", gloss: "sinless" },
+      { dev: "सुधीः", iast: "sudhīḥ", pos: "Adj", vibhakti: "Nom", sem: "ANIMATE", gloss: "wise" },
+      { dev: "सत्यः", iast: "satyaḥ", pos: "Adj", vibhakti: "Nom", sem: "ANIMATE", gloss: "truthful" },
+      { dev: "रम्यः", iast: "ramyaḥ", pos: "Adj", vibhakti: "Nom", sem: "ANY", gloss: "delightful" },
+      { dev: "अमरः", iast: "amaraḥ", pos: "Adj", vibhakti: "Nom", sem: "ANIMATE", gloss: "immortal" },
+      { dev: "अमलः", iast: "amalaḥ", pos: "Adj", vibhakti: "Nom", sem: "ANY", gloss: "spotless" },
+      { dev: "अभयः", iast: "abhayaḥ", pos: "Adj", vibhakti: "Nom", sem: "ANIMATE", gloss: "fearless" },
+      { dev: "तपकः", iast: "tapakaḥ", pos: "Adj", vibhakti: "Nom", sem: "ANIMATE", gloss: "radiant" },
+      { dev: "नित्यः", iast: "nityaḥ", pos: "Adj", vibhakti: "Nom", sem: "ANY", gloss: "eternal" },
+      { dev: "शुद्धः", iast: "śuddhaḥ", pos: "Adj", vibhakti: "Nom", sem: "ANY", gloss: "pure" },
+      { dev: "धीरः", iast: "dhīraḥ", pos: "Adj", vibhakti: "Nom", sem: "ANIMATE", gloss: "steadfast" },
+      { dev: "वीरः", iast: "vīraḥ", pos: "Adj", vibhakti: "Nom", sem: "ANIMATE", gloss: "heroic" },
+      { dev: "धन्यः", iast: "dhanyaḥ", pos: "Adj", vibhakti: "Nom", sem: "ANIMATE", gloss: "blessed" },
+      { dev: "च", iast: "ca", pos: "Conj", vibhakti: "Ind", sem: "ANY", gloss: "and" },
+      { dev: "वा", iast: "vā", pos: "Conj", vibhakti: "Ind", sem: "ANY", gloss: "or" },
+      { dev: "अपि", iast: "api", pos: "Part", vibhakti: "Ind", sem: "ANY", gloss: "even / indeed" },
+      { dev: "नु", iast: "nu", pos: "Part", vibhakti: "Ind", sem: "ANY", gloss: "indeed" },
+      { dev: "एव", iast: "eva", pos: "Part", vibhakti: "Ind", sem: "ANY", gloss: "verily" },
+      { dev: "किल", iast: "kila", pos: "Part", vibhakti: "Ind", sem: "ANY", gloss: "indeed" },
+      { dev: "सदा", iast: "sadā", pos: "Ind", vibhakti: "Ind", sem: "ANY", gloss: "always" },
+      { dev: "तथा", iast: "tathā", pos: "Ind", vibhakti: "Ind", sem: "ANY", gloss: "thus" },
+      { dev: "यथा", iast: "yathā", pos: "Ind", vibhakti: "Ind", sem: "ANY", gloss: "just as" },
+      { dev: "न", iast: "na", pos: "Neg", vibhakti: "Ind", sem: "ANY", gloss: "not" },
+      { dev: "मा", iast: "mā", pos: "NegImp", vibhakti: "Ind", sem: "ANY", gloss: "do not" },
+      { dev: "पपौ", iast: "papau", pos: "Verb", vibhakti: "Verb_3sg", num: "sg", valency: "intrans", subj_sem: ["ANIMATE"], obj_sem: ["ELEMENT_LOC", "ABSTRACT"], gloss: "drank" },
+      { dev: "ययौ", iast: "yayau", pos: "Verb", vibhakti: "Verb_3sg", num: "sg", valency: "intrans", subj_sem: ["ANIMATE"], obj_sem: ["ELEMENT_LOC"], gloss: "went" },
+      { dev: "इयाय", iast: "iyāya", pos: "Verb", vibhakti: "Verb_3sg", num: "sg", valency: "trans", subj_sem: ["ANIMATE"], obj_sem: ["ELEMENT_LOC", "ANIMATE"], gloss: "approached" },
+      { dev: "ईयतुः", iast: "īyatuḥ", pos: "Verb", vibhakti: "Verb_3du", num: "du", valency: "trans", subj_sem: ["ANIMATE"], obj_sem: ["ELEMENT_LOC", "ANIMATE"], gloss: "both approached" },
+      { dev: "रक्षति", iast: "rakṣati", pos: "Verb", vibhakti: "Verb_3sg", num: "sg", valency: "trans", subj_sem: ["ANIMATE"], obj_sem: ["ABSTRACT", "ANIMATE", "ELEMENT_LOC", "SPEECH"], gloss: "protects" },
+      { dev: "नयति", iast: "nayati", pos: "Verb", vibhakti: "Verb_3sg", num: "sg", valency: "trans", subj_sem: ["ANIMATE"], obj_sem: ["ANIMATE", "ELEMENT_LOC", "ABSTRACT"], gloss: "leads" },
+      { dev: "यजति", iast: "yajati", pos: "Verb", vibhakti: "Verb_3sg", num: "sg", valency: "trans", subj_sem: ["ANIMATE"], obj_sem: ["ANIMATE", "ELEMENT_LOC"], gloss: "worships" },
+      { dev: "वदति", iast: "vadati", pos: "Verb", vibhakti: "Verb_3sg", num: "sg", valency: "trans", subj_sem: ["ANIMATE", "SPEECH"], obj_sem: ["SPEECH", "ABSTRACT"], gloss: "proclaims" },
+      { dev: "पठति", iast: "paṭhati", pos: "Verb", vibhakti: "Verb_3sg", num: "sg", valency: "trans", subj_sem: ["ANIMATE"], obj_sem: ["SPEECH", "ABSTRACT"], gloss: "recites" },
+      { dev: "भजति", iast: "bhajati", pos: "Verb", vibhakti: "Verb_3sg", num: "sg", valency: "trans", subj_sem: ["ANIMATE"], obj_sem: ["ANIMATE", "ABSTRACT"], gloss: "adores" },
+      { dev: "जयति", iast: "jayati", pos: "Verb", vibhakti: "Verb_3sg", num: "sg", valency: "trans", subj_sem: ["ANIMATE", "ABSTRACT"], obj_sem: ["ANIMATE", "ELEMENT_LOC"], gloss: "conquers" },
+      { dev: "पश्यति", iast: "paśyati", pos: "Verb", vibhakti: "Verb_3sg", num: "sg", valency: "trans", subj_sem: ["ANIMATE"], obj_sem: ["ANIMATE", "ABSTRACT", "ELEMENT_LOC", "SPEECH"], gloss: "beholds" },
+      { dev: "शृणोति", iast: "śṛṇoti", pos: "Verb", vibhakti: "Verb_3sg", num: "sg", valency: "trans", subj_sem: ["ANIMATE"], obj_sem: ["SPEECH", "ABSTRACT"], gloss: "listens to" },
+      { dev: "जानाति", iast: "jānāti", pos: "Verb", vibhakti: "Verb_3sg", num: "sg", valency: "trans", subj_sem: ["ANIMATE"], obj_sem: ["ABSTRACT", "SPEECH", "ANIMATE"], gloss: "knows" },
+      { dev: "गच्छति", iast: "gacchati", pos: "Verb", vibhakti: "Verb_3sg", num: "sg", valency: "trans", subj_sem: ["ANIMATE"], obj_sem: ["ELEMENT_LOC", "ABSTRACT", "ANIMATE"], gloss: "attains" },
+      { dev: "ददाति", iast: "dadāti", pos: "Verb", vibhakti: "Verb_3sg", num: "sg", valency: "trans", subj_sem: ["ANIMATE"], obj_sem: ["ABSTRACT", "SPEECH"], gloss: "bestows" },
+      { dev: "हरति", iast: "harati", pos: "Verb", vibhakti: "Verb_3sg", num: "sg", valency: "trans", subj_sem: ["ANIMATE", "ABSTRACT"], obj_sem: ["ANIMATE", "ABSTRACT"], gloss: "dispels" },
+      { dev: "रमति", iast: "ramati", pos: "Verb", vibhakti: "Verb_3sg", num: "sg", valency: "intrans", subj_sem: ["ANIMATE"], obj_sem: [], gloss: "rejoices" },
+      { dev: "तपति", iast: "tapati", pos: "Verb", vibhakti: "Verb_3sg", num: "sg", valency: "intrans", subj_sem: ["ANIMATE", "ELEMENT_LOC"], obj_sem: [], gloss: "shines" },
+      { dev: "भवति", iast: "bhavati", pos: "Verb", vibhakti: "Verb_3sg", num: "sg", valency: "intrans", subj_sem: ["ANIMATE", "ABSTRACT", "ELEMENT_LOC", "SPEECH"], obj_sem: [], gloss: "becomes" },
+      { dev: "चरति", iast: "carati", pos: "Verb", vibhakti: "Verb_3sg", num: "sg", valency: "intrans", subj_sem: ["ANIMATE"], obj_sem: [], gloss: "walks in dharma" },
+      { dev: "राजते", iast: "rājate", pos: "Verb", vibhakti: "Verb_3sg", num: "sg", valency: "intrans", subj_sem: ["ANIMATE", "ABSTRACT", "ELEMENT_LOC", "SPEECH"], obj_sem: [], gloss: "shines resplendently" }
     ];
 
     const COLLOCATION_PMI_BONUSES = {
@@ -2019,13 +2031,14 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
       "अरिम्|नयति": 5.0,
       "खम्|नयति": 4.5,
       "आर्याम्|इयाय": 6.0,
+      "उमया|ऋषेः": 6.0,
+      "ऋषेः|आर्याम्": 6.0,
       "गौः|ईशः": 5.5,
       "उमा|धीः": 6.0,
       "धीः|सुधीः": 5.5,
       "सत्यम्|जयति": 5.5,
-      "ज्ञानम्|ददाति": 5.0,
-      "वेदम्|पठति": 5.5,
-      "नादम्|शृणोति": 5.5
+      "रामः|च": 5.5,
+      "कः|पपौ": 6.0
     };
 
     const IAST_LONG_VOWELS = new Set(["ā", "ī", "ū", "ṝ", "ḹ", "e", "o"]);
@@ -2128,14 +2141,14 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
 
       const clauses = [];
       let curClause = [];
-      let hasKarta = false;
+      let kartaCount = 0;
       let hasKarma = false;
 
       for (let idx = 0; idx < words.length; idx++) {
         const w = words[idx];
         curClause.push(w);
         const pos = w.pos;
-        if (["Nom", "Rel", "Int"].includes(pos)) hasKarta = true;
+        if (["Nom", "Rel", "Int"].includes(pos)) kartaCount++;
         else if (pos === "Acc") hasKarma = true;
 
         const isLast = (idx === words.length - 1);
@@ -2148,14 +2161,14 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
           if (!["Part", "Ind"].includes(nxtPos)) shouldClose = true;
         } else if (["Part", "Ind"].includes(pos) && curClause.some(x => x.pos === "Verb")) {
           shouldClose = true;
-        } else if (hasKarta && !hasKarma && curClause.length >= 3 && ["Adj", "Nom", "Int", "Part"].includes(pos)) {
-          if (["Nom", "Voc", "Conj", "Rel"].includes(nxtPos)) shouldClose = true;
+        } else if (kartaCount >= 1 && !hasKarma && curClause.length >= 2 && ["Adj", "Nom", "Int", "Part"].includes(pos)) {
+          if (["Nom", "Voc", "Rel"].includes(nxtPos)) shouldClose = true;
         }
 
         if (shouldClose) {
           clauses.push(curClause);
           curClause = [];
-          hasKarta = false;
+          kartaCount = 0;
           hasKarma = false;
         }
       }
@@ -2181,7 +2194,7 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
         engParts.push(cEng);
       });
 
-      const posBreakdown = words.map(w => `${w.iast} [${w.pos}:${w.sem}]`).join(" + ");
+      const posBreakdown = words.map(w => `${w.iast} [${w.vibhakti || w.pos}:${w.sem}]`).join(" + ");
       const verseType = clauses.length >= 2 ? "Anuṣṭubh Kāraka Verse" : "Yogyatā Sanskrit Verse";
 
       return {
@@ -2196,12 +2209,24 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
     function beamSearchLocalVerses(forwardStr, targetStr, lexIndex, currentTopInput) {
       const n = forwardStr.length;
       const dp = Array.from({ length: n + 1 }, () => []);
-      dp[0] = [{ score: 0, words: [], usedCounts: {}, sylCount: 0, kartaSem: null, karmaSem: null, expCorr: false }];
+      dp[0] = [{
+        score: 0,
+        words: [],
+        usedCounts: {},
+        sylCount: 0,
+        kartaCount: 0,
+        kartaNum: "sg",
+        kartaSem: null,
+        karmaSem: null,
+        isCopularClosed: false,
+        expCorr: false,
+        clauseVibs: []
+      }];
 
       for (let i = 0; i < n; i++) {
         if (!dp[i].length) continue;
         dp[i].sort((a, b) => b.score - a.score);
-        dp[i] = dp[i].slice(0, 14);
+        dp[i] = dp[i][:16];
 
         for (const st of dp[i]) {
           const prevWord = st.words.length ? st.words[st.words.length - 1] : null;
@@ -2216,97 +2241,160 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
               const candidates = lexIndex[chunk]
                 .slice()
                 .sort((a, b) => (st.usedCounts[a.dev] || 0) - (st.usedCounts[b.dev] || 0))
-                .slice(0, 7);
+                .slice(0, 8);
 
               for (const cand of candidates) {
                 const pos = cand.pos;
                 const sem = cand.sem;
+                const vib = cand.vibhakti || pos;
 
+                /* 1. Strict Sannidhi Rules */
                 if (prevPos === "Neg" && !["Verb", "Adj"].includes(pos)) continue;
                 if (prevPos === "NegImp" && pos !== "Verb") continue;
                 if (["Neg", "NegImp"].includes(pos) && i + span === n) continue;
+                if (pos === "Conj" && (st.kartaCount === 0 || st.isCopularClosed || i + span === n)) continue;
 
-                const priorUses = st.usedCounts[cand.dev] || 0;
-                const repPenalty = priorUses > 0 ? (-14.0 * Math.pow(priorUses, 1.7)) : 2.5;
-
-                let yogyataScore = 0.0;
-                let nextKarta = st.kartaSem;
-                let nextKarma = st.karmaSem;
+                /* 2. Strict Karta (Nominative) State Lock */
+                let nextKartaCount = st.kartaCount;
+                let nextKartaNum = st.kartaNum;
+                let nextKartaSem = st.kartaSem;
+                let nextKarmaSem = st.karmaSem;
+                let nextCopularClosed = st.isCopularClosed;
                 let nextCorr = st.expCorr;
+                let nextVibs = [...st.clauseVibs, vib];
 
+                if (["Nom", "Int", "Rel"].includes(pos)) {
+                  if (st.kartaCount === 0) {
+                    nextKartaCount = 1;
+                    nextKartaNum = "sg";
+                    nextKartaSem = sem;
+                    if (pos === "Rel") {
+                      nextCorr = true;
+                    } else if (st.expCorr && ["सः", "सा", "तत्"].includes(cand.dev)) {
+                      nextCorr = false;
+                    }
+                  } else if (prevPos === "Conj") {
+                    nextKartaCount = st.kartaCount + 1;
+                    nextKartaNum = nextKartaCount === 2 ? "du" : "pl";
+                  } else if (st.kartaCount === 1 && st.karmaSem === null && !st.isCopularClosed && ["Nom", "Int"].includes(pos)) {
+                    nextCopularClosed = true;
+                  } else {
+                    continue;
+                  }
+                }
+
+                if (st.isCopularClosed && ["Acc", "Verb", "Obl"].includes(pos)) continue;
+
+                /* 3. Global Anti-Repetition Penalty */
+                const priorUses = st.usedCounts[cand.dev] || 0;
+                const repPenalty = priorUses > 0 ? (-15.0 * Math.pow(priorUses, 1.7)) : 2.5;
+
+                /* 4. Vibhakti Case Diversity Check (>50% same case penalty) */
+                let diversityPenalty = 0.0;
+                if (nextVibs.length >= 3) {
+                  const caseTokens = nextVibs.filter(v => !["Ind", "Verb_3sg", "Verb_3du"].includes(v));
+                  if (caseTokens.length >= 2) {
+                    const freq = {};
+                    let maxSame = 0;
+                    caseTokens.forEach(v => {
+                      freq[v] = (freq[v] || 0) + 1;
+                      if (freq[v] > maxSame) maxSame = freq[v];
+                    });
+                    if (maxSame / caseTokens.length > 0.5) {
+                      diversityPenalty -= 14.0;
+                    }
+                  }
+                }
+
+                /* 5. Yogyata & Karaka Valency Scoring */
+                let yogyataScore = 0.0;
                 if (pos === "Sutra") {
                   yogyataScore += 14.0;
+                  nextVibs = [];
                 } else if (["Nom", "Int", "Rel"].includes(pos)) {
-                  if (pos === "Rel") {
-                    nextCorr = true;
-                    yogyataScore += 3.5;
-                  } else if (st.expCorr && ["सः", "सा", "तत्"].includes(cand.dev)) {
-                    nextCorr = false;
-                    yogyataScore += 8.5;
-                  }
-                  if (nextKarta === null) {
-                    nextKarta = sem;
-                    yogyataScore += 4.5;
-                  } else {
-                    yogyataScore += 4.0;
-                  }
+                  yogyataScore += st.kartaCount === 0 ? 5.5 : 4.5;
+                  if (st.expCorr && ["सः", "सा", "तत्"].includes(cand.dev)) yogyataScore += 8.5;
+                } else if (pos === "Obl") {
+                  yogyataScore += 6.2;
                 } else if (pos === "Acc") {
                   if (st.expCorr && cand.dev === "तत्") {
                     nextCorr = false;
                     yogyataScore += 8.5;
                   }
-                  if (nextKarma === null) {
-                    nextKarma = sem;
-                    yogyataScore += 5.0;
-                  } else {
-                    yogyataScore -= 3.5;
-                  }
-                } else if (pos === "Adj") {
-                  if (st.kartaSem && (sem === "ANY" || sem === st.kartaSem)) {
+                  if (nextKarmaSem === null) {
+                    nextKarmaSem = sem;
                     yogyataScore += 5.5;
                   } else {
-                    yogyataScore += 2.0;
+                    continue;
                   }
+                } else if (pos === "Adj") {
+                  yogyataScore += (st.kartaSem && (sem === "ANY" || sem === st.kartaSem)) ? 5.5 : 2.0;
                 } else if (pos === "Verb") {
+                  const verbNum = cand.num || "sg";
+                  if (st.kartaCount >= 2 && verbNum !== "du") {
+                    yogyataScore -= 18.0;
+                  } else if (st.kartaCount <= 1 && verbNum === "du") {
+                    yogyataScore -= 18.0;
+                  } else {
+                    yogyataScore += 6.0;
+                  }
+
                   const subjOk = (st.kartaSem === null || st.kartaSem === "ANY" || cand.subj_sem.has(st.kartaSem));
                   yogyataScore += subjOk ? 6.0 : -22.0;
 
                   if (cand.valency === "trans") {
                     if (st.karmaSem === null) {
-                      yogyataScore -= 8.0;
+                      yogyataScore -= 9.0;
                     } else if (st.karmaSem === "ANY" || cand.obj_sem.has(st.karmaSem)) {
-                      yogyataScore += 8.5;
+                      yogyataScore += 9.0;
                     } else {
                       yogyataScore -= 22.0;
                     }
                   } else {
-                    yogyataScore += st.karmaSem === null ? 6.5 : -4.0;
+                    yogyataScore += st.karmaSem === null ? 7.0 : -5.0;
                   }
-                  nextKarta = null;
-                  nextKarma = null;
+
+                  nextKartaCount = 0;
+                  nextKartaNum = "sg";
+                  nextKartaSem = null;
+                  nextKarmaSem = null;
+                  nextCopularClosed = false;
+                  nextVibs = [];
                 } else if (["Part", "Conj", "Ind"].includes(pos)) {
-                  yogyataScore += ["Part", "Conj", "Neg", "NegImp"].includes(prevPos) ? -9.0 : 2.8;
+                  yogyataScore += ["Part", "Conj", "Neg", "NegImp"].includes(prevPos) ? -10.0 : 3.2;
+                  if (st.isCopularClosed && pos === "Part") {
+                    nextKartaCount = 0;
+                    nextKartaNum = "sg";
+                    nextKartaSem = null;
+                    nextCopularClosed = false;
+                    nextVibs = [];
+                  }
                 }
 
                 if (prevWord) {
                   yogyataScore += (COLLOCATION_PMI_BONUSES[`${prevWord.dev}|${cand.dev}`] || 0.0);
                 }
 
+                /* 6. Anushtubh Chandas Meter Score */
                 const chandasScore = scoreAnushtubhCadence(st.sylCount, cand.lg);
                 const nextSylCount = st.sylCount + cand.lg.length;
-                const spanBonus = Math.pow(chunk.length, 1.45) * 2.2;
+                const spanBonus = Math.pow(chunk.length, 1.55) * 2.6;
 
                 const nextCounts = Object.assign({}, st.usedCounts);
                 nextCounts[cand.dev] = priorUses + 1;
 
                 dp[i + span].push({
-                  score: st.score + yogyataScore + chandasScore + spanBonus + repPenalty,
+                  score: st.score + yogyataScore + chandasScore + spanBonus + repPenalty + diversityPenalty,
                   words: [...st.words, cand],
                   usedCounts: nextCounts,
                   sylCount: nextSylCount,
-                  kartaSem: nextKarta,
-                  karmaSem: nextKarma,
-                  expCorr: nextCorr
+                  kartaCount: nextKartaCount,
+                  kartaNum: nextKartaNum,
+                  kartaSem: nextKartaSem,
+                  karmaSem: nextKarmaSem,
+                  isCopularClosed: nextCopularClosed,
+                  expCorr: nextCorr,
+                  clauseVibs: nextVibs
                 });
               }
             }
@@ -2318,12 +2406,16 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
             const ch = choices[0].split(" ")[0];
             dp[i + 1].push({
               score: st.score - 3.0,
-              words: [...st.words, { dev: ch, iast: ch, pos: "Part", sem: "ANY", lg: ["L"], gloss: `syllable (${d})` }],
+              words: [...st.words, { dev: ch, iast: ch, pos: "Part", vibhakti: "Ind", num: "sg", sem: "ANY", lg: ["L"], gloss: `syllable (${d})` }],
               usedCounts: st.usedCounts,
               sylCount: st.sylCount + 1,
+              kartaCount: st.kartaCount,
+              kartaNum: st.kartaNum,
               kartaSem: st.kartaSem,
               karmaSem: st.karmaSem,
-              expCorr: st.expCorr
+              isCopularClosed: st.isCopularClosed,
+              expCorr: st.expCorr,
+              clauseVibs: st.clauseVibs
             });
           }
         }
@@ -2344,7 +2436,7 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
         out.push({
           ...formatted,
           digits_preserved: digitsPreserved,
-          verification: digitsPreserved ? "Pāṇinian Yogyatā & Chandas • Exact Digits ✓" : "Pāṇinian Yogyatā & Chandas"
+          verification: digitsPreserved ? "Pāṇinian Kāraka & Chandas • Exact Digits ✓" : "Pāṇinian Kāraka & Chandas"
         });
         if (out.length >= 4) break;
       }
@@ -2394,7 +2486,7 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
     function scheduleRemoteReverseFetch(targetStr, currentTopInput) {
       clearTimeout(reverseFetchTimer);
       const statusEl = document.getElementById("reverseEngineStatus");
-      if (statusEl) statusEl.textContent = "Querying Inria & Yogyatā Solver...";
+      if (statusEl) statusEl.textContent = "Querying Inria & Kāraka Lock Solver...";
 
       reverseFetchTimer = setTimeout(async () => {
         const controller = new AbortController();
@@ -2409,13 +2501,13 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
           const remoteItems = (data.meaningful_phrases || []).filter(p => p.devanagari !== currentTopInput);
           if (remoteItems.length > 0) {
             renderReverseSuggestionCards(remoteItems);
-            if (statusEl) statusEl.textContent = remoteItems[0].verification || "Inria & Yogyatā Verified";
+            if (statusEl) statusEl.textContent = remoteItems[0].verification || "Inria & Kāraka Lock Verified";
           } else if (statusEl) {
-            statusEl.textContent = "Yogyatā & Anuṣṭubh Solver Active";
+            statusEl.textContent = "Strict Kartā & Vibhakti Solver Active";
           }
         } catch (err) {
           clearTimeout(timeoutId);
-          if (statusEl) statusEl.textContent = "Local Yogyatā & Chandas Solver Active";
+          if (statusEl) statusEl.textContent = "Local Kartā & Vibhakti Solver Active";
         }
       }, 600);
     }
