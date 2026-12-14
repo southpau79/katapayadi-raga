@@ -1,12 +1,12 @@
 """
-FastAPI Backend for Katapayadi Raga Engine v6.6
+FastAPI Backend for Katapayadi Raga Engine v6.8
 Exposes REST endpoints for decoding Raga names, full Aksara/Varnamala syllable decomposition,
 Vedic Svara (Udatta, Anudatta, Svarita) pitch-accent contour analysis, fetching random sacred verses
-(Rigveda Samhita, Bhagavad Gita, Upanishads), Rhetorical Reverse Katapayadi generation
-(Sankhya -> Poetic Sanskrit Verses), analyzing Chandas prosodic Tala, identifying mathematical
-constants and OEIS integer sequences (via mpmath & OEIS JSON API), deriving Personal Sonic Shruti
-octaves, synthesizing warm acoustic Carnatic WAV soundscapes, generating Story cards, and verifying
-HMAC Pro keys.
+(Rigveda Samhita, Bhagavad Gita, Upanishads), Sensible Sanskrit Passage Reverse Katapayadi generation
+(Sankhya -> Multi-Clause Rhetorical Sanskrit Passages), analyzing Chandas prosodic Tala, identifying
+mathematical constants and OEIS integer sequences (via mpmath & OEIS JSON API), deriving Personal
+Sonic Shruti octaves, synthesizing warm acoustic Carnatic WAV soundscapes (including Nadaswaram &
+continuous Violin Sa sustain), generating Story cards, and verifying HMAC Pro keys.
 """
 
 from functools import lru_cache
@@ -30,7 +30,7 @@ from raga_engine import (
     verify_license_key,
 )
 
-app = FastAPI(title="Kaṭapayādi Melakarta Raga API", version="2.8.0")
+app = FastAPI(title="Kaṭapayādi Melakarta Raga API", version="2.9.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -52,7 +52,7 @@ def _query_oeis_cached(oeis_query: str) -> list:
         return []
     try:
         url = f"https://oeis.org/search?fmt=json&q={oeis_query}"
-        with httpx.Client(timeout=4.5, headers={"User-Agent": "KatapayadiRagaEngine/2.8"}) as client:
+        with httpx.Client(timeout=4.5, headers={"User-Agent": "KatapayadiRagaEngine/2.9"}) as client:
             resp = client.get(url)
             if resp.status_code != 200:
                 return []
@@ -76,7 +76,7 @@ def _query_oeis_cached(oeis_query: str) -> list:
 
 @app.get("/")
 def root():
-    return {"service": "Kaṭapayādi Melakarta Raga API", "version": "2.8.0", "status": "ok"}
+    return {"service": "Kaṭapayādi Melakarta Raga API", "version": "2.9.0", "status": "ok"}
 
 
 @app.get("/health")
@@ -161,8 +161,8 @@ def stream_raga_audio(
     mood: str = Query("alapana", pattern="^(alapana|balanced|tillana)$"),
     instrument: str = Query(
         "flute",
-        pattern="^(tanpura_only|sitar|veena|flute|santoor|tabla|mridangam|ensemble|symphony)$",
-        description="Lead instrument, percussion, or full Carnatic symphony",
+        pattern="^(tanpura_only|sitar|veena|flute|santoor|nadaswaram|tabla|mridangam|ensemble|symphony)$",
+        description="Lead instrument, Nadaswaram, percussion, or full Carnatic symphony",
     ),
     inst_vol: float = Query(0.85, ge=0.0, le=1.5, description="Instrument / Symphony bus gain"),
     bg_vol: float = Query(0.75, ge=0.0, le=1.5, description="Background / Entrainment bus gain"),
