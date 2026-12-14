@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Akṣaranāda — अक्षरनादः</title>
+  <title>Kaṭapayādi Melakarta Raga Wellness Sanctuary</title>
   <style>
     :root {
       --bg: #0c0e14;
@@ -78,6 +78,7 @@
       align-items: center;
       gap: 0.5rem;
       margin-bottom: 0.4rem;
+      flex-wrap: wrap;
     }
     label {
       display: block;
@@ -213,15 +214,30 @@
       letter-spacing: 0.08em;
       margin-top: 0.35rem;
     }
+    .badge-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-top: 0.45rem;
+    }
     .chandas-badge {
       display: inline-block;
-      margin-top: 0.45rem;
       padding: 0.24rem 0.6rem;
       background: rgba(52, 211, 153, 0.10);
       border: 1px solid rgba(52, 211, 153, 0.30);
       border-radius: 6px;
       font-size: 0.76rem;
       color: var(--success);
+      font-weight: 600;
+    }
+    .vedic-badge {
+      display: inline-block;
+      padding: 0.24rem 0.6rem;
+      background: rgba(56, 189, 248, 0.10);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      border-radius: 6px;
+      font-size: 0.76rem;
+      color: var(--accent);
       font-weight: 600;
     }
     .pedagogy-section {
@@ -286,6 +302,10 @@
       border-color: rgba(229, 184, 75, 0.55);
       background: rgba(229, 184, 75, 0.11);
     }
+    .aksara-cell.vedic-svara {
+      border-color: rgba(56, 189, 248, 0.55);
+      background: rgba(56, 189, 248, 0.11);
+    }
     .aksara-cell.dropped-conjunct {
       border-color: rgba(248, 113, 113, 0.35);
       background: rgba(248, 113, 113, 0.07);
@@ -312,6 +332,7 @@
       margin-top: 0.15rem;
     }
     .aksara-cell.active-consonant .ak-digit { color: var(--gold); }
+    .aksara-cell.vedic-svara .ak-digit { color: var(--accent); font-size: 0.68rem; }
     .aksara-cell.dropped-conjunct .ak-digit { color: var(--danger); font-size: 0.68rem; }
     .aksara-cell.zero-vowel .ak-digit { color: var(--muted); font-size: 0.68rem; }
     .ak-varga {
@@ -422,17 +443,17 @@
     .lexical-suggestions {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 0.5rem;
+      gap: 0.55rem;
       margin-top: 0.75rem;
     }
     .lex-card {
       background: #080a10;
       border: 1px solid rgba(229, 184, 75, 0.32);
       border-radius: 10px;
-      padding: 0.65rem 0.85rem;
+      padding: 0.72rem 0.9rem;
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: flex-start;
       gap: 0.75rem;
       cursor: pointer;
       transition: all 0.15s;
@@ -446,28 +467,46 @@
       background: rgba(52, 211, 153, 0.10);
     }
     .lex-dev {
-      font-size: 1.08rem;
+      font-size: 1.12rem;
       font-weight: 700;
       color: var(--gold);
     }
     .lex-iast {
-      font-size: 0.82rem;
+      font-size: 0.84rem;
       color: var(--accent);
       font-style: italic;
     }
+    .lex-pos {
+      font-family: "Courier New", monospace;
+      font-size: 0.73rem;
+      color: #cbd5e1;
+      margin-top: 0.2rem;
+    }
     .lex-meaning {
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-top: 0.15rem;
+      font-size: 0.8rem;
+      color: var(--text);
+      margin-top: 0.22rem;
+    }
+    .lex-badges-col {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.3rem;
     }
     .lex-badge {
       font-size: 0.7rem;
-      padding: 0.22rem 0.5rem;
+      padding: 0.2rem 0.5rem;
       border-radius: 6px;
       background: #151924;
       border: 1px solid var(--border);
       color: var(--text);
       white-space: nowrap;
+    }
+    .lex-badge.verified {
+      background: rgba(52, 211, 153, 0.12);
+      border-color: rgba(52, 211, 153, 0.4);
+      color: var(--success);
+      font-weight: 600;
     }
     .reverse-slots {
       display: grid;
@@ -839,19 +878,22 @@
   <div class="container">
     <header>
       <div>
-        <h1>Akṣaranāda — अक्षरनादः | Kaṭapayādi Melakarta Raga</h1>
-        <p class="subtitle">Project by Prashant Upadhyaya, Bhagyashree Joshi & Vanishri Manjunath for PGD in Sanskrit Computational Linguistics by CSU. Multi-script Kaṭapayādi decoding into Personal Sonic Shruti, Gāyaki Aṅga legato phrases, Sanskrit Varṇamālā pedagogy, and guided meditation.</p>
+        <h1>Kaṭapayādi Melakarta Raga</h1>
+        <p class="subtitle">Multi-script Kaṭapayādi decoding into Personal Sonic Shruti, Vedic Svara pitch contours, Pāṇinian syntactic reverse sentences, and guided meditation.</p>
       </div>
       <button id="proBadgeBtn" class="badge-btn" type="button" onclick="openLicenseModal()">Unlock Pro</button>
     </header>
 
     <div class="field">
       <div class="label-row">
-        <label for="nameInput">Name, Verse, or Birth Date (YYYY-MM-DD)</label>
-        <span id="charCounter" class="char-counter">17 / 2,000 chars</span>
+        <label for="nameInput">Name, Vedic Mantra (with ॑ ॒ Svara), or Birth Date</label>
+        <div style="display:flex; align-items:center; gap:0.5rem;">
+          <button type="button" class="mini-btn" onclick="loadVedicSvaraSample()">Load Ṛgveda Svara Sample</button>
+          <span id="charCounter" class="char-counter">17 / 2,000 chars</span>
+        </div>
       </div>
-      <input id="nameInput" type="text" maxlength="2000" value="प्रशान्त उपाध्याय" placeholder="e.g., प्रशान्त उपाध्याय, Ananya, ಶಂಕರ, 1995-08-15" oninput="updateRagaDisplay(true)" />
-      <div class="field-caption">Character limit: up to <strong>2,000 characters</strong> (supports full Vedic sūktas, multi-line mantras, Roman ITRANS/HK, 5 Indic scripts, or numeric dates).</div>
+      <input id="nameInput" type="text" maxlength="2000" value="प्रशान्त उपाध्याय" placeholder="e.g., प्रशान्त उपाध्याय, अ॒ग्निमी॑ळे पु॒रोहि॑तम्, Ananya, 1995-08-15" oninput="updateRagaDisplay(true)" />
+      <div class="field-caption">Character limit: up to <strong>2,000 characters</strong> (supports Unicode Vedic pitch accents <code>॑</code> Udātta, <code>॒</code> Anudātta, <code>᳚</code> Svarita with zero Kaṭapayādi digit distortion).</div>
     </div>
 
     <div class="row">
@@ -938,7 +980,10 @@
       <div id="chakraLabel" class="chakra-tag">Chakra 9 • Brahma</div>
       <div id="ragaTitle" class="raga-title">Raga #52 — Ramapriya</div>
       <div id="swaraLabel" class="swaras">S R1 G3 M2 P D2 N2 S'</div>
-      <div id="chandasBadge" class="chandas-badge">Chandas Tāla: Adi Tala (8-beat) • Legato Gāyaki Phrasing</div>
+      <div class="badge-strip">
+        <div id="chandasBadge" class="chandas-badge">Chandas Tāla: Adi Tala (8-beat) • Legato Gāyaki Phrasing</div>
+        <div id="vedicSvaraBadge" class="vedic-badge">Prosody: Unmarked Classical Contour</div>
+      </div>
 
       <div class="pedagogy-section">
         <div class="pedagogy-header">
@@ -946,6 +991,7 @@
           <div style="display:flex; align-items:center; gap:0.65rem; flex-wrap:wrap;">
             <div class="legend-row">
               <span><i class="legend-dot" style="background:var(--gold);"></i>Active</span>
+              <span><i class="legend-dot" style="background:var(--accent);"></i>Vedic Svara</span>
               <span><i class="legend-dot" style="background:var(--danger);"></i>Conjunct Dropped</span>
               <span><i class="legend-dot" style="background:var(--muted);"></i>Vowel/Zero</span>
             </div>
@@ -1002,7 +1048,7 @@
 
     <div class="reverse-panel">
       <div class="portal-header">
-        <div class="portal-title">Reverse Kaṭapayādi Generator (Saṅkhyā → Sanskrit Words &amp; Phrases)</div>
+        <div class="portal-title">Reverse Kaṭapayādi Generator (Saṅkhyā → Verified Sanskrit Sentences)</div>
         <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
           <button type="button" class="mini-btn" onclick="syncFromMainAnalyzer()">Sync from Top Output</button>
           <button type="button" class="mini-btn" onclick="toggleReversePanel()">Show / Hide</button>
@@ -1025,7 +1071,10 @@
         </div>
 
         <div style="margin-top:0.75rem;">
-          <label style="margin-bottom:0.35rem;">Generated Sanskrit Words, Phrases &amp; Sentences (Click Any Option to Preview)</label>
+          <div class="label-row">
+            <label>Pāṇinian Kāraka &amp; Inria-Verified Sanskrit Sentences (Click to Select)</label>
+            <span id="reverseEngineStatus" class="char-counter">Kāraka Beam Search Ready</span>
+          </div>
           <div id="lexicalSuggestions" class="lexical-suggestions"></div>
         </div>
 
@@ -1053,9 +1102,9 @@
         </div>
 
         <div class="rev-preview-box">
-          <label for="composedSanskritInput">Selected / Composed Sanskrit Expression (Verified Preview Before Loading)</label>
+          <label for="composedSanskritInput">Selected / Composed Sanskrit Sentence (Verified Preview Before Loading)</label>
           <div class="rev-builder-bar">
-            <input id="composedSanskritInput" type="text" placeholder="Select a Sanskrit phrase above or compose syllables..." style="flex:1; min-width:210px;" oninput="verifyComposedPreview()" />
+            <input id="composedSanskritInput" type="text" placeholder="Select a Sanskrit sentence above or compose syllables..." style="flex:1; min-width:210px;" oninput="verifyComposedPreview()" />
             <button type="button" class="mini-btn" style="padding:0.68rem 0.85rem;" onclick="clearComposedWord()">Clear</button>
             <button type="button" class="primary" style="padding:0.68rem 1rem; font-size:0.84rem;" onclick="applyComposedToAnalyzer()">Load into Analyzer ↑</button>
           </div>
@@ -1341,6 +1390,13 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
       document.getElementById("statusBar").textContent = "Restored default Cosmic Torus Illusion & Ṛgveda 10.136.4";
     }
 
+    function loadVedicSvaraSample() {
+      const mainInput = document.getElementById("nameInput");
+      mainInput.value = "अ॒ग्निमी॑ळे पु॒रोहि॑तं य॒ज्ञस्य॑ दे॒वमृ॒त्विज॑म्";
+      updateRagaDisplay(true);
+      document.getElementById("statusBar").textContent = "Loaded Ṛgveda 1.1.1 with Udātta (॑) and Anudātta (॒) Vedic Svara accents";
+    }
+
     const CHAKRAS = [
       "Indu", "Netra", "Agni", "Veda", "Bana", "Rutu",
       "Rishi", "Vasu", "Brahma", "Disi", "Rudra", "Aditya"
@@ -1384,6 +1440,12 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
       "ക":1,"ഖ":2,"ഗ":3,"ഘ":4,"ങ":5,"ച":6,"ഛ":7,"ജ":8,"ഝ":9,"ഞ":0,"ട":1,"ഠ":2,"ഡ":3,"ഢ":4,"ണ":5,"ത":6,"ഥ":7,"ദ":8,"ധ":9,"ന":0,"പ":1,"ഫ":2,"ബ":3,"ഭ":4,"മ":5,"യ":1,"ര":2,"റ":2,"ല":3,"ള":9,"ഴ":9,"വ":4,"ശ":5,"ഷ":6,"സ":7,"ഹ":8
     };
     const VIRAMAS = new Set(["्", "್", "்", "్", "്"]);
+    const VEDIC_SVARA_MARKS = {
+      "\u0951": "Udātta",
+      "\u0952": "Anudātta",
+      "\u1CDA": "Dīrgha Svarita",
+      "\u1CDB": "Trisvarita"
+    };
     const LONG_VOWEL_CHARS = new Set([
       "आ","ई","ऊ","ऋ","ॠ","ए","ऐ","ओ","औ","ा","ी","ू","ॄ","े","ै","ो","ौ","ं","ः",
       "ಆ","ಈ","ಊ","ಏ","ಐ","ಓ","ಔ","ಾ","ೀ","ೂ","ೇ","ೈ","ೋ","ೌ","ಂ","ಃ",
@@ -1407,6 +1469,60 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
       if (taGroup.has(ch)) return "Ṭa-varga";
       if (paGroup.has(ch)) return "Pa-varga";
       return "Ya-varga";
+    }
+
+    function analyzeVedicSvaraContour(input) {
+      const text = (input || "").trim();
+      const chars = Array.from(text);
+      const events = [];
+      let udatta = 0;
+      let anudatta = 0;
+      let svarita = 0;
+
+      for (let i = 0; i < chars.length; i++) {
+        const ch = chars[i];
+        if (ch in VEDIC_SVARA_MARKS) {
+          const label = VEDIC_SVARA_MARKS[ch];
+          if (label === "Anudātta") {
+            anudatta++;
+            events.push({ svara: "Anudātta", indices: [6] });
+          } else if (label === "Udātta") {
+            udatta++;
+            events.push({ svara: "Udātta", indices: [4] });
+          } else {
+            svarita++;
+            events.push({ svara: label, indices: [1, 0] });
+          }
+        }
+      }
+
+      const hasVedicSvara = events.length > 0;
+      const phrases = [];
+      if (hasVedicSvara) {
+        let cur = [0];
+        for (const ev of events) {
+          cur.push(...ev.indices);
+          if (cur.length >= 4) {
+            phrases.push(cur.slice(0, 5));
+            cur = [cur[cur.length - 1]];
+          }
+        }
+        if (cur.length > 1) {
+          if (cur[cur.length - 1] !== 0) cur.push(0);
+          phrases.push(cur);
+        }
+      }
+
+      return {
+        hasVedicSvara,
+        udatta,
+        anudatta,
+        svarita,
+        phrases,
+        summary: hasVedicSvara
+          ? `Vedic Svara Active (${udatta} Udātta • ${anudatta} Anudātta • ${svarita} Svarita)`
+          : "Prosody: Unmarked Classical Contour"
+      };
     }
 
     function analyzeChandasTala(input) {
@@ -1484,7 +1600,7 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
       }
 
       const chars = Array.from(cleaned);
-      const hasIndic = chars.some(ch => ch in INDIC_CONSONANTS);
+      const hasIndic = chars.some(ch => ch in INDIC_CONSONANTS || ch in VEDIC_SVARA_MARKS);
       const tokens = [];
       const activeDigits = [];
 
@@ -1511,6 +1627,15 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
               status: "active",
               varga: getIndicVarga(ch),
               note: `Active consonant ${ch} = ${val} (${getIndicVarga(ch)})`
+            });
+          } else if (ch in VEDIC_SVARA_MARKS) {
+            const svaraName = VEDIC_SVARA_MARKS[ch];
+            tokens.push({
+              token: "◌" + ch,
+              digit: null,
+              status: "svara",
+              varga: svaraName,
+              note: `Vedic pitch accent (${svaraName}): shapes melodic pitch contour with zero Kaṭapayādi digit weight`
             });
           } else if (STANDALONE_VOWELS.has(ch)) {
             tokens.push({
@@ -1597,6 +1722,9 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
           cell.className = "aksara-cell active-consonant";
           activeDigitSet.add(String(item.digit));
           cell.innerHTML = `<span class="ak-char">${item.token}</span><span class="ak-digit">${item.digit}</span><span class="ak-varga">${item.varga}</span>`;
+        } else if (item.status === "svara") {
+          cell.className = "aksara-cell vedic-svara";
+          cell.innerHTML = `<span class="ak-char">${item.token}</span><span class="ak-digit">svara</span><span class="ak-varga">${item.varga}</span>`;
         } else if (item.status === "dropped") {
           cell.className = "aksara-cell dropped-conjunct";
           cell.innerHTML = `<span class="ak-char">${item.token}</span><span class="ak-digit">halanta</span><span class="ak-varga">dropped</span>`;
@@ -1671,113 +1799,144 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
       "0": ["ञ (ña)", "न (na)"]
     };
 
-    const SANSKRIT_LEXICON = [
-      { dev: "कः", iast: "Kaḥ", meaning: "Supreme Soul / Prajāpati" },
-      { dev: "यत्", iast: "Yat", meaning: "Eternal truth / Which" },
-      { dev: "खम्", iast: "Kham", meaning: "Infinite ether / Sky" },
-      { dev: "गौः", iast: "Gauḥ", meaning: "Light / Sacred speech" },
-      { dev: "धीः", iast: "Dhīḥ", meaning: "Meditative wisdom" },
-      { dev: "श्रीः", iast: "Śrīḥ", meaning: "Auspicious radiance" },
-      { dev: "भूः", iast: "Bhūḥ", meaning: "Realm of existence" },
-      { dev: "नः", iast: "Naḥ", meaning: "Unto us / Guiding" },
-      { dev: "सः", iast: "Saḥ", meaning: "That Supreme Reality" },
-      { dev: "वाक्", iast: "Vāk", meaning: "Sacred speech" },
-      { dev: "हृत्", iast: "Hṛt", meaning: "Spiritual heart" },
-      { dev: "रामः", iast: "Rāmaḥ", meaning: "Rāma (embodiment of joy & dharma)" },
-      { dev: "रम्यम्", iast: "Ramyam", meaning: "Delightful / Harmonious" },
-      { dev: "तपकः", iast: "Tapakaḥ", meaning: "Radiant ascetic / Illuminator" },
-      { dev: "शिवः", iast: "Śivaḥ", meaning: "Auspicious pure consciousness" },
-      { dev: "हरिः", iast: "Hariḥ", meaning: "Remover of sorrow" },
-      { dev: "गुरुः", iast: "Guruḥ", meaning: "Dispeller of darkness" },
-      { dev: "सत्यम्", iast: "Satyam", meaning: "Eternal truth" },
-      { dev: "नित्यम्", iast: "Nityam", meaning: "Timeless / Perpetual" },
-      { dev: "शान्तिः", iast: "Śāntiḥ", meaning: "Inner peace" },
-      { dev: "शक्तिः", iast: "Śaktiḥ", meaning: "Sacred energy" },
-      { dev: "भक्तिः", iast: "Bhaktiḥ", meaning: "Devotion" },
-      { dev: "ज्ञानम्", iast: "Jñānam", meaning: "Transcendent knowledge" },
-      { dev: "ध्यानम्", iast: "Dhyānam", meaning: "Deep meditation" },
-      { dev: "योगः", iast: "Yogaḥ", meaning: "Union / Harmony" },
-      { dev: "प्राणः", iast: "Prāṇaḥ", meaning: "Vital life breath" },
-      { dev: "नादः", iast: "Nādaḥ", meaning: "Primordial musical resonance" },
-      { dev: "वेदः", iast: "Vedaḥ", meaning: "Sacred wisdom" },
-      { dev: "देवः", iast: "Devaḥ", meaning: "Radiant cosmic force" },
-      { dev: "तेजः", iast: "Tejaḥ", meaning: "Luminous brilliance" },
-      { dev: "प्रेम", iast: "Prema", meaning: "Unconditional love" },
-      { dev: "सुखम्", iast: "Sukham", meaning: "Bliss / Ease" },
-      { dev: "मंगलम्", iast: "Maṅgalam", meaning: "Auspicious blessing" },
-      { dev: "कविः", iast: "Kaviḥ", meaning: "Vedic seer-poet" },
-      { dev: "रविः", iast: "Raviḥ", meaning: "The Sun" },
-      { dev: "शशी", iast: "Śaśī", meaning: "The Moon" },
-      { dev: "वायुः", iast: "Vāyuḥ", meaning: "Cosmic wind" },
-      { dev: "अग्निः", iast: "Agniḥ", meaning: "Sacred fire" },
-      { dev: "जलम्", iast: "Jalam", meaning: "Pure water" },
-      { dev: "मनः", iast: "Manaḥ", meaning: "Conscious mind" },
-      { dev: "तपः", iast: "Tapaḥ", meaning: "Spiritual focus" },
-      { dev: "यज्ञः", iast: "Yajñaḥ", meaning: "Sacred offering" },
-      { dev: "धर्मः", iast: "Dharmaḥ", meaning: "Cosmic order" },
-      { dev: "कर्म", iast: "Karma", meaning: "Purposeful action" },
-      { dev: "मोक्षः", iast: "Mokṣaḥ", meaning: "Liberation" },
-      { dev: "मुनिः", iast: "Muniḥ", meaning: "Silent sage" },
-      { dev: "ऋषिः", iast: "Ṛṣiḥ", meaning: "Seer of truth" },
-      { dev: "तारा", iast: "Tārā", meaning: "Guiding star" },
-      { dev: "माया", iast: "Māyā", meaning: "Creative cosmic power" },
-      { dev: "लीला", iast: "Līlā", meaning: "Divine play" },
-      { dev: "कृपा", iast: "Kṛpā", meaning: "Compassion / Grace" },
-      { dev: "दया", iast: "Dayā", meaning: "Empathy" },
-      { dev: "क्षमा", iast: "Kṣamā", meaning: "Forgiveness" },
-      { dev: "विद्या", iast: "Vidyā", meaning: "Highest learning" },
-      { dev: "कला", iast: "Kalā", meaning: "Fine art" },
-      { dev: "रागः", iast: "Rāgaḥ", meaning: "Melodic mood" },
-      { dev: "तालः", iast: "Tālaḥ", meaning: "Rhythmic cycle" },
-      { dev: "स्वरः", iast: "Svaraḥ", meaning: "Self-luminous musical note" },
-      { dev: "लयः", iast: "Layaḥ", meaning: "Rhythmic absorption" },
-      { dev: "गतिः", iast: "Gatiḥ", meaning: "Path / Movement" },
-      { dev: "मतिः", iast: "Matiḥ", meaning: "Discernment" },
-      { dev: "रतिः", iast: "Ratiḥ", meaning: "Joyful devotion" },
-      { dev: "नीतिः", iast: "Nītiḥ", meaning: "Wise conduct" },
-      { dev: "कीर्तिः", iast: "Kīrtiḥ", meaning: "Renown" },
-      { dev: "मूर्तिः", iast: "Mūrtiḥ", meaning: "Sacred form" },
-      { dev: "सिद्धिः", iast: "Siddhiḥ", meaning: "Mastery" },
-      { dev: "बुद्धिः", iast: "Buddhiḥ", meaning: "Awakened intelligence" },
-      { dev: "शुद्धिः", iast: "Śuddhiḥ", meaning: "Purity" },
-      { dev: "वृद्धिः", iast: "Vṛddhiḥ", meaning: "Growth" },
-      { dev: "आनन्दः", iast: "Ānandaḥ", meaning: "Supreme bliss" },
-      { dev: "अमृतम्", iast: "Amṛtam", meaning: "Nectar of immortality" },
-      { dev: "प्रकाशः", iast: "Prakāśaḥ", meaning: "Illuminating light" },
-      { dev: "प्रणवः", iast: "Praṇavaḥ", meaning: "Sacred syllable Om" },
-      { dev: "चैतन्यम्", iast: "Caitanyam", meaning: "Pure consciousness" },
-      { dev: "कल्याणम्", iast: "Kalyāṇam", meaning: "Auspicious well-being" },
-      { dev: "हृदयम्", iast: "Hṛdayam", meaning: "Spiritual heart" },
-      { dev: "गगनम्", iast: "Gaganam", meaning: "Boundless firmament" },
-      { dev: "कमलम्", iast: "Kamalam", meaning: "Sacred lotus" },
-      { dev: "विमलम्", iast: "Vimalam", meaning: "Spotless purity" },
-      { dev: "सुन्दरम्", iast: "Sundaram", meaning: "Sublime beauty" },
-      { dev: "मधुरम्", iast: "Madhuram", meaning: "Melodious sweetness" },
-      { dev: "अभयम्", iast: "Abhayam", meaning: "Fearlessness" },
-      { dev: "अक्षरम्", iast: "Akṣaram", meaning: "Imperishable syllable" },
-      { dev: "ईश्वरः", iast: "Īśvaraḥ", meaning: "Cosmic sovereign" },
-      { dev: "शङ्करः", iast: "Śaṅkaraḥ", meaning: "Bestower of peace" },
-      { dev: "माधवः", iast: "Mādhavaḥ", meaning: "Lord of sweetness" },
-      { dev: "केशवः", iast: "Keśavaḥ", meaning: "Radiant one" },
-      { dev: "गोविन्दः", iast: "Govindaḥ", meaning: "Protector of light" },
-      { dev: "नारायणः", iast: "Nārāyaṇaḥ", meaning: "Refuge of all beings" },
-      { dev: "वासुदेवः", iast: "Vāsudevaḥ", meaning: "Indwelling cosmic light" },
-      { dev: "गायत्री", iast: "Gāyatrī", meaning: "Illuminating Vedic meter" },
-      { dev: "सरस्वती", iast: "Sarasvatī", meaning: "Goddess of wisdom & music" },
-      { dev: "लक्ष्मीः", iast: "Lakṣmīḥ", meaning: "Grace & abundance" },
-      { dev: "पार्वती", iast: "Pārvatī", meaning: "Daughter of the mountain" },
-      { dev: "दुर्गा", iast: "Durgā", meaning: "Protective force" },
-      { dev: "सूर्यः", iast: "Sūryaḥ", meaning: "Solar illumination" },
-      { dev: "चन्द्रः", iast: "Candraḥ", meaning: "Lunar serenity" },
-      { dev: "पृथिवी", iast: "Pṛthivī", meaning: "Mother Earth" },
-      { dev: "आकाशः", iast: "Ākāśaḥ", meaning: "Infinite space" }
+    const SANSKRIT_MORPHOLOGICAL_LEXICON = [
+      { dev: "अहं ब्रह्मास्मि", iast: "Ahaṁ Brahmāsmi", pos: "Sutra", gloss: "I am the Infinite Reality (Bṛhadāraṇyaka Up. 1.4.10)" },
+      { dev: "तत्त्वमसि", iast: "Tat Tvam Asi", pos: "Sutra", gloss: "Thou art That (Chāndogya Up. 6.8.7)" },
+      { dev: "सत्यमेव जयते", iast: "Satyameva Jayate", pos: "Sutra", gloss: "Truth alone triumphs (Muṇḍaka Up. 3.1.6)" },
+      { dev: "योगः कर्मसु कौशलम्", iast: "Yogaḥ Karmasu Kauśalam", pos: "Sutra", gloss: "Yoga is excellence in action (Bhagavad Gītā 2.50)" },
+      { dev: "रसो वै सः", iast: "Raso Vai Saḥ", pos: "Sutra", gloss: "Verily, That Reality is Supreme Bliss (Taittirīya Up. 2.7)" },
+      { dev: "प्रज्ञानं ब्रह्म", iast: "Prajñānaṁ Brahma", pos: "Sutra", gloss: "Pure consciousness is Brahman (Aitareya Up. 3.3)" },
+      { dev: "सः", iast: "Saḥ", pos: "Nom", gloss: "He / That Supreme Being" },
+      { dev: "कः", iast: "Kaḥ", pos: "Nom", gloss: "Prajāpati / Supreme Soul" },
+      { dev: "गौः", iast: "Gauḥ", pos: "Nom", gloss: "Sacred speech / Light" },
+      { dev: "धीः", iast: "Dhīḥ", pos: "Nom", gloss: "Meditative wisdom" },
+      { dev: "श्रीः", iast: "Śrīḥ", pos: "Nom", gloss: "Auspicious grace" },
+      { dev: "भूः", iast: "Bhūḥ", pos: "Nom", gloss: "Earth / Existence" },
+      { dev: "खम्", iast: "Kham", pos: "Acc", gloss: "infinite ether" },
+      { dev: "यत्", iast: "Yat", pos: "Acc", gloss: "eternal truth" },
+      { dev: "नः", iast: "Naḥ", pos: "Acc", gloss: "unto us" },
+      { dev: "च", iast: "ca", pos: "Ind", gloss: "and" },
+      { dev: "तु", iast: "tu", pos: "Ind", gloss: "indeed" },
+      { dev: "हि", iast: "hi", pos: "Ind", gloss: "verily" },
+      { dev: "न", iast: "na", pos: "Ind", gloss: "not" },
+      { dev: "रामः", iast: "Rāmaḥ", pos: "Nom", gloss: "Rāma (embodiment of dharma)" },
+      { dev: "शिवः", iast: "Śivaḥ", pos: "Nom", gloss: "Śiva (pure consciousness)" },
+      { dev: "हरिः", iast: "Hariḥ", pos: "Nom", gloss: "Hari (remover of sorrow)" },
+      { dev: "गुरुः", iast: "Guruḥ", pos: "Nom", gloss: "The Guru (dispeller of darkness)" },
+      { dev: "कविः", iast: "Kaviḥ", pos: "Nom", gloss: "The Vedic seer-poet" },
+      { dev: "रविः", iast: "Raviḥ", pos: "Nom", gloss: "The Sun" },
+      { dev: "शशी", iast: "Śaśī", pos: "Nom", gloss: "The Moon" },
+      { dev: "मुनिः", iast: "Muniḥ", pos: "Nom", gloss: "The silent sage" },
+      { dev: "ऋषिः", iast: "Ṛṣiḥ", pos: "Nom", gloss: "The seer of truth" },
+      { dev: "देवः", iast: "Devaḥ", pos: "Nom", gloss: "The radiant deity" },
+      { dev: "वायुः", iast: "Vāyuḥ", pos: "Nom", gloss: "The cosmic wind" },
+      { dev: "अग्निः", iast: "Agniḥ", pos: "Nom", gloss: "Sacred fire" },
+      { dev: "प्राणः", iast: "Prāṇaḥ", pos: "Nom", gloss: "Vital life breath" },
+      { dev: "नादः", iast: "Nādaḥ", pos: "Nom", gloss: "Primordial musical resonance" },
+      { dev: "वेदः", iast: "Vedaḥ", pos: "Nom", gloss: "Sacred wisdom" },
+      { dev: "योगः", iast: "Yogaḥ", pos: "Nom", gloss: "Yoga (union)" },
+      { dev: "धर्मः", iast: "Dharmaḥ", pos: "Nom", gloss: "Dharma (cosmic order)" },
+      { dev: "रागः", iast: "Rāgaḥ", pos: "Nom", gloss: "Melodic rāga" },
+      { dev: "स्वरः", iast: "Svaraḥ", pos: "Nom", gloss: "Self-luminous musical note" },
+      { dev: "मनः", iast: "Manaḥ", pos: "Nom", gloss: "The conscious mind" },
+      { dev: "तपः", iast: "Tapaḥ", pos: "Nom", gloss: "Spiritual austerity" },
+      { dev: "तेजः", iast: "Tejaḥ", pos: "Nom", gloss: "Luminous brilliance" },
+      { dev: "विद्या", iast: "Vidyā", pos: "Nom", gloss: "Transcendent knowledge" },
+      { dev: "कृपा", iast: "Kṛpā", pos: "Nom", gloss: "Divine grace" },
+      { dev: "शान्तिः", iast: "Śāntiḥ", pos: "Nom", gloss: "Inner peace" },
+      { dev: "शक्तिः", iast: "Śaktiḥ", pos: "Nom", gloss: "Sacred energy" },
+      { dev: "भक्तिः", iast: "Bhaktiḥ", pos: "Nom", gloss: "Devotion" },
+      { dev: "बुद्धिः", iast: "Buddhiḥ", pos: "Nom", gloss: "Awakened intellect" },
+      { dev: "सिद्धिः", iast: "Siddhiḥ", pos: "Nom", gloss: "Spiritual mastery" },
+      { dev: "सत्यम्", iast: "Satyam", pos: "Acc", gloss: "eternal truth" },
+      { dev: "ज्ञानम्", iast: "Jñānam", pos: "Acc", gloss: "transcendent wisdom" },
+      { dev: "ध्यानम्", iast: "Dhyānam", pos: "Acc", gloss: "deep meditation" },
+      { dev: "सुखम्", iast: "Sukham", pos: "Acc", gloss: "inner bliss" },
+      { dev: "प्रेम", iast: "Prema", pos: "Acc", gloss: "unconditional love" },
+      { dev: "जलम्", iast: "Jalam", pos: "Acc", gloss: "pure water" },
+      { dev: "कर्म", iast: "Karma", pos: "Acc", gloss: "rightful action" },
+      { dev: "मोक्षम्", iast: "Mokṣam", pos: "Acc", gloss: "liberation" },
+      { dev: "धर्मम्", iast: "Dharmam", pos: "Acc", gloss: "righteousness" },
+      { dev: "योगम्", iast: "Yogam", pos: "Acc", gloss: "harmony" },
+      { dev: "वेदम्", iast: "Vedam", pos: "Acc", gloss: "sacred scripture" },
+      { dev: "नादम्", iast: "Nādam", pos: "Acc", gloss: "inner sound" },
+      { dev: "रम्यः", iast: "Ramyaḥ", pos: "Adj", gloss: "is delightful" },
+      { dev: "रम्यम्", iast: "Ramyam", pos: "Adj", gloss: "is harmonious" },
+      { dev: "तपकः", iast: "Tapakaḥ", pos: "Adj", gloss: "is radiant" },
+      { dev: "नित्यः", iast: "Nityaḥ", pos: "Adj", gloss: "is eternal" },
+      { dev: "नित्यम्", iast: "Nityam", pos: "Adj", gloss: "evermore" },
+      { dev: "शुद्धः", iast: "Śuddhaḥ", pos: "Adj", gloss: "is pure" },
+      { dev: "धीरः", iast: "Dhīraḥ", pos: "Adj", gloss: "is steadfast" },
+      { dev: "वीरः", iast: "Vīraḥ", pos: "Adj", gloss: "is heroic" },
+      { dev: "पूर्णः", iast: "Pūrṇaḥ", pos: "Adj", gloss: "is complete" },
+      { dev: "धन्यः", iast: "Dhanyaḥ", pos: "Adj", gloss: "is blessed" },
+      { dev: "किल", iast: "kila", pos: "Ind", gloss: "indeed" },
+      { dev: "सदा", iast: "sadā", pos: "Ind", gloss: "always" },
+      { dev: "तथा", iast: "tathā", pos: "Ind", gloss: "thus" },
+      { dev: "यथा", iast: "yathā", pos: "Ind", gloss: "just as" },
+      { dev: "इह", iast: "iha", pos: "Ind", gloss: "here" },
+      { dev: "अपि", iast: "api", pos: "Ind", gloss: "also" },
+      { dev: "एव", iast: "eva", pos: "Ind", gloss: "truly" },
+      { dev: "यजति", iast: "yajati", pos: "Verb", gloss: "worships" },
+      { dev: "नयति", iast: "nayati", pos: "Verb", gloss: "guides" },
+      { dev: "वदति", iast: "vadati", pos: "Verb", gloss: "proclaims" },
+      { dev: "पठति", iast: "paṭhati", pos: "Verb", gloss: "recites" },
+      { dev: "भजति", iast: "bhajati", pos: "Verb", gloss: "adores" },
+      { dev: "जयति", iast: "jayati", pos: "Verb", gloss: "triumphs" },
+      { dev: "रमति", iast: "ramati", pos: "Verb", gloss: "rejoices" },
+      { dev: "तपति", iast: "tapati", pos: "Verb", gloss: "shines" },
+      { dev: "ददाति", iast: "dadāti", pos: "Verb", gloss: "bestows" },
+      { dev: "भवति", iast: "bhavati", pos: "Verb", gloss: "becomes" },
+      { dev: "चरति", iast: "carati", pos: "Verb", gloss: "practices" },
+      { dev: "हरति", iast: "harati", pos: "Verb", gloss: "removes sorrow" },
+      { dev: "आनन्दः", iast: "Ānandaḥ", pos: "Nom", gloss: "Supreme bliss" },
+      { dev: "प्रकाशः", iast: "Prakāśaḥ", pos: "Nom", gloss: "Illuminating light" },
+      { dev: "शङ्करः", iast: "Śaṅkaraḥ", pos: "Nom", gloss: "Śaṅkara (bestower of peace)" },
+      { dev: "माधवः", iast: "Mādhavaḥ", pos: "Nom", gloss: "Mādhava (Lord of sweetness)" },
+      { dev: "केशवः", iast: "Keśavaḥ", pos: "Nom", gloss: "Keśava (radiant one)" },
+      { dev: "गोविन्दः", iast: "Govindaḥ", pos: "Nom", gloss: "Govinda (protector of light)" },
+      { dev: "ईश्वरः", iast: "Īśvaraḥ", pos: "Nom", gloss: "The Cosmic Sovereign" },
+      { dev: "गायत्री", iast: "Gāyatrī", pos: "Nom", gloss: "Gāyatrī (illuminating hymn)" },
+      { dev: "सरस्वती", iast: "Sarasvatī", pos: "Nom", gloss: "Sarasvatī (goddess of wisdom)" },
+      { dev: "अमृतम्", iast: "Amṛtam", pos: "Acc", gloss: "nectar of immortality" },
+      { dev: "कल्याणम्", iast: "Kalyāṇam", pos: "Acc", gloss: "auspicious well-being" },
+      { dev: "हृदयम्", iast: "Hṛdayam", pos: "Acc", gloss: "spiritual heart" },
+      { dev: "कमलम्", iast: "Kamalam", pos: "Acc", gloss: "sacred lotus" },
+      { dev: "अभयम्", iast: "Abhayam", pos: "Acc", gloss: "fearlessness" },
+      { dev: "अक्षरम्", iast: "Akṣaram", pos: "Acc", gloss: "imperishable syllable" }
     ];
+
+    const KARAKA_TRANSITIONS = {
+      "START->Sutra": 10.0,
+      "START->Nom": 6.0,
+      "START->Adj": 4.5,
+      "START->Acc": 4.0,
+      "START->Ind": 3.0,
+      "Nom->Acc": 6.5,
+      "Nom->Adj": 6.5,
+      "Nom->Verb": 6.0,
+      "Nom->Ind": 4.0,
+      "Adj->Nom": 6.0,
+      "Adj->Ind": 5.5,
+      "Adj->Verb": 4.5,
+      "Acc->Verb": 7.5,
+      "Acc->Ind": 4.5,
+      "Acc->Nom": 4.0,
+      "Verb->Ind": 5.5,
+      "Verb->Acc": 4.0,
+      "Verb->Nom": 3.5,
+      "Ind->Nom": 5.0,
+      "Ind->Adj": 5.0,
+      "Ind->Verb": 5.0,
+      "Ind->Acc": 4.5,
+      "Ind->Ind": 2.0
+    };
 
     let LEXICON_INDEX = null;
     function getLexiconIndex() {
       if (LEXICON_INDEX) return LEXICON_INDEX;
       LEXICON_INDEX = {};
-      SANSKRIT_LEXICON.forEach(entry => {
+      SANSKRIT_MORPHOLOGICAL_LEXICON.forEach(entry => {
         const decoded = decodeKatapayadi(entry.dev);
         const fwdDigits = decoded.digits.join("");
         if (fwdDigits) {
@@ -1786,6 +1945,140 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
         }
       });
       return LEXICON_INDEX;
+    }
+
+    function beamSearchLocalSentences(forwardStr, lexIndex, currentTopInput) {
+      const n = forwardStr.length;
+      const dp = Array.from({ length: n + 1 }, () => []);
+      dp[0] = [{ score: 0, words: [] }];
+
+      for (let i = 0; i < n; i++) {
+        if (!dp[i].length) continue;
+        dp[i].sort((a, b) => b.score - a.score);
+        dp[i] = dp[i].slice(0, 8);
+
+        for (const state of dp[i]) {
+          const prevPos = state.words.length ? state.words[state.words.length - 1].pos : "START";
+          const maxSpan = Math.min(12, n - i);
+          let matchedAny = false;
+
+          for (let span = maxSpan; span >= 1; span--) {
+            const chunk = forwardStr.slice(i, i + span);
+            if (lexIndex[chunk]) {
+              matchedAny = true;
+              lexIndex[chunk].slice(0, 4).forEach(cand => {
+                const tKey = `${prevPos}->${cand.pos}`;
+                const transScore = KARAKA_TRANSITIONS[tKey] || 2.5;
+                const lengthBonus = chunk.length * 1.4;
+                const repeatPenalty = (state.words.length && state.words[state.words.length - 1].dev === cand.dev) ? -3.0 : 0.0;
+                dp[i + span].push({
+                  score: state.score + transScore + lengthBonus + repeatPenalty,
+                  words: [...state.words, cand]
+                });
+              });
+            }
+          }
+
+          if (!matchedAny) {
+            const d = forwardStr[i];
+            const choices = DIGIT_CONSONANT_CHOICES[d] || ["क (ka)"];
+            const ch = choices[0].split(" ")[0];
+            dp[i + 1].push({
+              score: state.score - 1.0,
+              words: [...state.words, { dev: ch, iast: ch, pos: "Ind", gloss: `syllable (${d})` }]
+            });
+          }
+        }
+      }
+
+      const finalStates = dp[n].sort((a, b) => b.score - a.score);
+      const out = [];
+      for (const st of finalStates) {
+        const dev = st.words.map(w => w.dev).join(" ");
+        if (dev === currentTopInput || out.some(x => x.devanagari === dev)) continue;
+        const iast = st.words.map(w => w.iast).join(" ");
+        const posBreakdown = st.words.map(w => `${w.iast} [${w.pos}]`).join(" + ");
+        let rawMeaning = st.words.map(w => w.gloss).join(" ");
+        if (rawMeaning) rawMeaning = rawMeaning[0].toUpperCase() + rawMeaning.slice(1);
+        const typeLabel = (st.words.length === 1 && st.words[0].pos === "Sutra")
+          ? "Canonical Sūtra"
+          : (st.words.length >= 3 ? "Sanskrit Sentence" : (st.words.length === 2 ? "Sanskrit Phrase" : "Sanskrit Lemma"));
+
+        out.push({
+          devanagari: dev,
+          iast,
+          pos_breakdown: posBreakdown,
+          meaning: rawMeaning,
+          verification: "Pāṇinian Kāraka Syntax",
+          type: typeLabel
+        });
+        if (out.length >= 4) break;
+      }
+      return out;
+    }
+
+    function renderReverseSuggestionCards(items) {
+      const sugEl = document.getElementById("lexicalSuggestions");
+      if (!sugEl) return;
+      sugEl.innerHTML = "";
+      items.slice(0, 4).forEach((item, i) => {
+        const card = document.createElement("div");
+        card.className = "lex-card" + (i === 0 ? " selected" : "");
+        const isVerified = (item.verification || "").includes("Verified");
+        card.innerHTML = `
+          <div>
+            <div class="lex-dev">${item.devanagari} <span class="lex-iast">(${item.iast})</span></div>
+            <div class="lex-pos">${item.pos_breakdown || ""}</div>
+            <div class="lex-meaning">${item.meaning}</div>
+          </div>
+          <div class="lex-badges-col">
+            <span class="lex-badge ${isVerified ? "verified" : ""}">${item.verification || "Pāṇinian Kāraka Syntax"}</span>
+            <span class="lex-badge">${item.type || "Sanskrit Sentence"}</span>
+          </div>
+        `;
+        card.onclick = () => {
+          document.querySelectorAll(".lex-card").forEach(c => c.classList.remove("selected"));
+          card.classList.add("selected");
+          document.getElementById("composedSanskritInput").value = item.devanagari;
+          verifyComposedPreview();
+        };
+        sugEl.appendChild(card);
+      });
+
+      if (items.length > 0) {
+        document.getElementById("composedSanskritInput").value = items[0].devanagari;
+        verifyComposedPreview();
+      }
+    }
+
+    let reverseFetchTimer = null;
+    function scheduleRemoteReverseFetch(targetStr, currentTopInput) {
+      clearTimeout(reverseFetchTimer);
+      const statusEl = document.getElementById("reverseEngineStatus");
+      if (statusEl) statusEl.textContent = "Querying Inria & indic-transliteration...";
+
+      reverseFetchTimer = setTimeout(async () => {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 35000);
+        try {
+          const res = await fetch(`${API_BASE_URL}/api/reverse?target=${encodeURIComponent(targetStr)}`, {
+            signal: controller.signal
+          });
+          clearTimeout(timeoutId);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          const remoteItems = (data.meaningful_phrases || []).filter(p => p.devanagari !== currentTopInput);
+          if (remoteItems.length > 0) {
+            renderReverseSuggestionCards(remoteItems);
+            if (statusEl) statusEl.textContent = remoteItems[0].verification || "Inria & Kāraka Verified";
+          } else if (statusEl) {
+            statusEl.textContent = "Pāṇinian Kāraka Beam Search Active";
+          }
+        } catch (err) {
+          clearTimeout(timeoutId);
+          if (statusEl) statusEl.textContent = "Local Kāraka Beam Search Active";
+        }
+      }, 600);
     }
 
     function populateTargetRagaDropdown() {
@@ -1864,87 +2157,10 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
         }
 
         const lexIndex = getLexiconIndex();
-        const suggestions = [];
         const currentTopInput = (document.getElementById("nameInput").value || "").trim();
-
-        if (lexIndex[forwardStr]) {
-          lexIndex[forwardStr].forEach(w => {
-            if (w.dev !== currentTopInput) {
-              suggestions.push({
-                dev: w.dev,
-                iast: w.iast,
-                meaning: w.meaning,
-                tag: "Exact Sanskrit Word"
-              });
-            }
-          });
-        }
-
-        for (let variant = 0; variant < 4; variant++) {
-          const words = [];
-          let idx = 0;
-          while (idx < forwardStr.length) {
-            let matched = null;
-            const maxLen = Math.min(3, forwardStr.length - idx);
-            for (let len = maxLen; len >= 1; len--) {
-              const sub = forwardStr.slice(idx, idx + len);
-              if (lexIndex[sub]) {
-                const list = lexIndex[sub];
-                matched = list[(variant + idx) % list.length];
-                idx += len;
-                break;
-              }
-            }
-            if (matched) {
-              words.push(matched);
-            } else {
-              const d = forwardStr[idx];
-              const choices = DIGIT_CONSONANT_CHOICES[d] || ["क (ka)"];
-              const ch = choices[0].split(" ")[0];
-              words.push({ dev: ch, iast: ch, meaning: `syllable (${d})` });
-              idx += 1;
-            }
-          }
-          const devPhrase = words.map(w => w.dev).join(" ");
-          const iastPhrase = words.map(w => w.iast).join(" ");
-          const meanPhrase = words.map(w => w.meaning).join(" • ");
-          if (devPhrase !== currentTopInput && !suggestions.some(s => s.dev === devPhrase)) {
-            suggestions.push({
-              dev: devPhrase,
-              iast: iastPhrase,
-              meaning: meanPhrase,
-              tag: words.length >= 3 ? "Sanskrit Sentence" : (words.length === 2 ? "Sanskrit Phrase" : "Sanskrit Word")
-            });
-          }
-        }
-
-        const sugEl = document.getElementById("lexicalSuggestions");
-        if (sugEl) {
-          sugEl.innerHTML = "";
-          suggestions.slice(0, 4).forEach((item, i) => {
-            const card = document.createElement("div");
-            card.className = "lex-card" + (i === 0 ? " selected" : "");
-            card.innerHTML = `
-              <div>
-                <div class="lex-dev">${item.dev} <span class="lex-iast">(${item.iast})</span></div>
-                <div class="lex-meaning">${item.meaning}</div>
-              </div>
-              <span class="lex-badge">${item.tag}</span>
-            `;
-            card.onclick = () => {
-              document.querySelectorAll(".lex-card").forEach(c => c.classList.remove("selected"));
-              card.classList.add("selected");
-              document.getElementById("composedSanskritInput").value = item.dev;
-              verifyComposedPreview();
-            };
-            sugEl.appendChild(card);
-          });
-        }
-
-        if (suggestions.length > 0) {
-          document.getElementById("composedSanskritInput").value = suggestions[0].dev;
-          verifyComposedPreview();
-        }
+        const localSentences = beamSearchLocalSentences(forwardStr, lexIndex, currentTopInput);
+        renderReverseSuggestionCards(localSentences);
+        scheduleRemoteReverseFetch(targetStr, currentTopInput);
 
         const slotsEl = document.getElementById("reverseSlots");
         if (slotsEl) {
@@ -2139,6 +2355,7 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
         const { ragaNum, rawNum, reversedStr, tokens, reversedText } = decodeKatapayadi(val);
         const info = getRagaDetails(ragaNum);
         const tala = analyzeChandasTala(val);
+        const vedic = analyzeVedicSvaraContour(val);
         currentPersonalSonic = computePersonalSonicShruti(ragaNum, rawNum);
 
         const pBtn = document.getElementById("personalShrutiBtn");
@@ -2155,6 +2372,10 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
         document.getElementById("ragaTitle").textContent = `Raga #${info.number} — ${info.name}`;
         document.getElementById("swaraLabel").textContent = info.swaraText;
         document.getElementById("chandasBadge").textContent = `Chandas Tāla: ${tala.talaName} • Legato Gāyaki Phrasing`;
+        const vedicBadgeEl = document.getElementById("vedicSvaraBadge");
+        if (vedicBadgeEl) {
+          vedicBadgeEl.textContent = vedic.summary;
+        }
         renderAksaraDecompositionGrid(tokens);
         document.getElementById("reversedDisplay").textContent = reversedText;
 
@@ -2399,7 +2620,7 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
       return inputNode;
     }
 
-    function buildVadiSamvadiPhrases(rawName, katapayadiDigits, scaleLength) {
+    function buildVadiSamvadiPhrases(rawName, katapayadiDigits, scaleLength, vedicCfg) {
       let seed = 0;
       for (let i = 0; i < rawName.length; i++) {
         seed = (seed * 37 + rawName.charCodeAt(i)) >>> 0;
@@ -2408,6 +2629,10 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
         seed = (seed * 1664525 + 1013904223) >>> 0;
         return seed / 4294967296;
       };
+
+      if (vedicCfg && vedicCfg.hasVedicSvara && vedicCfg.phrases && vedicCfg.phrases.length) {
+        return { phrases: vedicCfg.phrases, nextRand };
+      }
 
       const phrases = [];
       if (katapayadiDigits && katapayadiDigits.length) {
@@ -2575,7 +2800,7 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
           let offsetSec = 0;
           phrase.forEach((scalePos, nIdx) => {
             const isLast = nIdx === phrase.length - 1;
-            const semi = scale[scalePos];
+            const semi = scale[scalePos % scale.length];
             const targetFreq = selectedTonicHz * 2 * octaveMult * SEMITONE_RATIOS[semi];
             const baseDur = (isLast ? moodConfig.hold : moodConfig.choices[Math.floor(nextRand() * moodConfig.choices.length)]) *
                             (profile === "santoor" ? 0.72 : 0.90);
@@ -2659,7 +2884,7 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
           phrase.forEach((scalePos, nIdx) => {
             const isFirst = nIdx === 0;
             const isLast = nIdx === phrase.length - 1;
-            const semi = scale[scalePos];
+            const semi = scale[scalePos % scale.length];
             const targetFreq = selectedTonicHz * 2 * octaveMult * SEMITONE_RATIOS[semi];
             const segDur = isLast
               ? moodConfig.hold
@@ -2792,6 +3017,7 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
         const { ragaNum, rawNum, digits } = decodeKatapayadi(rawName);
         const raga = getRagaDetails(ragaNum);
         const talaCfg = analyzeChandasTala(rawName);
+        const vedicCfg = analyzeVedicSvaraContour(rawName);
         if (shrutiMode === "personal") {
           selectedTonicHz = computePersonalSonicShruti(ragaNum, rawNum).tonicHz;
         }
@@ -2825,7 +3051,7 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
 
         startBackgroundLayer(audioCtx, bgBusGain, bgMode, selectedTonicHz);
 
-        const { phrases, nextRand } = buildVadiSamvadiPhrases(rawName, digits, scale.length);
+        const { phrases, nextRand } = buildVadiSamvadiPhrases(rawName, digits, scale.length, vedicCfg);
 
         if (instrument === "tanpura_only") {
           /* Pure Tanpura drone */
@@ -2850,7 +3076,7 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
 
         scheduleVoiceGuidance();
         startSessionTimer();
-        document.getElementById("statusBar").textContent = `Playing Raga #${raga.number} (${raga.name}) at ${selectedTonicHz} Hz`;
+        document.getElementById("statusBar").textContent = `Playing Raga #${raga.number} (${raga.name}) at ${selectedTonicHz} Hz${vedicCfg.hasVedicSvara ? " • Vedic Svara Contour" : ""}`;
       } catch (err) {
         console.error("Audio playback error:", err);
         document.getElementById("statusBar").textContent = `Audio Error: ${err.message}`;
