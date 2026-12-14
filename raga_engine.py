@@ -1,15 +1,19 @@
 """
-Katapayadi Sankhya & 72 Melakarta Raga Engine (v6.6 - Poetic Rhetoric, Live Sacred Verses & Warm Acoustic DSP)
+Katapayadi Sankhya & 72 Melakarta Raga Engine (v6.8 - Continuous Violin Sa & Nadaswaram DSP Edition)
 - Multi-script phonetic parsing (Roman ITRANS/HK, Devanagari, Kannada, Tamil, Telugu, Malayalam)
 - Live Random Sacred Verse Fetcher (Rigveda Samhita with Vedic accents + Bhagavad Gita JSON API + Upanishadic fallback)
 - Vedic Svara (Udatta, Anudatta, Svarita) diacritic parser & Siksha pitch-contour synthesis (zero-weight to Katapayadi)
 - Full Aksara & Varnamala syllable decomposition (active Varga consonants, dropped conjuncts, zero-weight vowels/svaras)
-- Rhetorical & Poetic Reverse Katapayadi Composer:
-  * Vowel-initial + POS-tagged Sanskrit lexicon + Rhetorical Alankara templates (Prasna-Alankara, Subhashita, Stuti)
-  * Dynamic Programming Karaka & Alankara path solver + indic-transliteration + Inria Sanskrit Heritage verification
+- Sensible Sanskrit Passage Composer (Preserving Exact Digits):
+  * Global anti-repetition frequency decay (eliminates repeating particles/words across long verses)
+  * Clause-boundary Akanksha state machine (segments long digit streams into grammatical 4-6 word Sanskrit clauses)
+  * Expanded 1-, 2-, 3-, and 4-consonant Subanta/Tinanta morphological lexicon + indic-transliteration + Inria verification
 - 72-Melakarta derivation & Personal Sonic Shruti octave-folding (R * 2^12 -> Mandra Sa)
 - Thread-safe high-precision mpmath mathematical constant & sequence identification
-- Warm Acoustic Carnatic DSP (380 Hz Tumba-filtered Triangle/Sine Violin Sa, Bezier Jaru glides, Schroeder Reverb)
+- Warm Acoustic Carnatic DSP:
+  * Continuous 340 Hz Tumba-filtered Violin Sa sustain (present throughout without opening shrillness or dropouts)
+  * Conical double-reed Nadaswaram voice (980 Hz bore formant, deep Jaru glides, sustained Nyasa)
+  * Bansuri Flute, Sitar, Saraswati Veena, Santoor, Tabla, Mridangam & Schroeder Stereo Chamber Reverb
 """
 import hashlib
 import hmac
@@ -57,10 +61,10 @@ CURATED_SACRED_VERSES = [
         "translation": "We meditate upon the supreme radiant splendor of the divine Solar Creator; may He illuminate our intellect.",
     },
     {
-        "source": "Ṛgveda 1.89.1 (Śānti Mantra — Accented Saṁhitā)",
-        "devanagari": "आ नो॑ भ॒द्राः क्रत॑वो यन्तु वि॒श्वतोऽद॑ब्धासो॒ अप॑रीतास उ॒द्भिदः॑ ।",
-        "iast": "Ā no bhadrāḥ kratavo yantu viśvato 'dabdhāso aparītāsa udbhidaḥ |",
-        "translation": "May noble, auspicious thoughts come to us from every direction of the cosmos, unhindered and triumphant.",
+        "source": "Bhagavad Gītā 6.12 (Dhyāna Yoga)",
+        "devanagari": "तत्रैकाग्रं मनः कृत्वा यतचित्तेन्द्रियक्रियः । उपविश्यासने युञ्ज्याद्योगमात्मविशुद्धये ॥",
+        "iast": "Tatraikāgraṁ manaḥ kṛtvā yatacittendriyakriyaḥ | Upaviśyāsane yuñjyād yogam ātmaviśuddhaye ||",
+        "translation": "Seated there on the seat, making the mind one-pointed and restraining the activities of thought and senses, let him practice yoga for self-purification.",
     },
     {
         "source": "Bhagavad Gītā 2.47 (Sāṅkhya Yoga)",
@@ -155,9 +159,7 @@ DIGIT_CONSONANT_CHOICES = {
     "0": [{"devanagari": "ञ", "iast": "ña", "varga": "Ka-varga"}, {"devanagari": "न", "iast": "na", "varga": "Ṭa-varga"}],
 }
 
-# Expanded Vowel-Initial + POS-Tagged Sanskrit Lexicon for Poetic & Rhetorical Verses
 SANSKRIT_MORPHOLOGICAL_LEXICON = [
-    # Canonical Complete Sutras & Rhetorical Verses
     {"dev": "धीः सुधीः कः नु अपि नः अरिः", "pos": "Sutra", "gloss": "O Wisdom! When one is wise, who indeed can ever be our enemy?"},
     {"dev": "अहं ब्रह्मास्मि", "pos": "Sutra", "gloss": "I am the Infinite Reality (Bṛhadāraṇyaka Up. 1.4.10)"},
     {"dev": "तत्त्वमसि", "pos": "Sutra", "gloss": "Thou art That (Chāndogya Up. 6.8.7)"},
@@ -166,61 +168,67 @@ SANSKRIT_MORPHOLOGICAL_LEXICON = [
     {"dev": "रसो वै सः", "pos": "Sutra", "gloss": "Verily, That Reality is Supreme Bliss (Taittirīya Up. 2.7)"},
     {"dev": "प्रज्ञानं ब्रह्म", "pos": "Sutra", "gloss": "Pure consciousness is Brahman (Aitareya Up. 3.3)"},
 
-    # 1-Consonant Vowel-Initial & Core Words (Unlocks natural poetry for single digits!)
-    {"dev": "धीः", "pos": "Voc", "gloss": "O Wisdom!"},
-    {"dev": "श्रीः", "pos": "Voc", "gloss": "O Auspicious Grace!"},
-    {"dev": "भूः", "pos": "Voc", "gloss": "O Mother Earth!"},
+    {"dev": "धीः", "pos": "Voc", "gloss": "O Wisdom"},
+    {"dev": "श्रीः", "pos": "Voc", "gloss": "O Auspicious Grace"},
+    {"dev": "भूः", "pos": "Voc", "gloss": "O Mother Earth"},
     {"dev": "गौः", "pos": "Nom", "gloss": "sacred speech"},
     {"dev": "सः", "pos": "Nom", "gloss": "He"},
     {"dev": "कः", "pos": "Int", "gloss": "who"},
-    {"dev": "किम्", "pos": "Int", "gloss": "what"},
+    {"dev": "का", "pos": "Int", "gloss": "what"},
+    {"dev": "किम्", "pos": "Int", "gloss": "why / what"},
     {"dev": "नु", "pos": "Part", "gloss": "indeed"},
     {"dev": "नः", "pos": "Pron", "gloss": "our"},
-    {"dev": "अपि", "pos": "Part", "gloss": "ever"},
-    {"dev": "अरिः", "pos": "Nom", "gloss": "enemy"},
+    {"dev": "अपि", "pos": "Part", "gloss": "also / even"},
+    {"dev": "अरिः", "pos": "Nom", "gloss": "the foe"},
     {"dev": "ईशः", "pos": "Nom", "gloss": "the Lord"},
-    {"dev": "उमा", "pos": "Nom", "gloss": "Umā (divine light)"},
-    {"dev": "ऋषिः", "pos": "Nom", "gloss": "the Vedic seer"},
+    {"dev": "उमा", "pos": "Nom", "gloss": "Umā (divine wisdom)"},
+    {"dev": "ऋषिः", "pos": "Nom", "gloss": "the Vedic sage"},
     {"dev": "ऋतम्", "pos": "Acc", "gloss": "cosmic truth"},
-    {"dev": "इह", "pos": "Ind", "gloss": "here in this world"},
-    {"dev": "एव", "pos": "Part", "gloss": "alone"},
+    {"dev": "इह", "pos": "Ind", "gloss": "here"},
+    {"dev": "एव", "pos": "Part", "gloss": "alone / truly"},
     {"dev": "खम्", "pos": "Acc", "gloss": "infinite sky"},
-    {"dev": "यत्", "pos": "Acc", "gloss": "eternal truth"},
+    {"dev": "यत्", "pos": "Acc", "gloss": "that truth"},
     {"dev": "च", "pos": "Ind", "gloss": "and"},
     {"dev": "तु", "pos": "Ind", "gloss": "yet"},
     {"dev": "हि", "pos": "Ind", "gloss": "verily"},
-    {"dev": "न", "pos": "Ind", "gloss": "never"},
+    {"dev": "न", "pos": "Ind", "gloss": "not"},
     {"dev": "मा", "pos": "Ind", "gloss": "do not"},
 
-    # 2-Consonant Poetic Nouns, Adjectives & Rhetorical Compounds
-    {"dev": "सुधीः", "pos": "Adj", "gloss": "when one is wise"},
+    {"dev": "अरिम्", "pos": "Acc", "gloss": "the adversary"},
+    {"dev": "अनघः", "pos": "Adj", "gloss": "sinless"},
+    {"dev": "आर्याम्", "pos": "Acc", "gloss": "the noble lady"},
+    {"dev": "इयाय", "pos": "Verb", "gloss": "approached"},
+    {"dev": "माम्", "pos": "Acc", "gloss": "me"},
+    {"dev": "त्वाम्", "pos": "Acc", "gloss": "thee"},
+    {"dev": "सुधीः", "pos": "Adj", "gloss": "wise"},
     {"dev": "सुखम्", "pos": "Acc", "gloss": "inner bliss"},
     {"dev": "सत्यम्", "pos": "Acc", "gloss": "eternal truth"},
+    {"dev": "सत्यः", "pos": "Adj", "gloss": "truthful"},
     {"dev": "रामः", "pos": "Nom", "gloss": "Rāma"},
-    {"dev": "रम्यः", "pos": "Adj", "gloss": "is delightful"},
-    {"dev": "रम्यम्", "pos": "Adj", "gloss": "is harmonious"},
+    {"dev": "रम्यः", "pos": "Adj", "gloss": "delightful"},
+    {"dev": "रम्यम्", "pos": "Acc", "gloss": "harmony"},
     {"dev": "अरुणः", "pos": "Nom", "gloss": "the radiant dawn"},
-    {"dev": "अमरः", "pos": "Adj", "gloss": "is immortal"},
-    {"dev": "अमलः", "pos": "Adj", "gloss": "is spotless"},
-    {"dev": "अभयः", "pos": "Adj", "gloss": "is fearless"},
-    {"dev": "तपकः", "pos": "Adj", "gloss": "is radiant"},
+    {"dev": "अमरः", "pos": "Adj", "gloss": "immortal"},
+    {"dev": "अमलः", "pos": "Adj", "gloss": "spotless"},
+    {"dev": "अभयः", "pos": "Adj", "gloss": "fearless"},
+    {"dev": "तपकः", "pos": "Adj", "gloss": "radiant"},
     {"dev": "शिवः", "pos": "Nom", "gloss": "Śiva"},
     {"dev": "हरिः", "pos": "Nom", "gloss": "Hari"},
     {"dev": "गुरुः", "pos": "Nom", "gloss": "the Guru"},
     {"dev": "कविः", "pos": "Nom", "gloss": "the poet-seer"},
     {"dev": "रविः", "pos": "Nom", "gloss": "the Sun"},
     {"dev": "शशी", "pos": "Nom", "gloss": "the Moon"},
-    {"dev": "मुनिः", "pos": "Nom", "gloss": "the silent sage"},
-    {"dev": "देवः", "pos": "Nom", "gloss": "the radiant deity"},
-    {"dev": "वायुः", "pos": "Nom", "gloss": "the cosmic wind"},
+    {"dev": "मुनिः", "pos": "Nom", "gloss": "the silent ascetic"},
+    {"dev": "देवः", "pos": "Nom", "gloss": "the deity"},
+    {"dev": "वायुः", "pos": "Nom", "gloss": "the wind"},
     {"dev": "अग्निः", "pos": "Nom", "gloss": "sacred fire"},
-    {"dev": "प्राणः", "pos": "Nom", "gloss": "vital breath"},
-    {"dev": "नादः", "pos": "Nom", "gloss": "primordial resonance"},
-    {"dev": "वेदः", "pos": "Nom", "gloss": "sacred wisdom"},
-    {"dev": "योगः", "pos": "Nom", "gloss": "union"},
+    {"dev": "प्राणः", "pos": "Nom", "gloss": "life breath"},
+    {"dev": "नादः", "pos": "Nom", "gloss": "primordial sound"},
+    {"dev": "वेदः", "pos": "Nom", "gloss": "sacred scripture"},
+    {"dev": "योगः", "pos": "Nom", "gloss": "yoga"},
     {"dev": "धर्मः", "pos": "Nom", "gloss": "dharma"},
     {"dev": "रागः", "pos": "Nom", "gloss": "melodic rāga"},
-    {"dev": "स्वरः", "pos": "Nom", "gloss": "luminous note"},
+    {"dev": "स्वरः", "pos": "Nom", "gloss": "musical note"},
     {"dev": "मनः", "pos": "Nom", "gloss": "the mind"},
     {"dev": "तपः", "pos": "Nom", "gloss": "austerity"},
     {"dev": "तेजः", "pos": "Nom", "gloss": "brilliance"},
@@ -229,25 +237,28 @@ SANSKRIT_MORPHOLOGICAL_LEXICON = [
     {"dev": "शान्तिः", "pos": "Nom", "gloss": "peace"},
     {"dev": "शक्तिः", "pos": "Nom", "gloss": "sacred energy"},
     {"dev": "भक्तिः", "pos": "Nom", "gloss": "devotion"},
-    {"dev": "बुद्धिः", "pos": "Nom", "gloss": "awakened intellect"},
+    {"dev": "बुद्धिः", "pos": "Nom", "gloss": "intellect"},
     {"dev": "सिद्धिः", "pos": "Nom", "gloss": "mastery"},
     {"dev": "ज्ञानम्", "pos": "Acc", "gloss": "transcendent knowledge"},
     {"dev": "ध्यानम्", "pos": "Acc", "gloss": "deep meditation"},
     {"dev": "प्रेम", "pos": "Acc", "gloss": "unconditional love"},
     {"dev": "मोक्षम्", "pos": "Acc", "gloss": "liberation"},
-    {"dev": "नित्यः", "pos": "Adj", "gloss": "is eternal"},
-    {"dev": "शुद्धः", "pos": "Adj", "gloss": "is pure"},
-    {"dev": "धीरः", "pos": "Adj", "gloss": "is steadfast"},
-    {"dev": "वीरः", "pos": "Adj", "gloss": "is heroic"},
-    {"dev": "धन्यः", "pos": "Adj", "gloss": "is blessed"},
+    {"dev": "धर्मम्", "pos": "Acc", "gloss": "righteousness"},
+    {"dev": "वेदम्", "pos": "Acc", "gloss": "the Veda"},
+    {"dev": "लोकम्", "pos": "Acc", "gloss": "the world"},
+    {"dev": "नित्यः", "pos": "Adj", "gloss": "eternal"},
+    {"dev": "शुद्धः", "pos": "Adj", "gloss": "pure"},
+    {"dev": "धीरः", "pos": "Adj", "gloss": "steadfast"},
+    {"dev": "वीरः", "pos": "Adj", "gloss": "heroic"},
+    {"dev": "धन्यः", "pos": "Adj", "gloss": "blessed"},
     {"dev": "किल", "pos": "Part", "gloss": "indeed"},
     {"dev": "सदा", "pos": "Ind", "gloss": "always"},
     {"dev": "तथा", "pos": "Ind", "gloss": "thus"},
     {"dev": "यथा", "pos": "Ind", "gloss": "just as"},
 
-    # 3-Consonant Finite Verbs & Poetic Epithets
+    {"dev": "रक्षति", "pos": "Verb", "gloss": "protects"},
     {"dev": "यजति", "pos": "Verb", "gloss": "worships"},
-    {"dev": "नयति", "pos": "Verb", "gloss": "guides"},
+    {"dev": "नयति", "pos": "Verb", "gloss": "leads"},
     {"dev": "वदति", "pos": "Verb", "gloss": "proclaims"},
     {"dev": "पठति", "pos": "Verb", "gloss": "recites"},
     {"dev": "भजति", "pos": "Verb", "gloss": "adores"},
@@ -257,6 +268,12 @@ SANSKRIT_MORPHOLOGICAL_LEXICON = [
     {"dev": "ददाति", "pos": "Verb", "gloss": "bestows"},
     {"dev": "भवति", "pos": "Verb", "gloss": "becomes"},
     {"dev": "हरति", "pos": "Verb", "gloss": "dispels sorrow"},
+    {"dev": "चरति", "pos": "Verb", "gloss": "walks in dharma"},
+    {"dev": "पश्यति", "pos": "Verb", "gloss": "beholds"},
+    {"dev": "शृणोति", "pos": "Verb", "gloss": "listens"},
+    {"dev": "जानाति", "pos": "Verb", "gloss": "knows"},
+    {"dev": "गच्छति", "pos": "Verb", "gloss": "attains"},
+    {"dev": "यच्छति", "pos": "Verb", "gloss": "grants"},
     {"dev": "आनन्दः", "pos": "Nom", "gloss": "supreme bliss"},
     {"dev": "प्रकाशः", "pos": "Nom", "gloss": "illuminating light"},
     {"dev": "शङ्करः", "pos": "Nom", "gloss": "Śaṅkara"},
@@ -269,52 +286,61 @@ SANSKRIT_MORPHOLOGICAL_LEXICON = [
     {"dev": "अमृतम्", "pos": "Acc", "gloss": "nectar of immortality"},
     {"dev": "कल्याणम्", "pos": "Acc", "gloss": "auspicious well-being"},
     {"dev": "अक्षरम्", "pos": "Acc", "gloss": "imperishable truth"},
+    {"dev": "हृदयम्", "pos": "Acc", "gloss": "spiritual heart"},
+    {"dev": "भुवनम्", "pos": "Acc", "gloss": "the universe"},
 ]
 
-# Rhetorical & Poetic Alankara Transition Weights
 RHETORICAL_TRANSITIONS = {
-    ("START", "Sutra"): 12.0,
+    ("START", "Sutra"): 15.0,
     ("START", "Voc"): 8.5,
-    ("START", "Nom"): 6.5,
-    ("START", "Adj"): 5.5,
+    ("START", "Nom"): 8.0,
+    ("START", "Adj"): 6.5,
+    ("START", "Acc"): 6.0,
+    ("START", "Ind"): 5.0,
     ("Voc", "Adj"): 8.5,
-    ("Voc", "Nom"): 7.5,
-    ("Voc", "Int"): 7.0,
-    ("Adj", "Int"): 8.5,
-    ("Adj", "Nom"): 6.5,
+    ("Voc", "Nom"): 8.0,
+    ("Voc", "Int"): 7.5,
+    ("Adj", "Nom"): 8.5,
+    ("Adj", "Int"): 8.0,
+    ("Adj", "Verb"): 7.5,
     ("Adj", "Part"): 6.0,
+    ("Nom", "Acc"): 8.5,
+    ("Nom", "Adj"): 8.0,
+    ("Nom", "Verb"): 8.5,
     ("Nom", "Int"): 7.5,
-    ("Nom", "Acc"): 6.8,
-    ("Nom", "Adj"): 6.8,
-    ("Nom", "Verb"): 6.5,
-    ("Nom", "Part"): 5.5,
-    ("Int", "Part"): 9.0,
+    ("Nom", "Part"): 6.0,
+    ("Nom", "Ind"): 6.0,
+    ("Int", "Part"): 8.5,
     ("Int", "Pron"): 8.0,
-    ("Int", "Nom"): 6.5,
-    ("Part", "Part"): 8.0,
-    ("Part", "Pron"): 8.5,
+    ("Int", "Nom"): 7.0,
+    ("Part", "Pron"): 8.0,
     ("Part", "Nom"): 7.5,
-    ("Part", "Adj"): 6.5,
-    ("Part", "Verb"): 6.0,
-    ("Pron", "Nom"): 9.0,
-    ("Pron", "Acc"): 7.5,
-    ("Pron", "Verb"): 7.0,
-    ("Acc", "Verb"): 8.0,
-    ("Acc", "Part"): 5.5,
-    ("Verb", "Part"): 6.0,
-    ("Verb", "Ind"): 5.0,
-    ("Ind", "Nom"): 5.5,
-    ("Ind", "Adj"): 5.5,
-    ("Ind", "Verb"): 5.5,
+    ("Part", "Adj"): 7.0,
+    ("Part", "Acc"): 7.0,
+    ("Part", "Verb"): 7.0,
+    ("Part", "Part"): 3.0,
+    ("Pron", "Nom"): 8.5,
+    ("Pron", "Acc"): 8.0,
+    ("Pron", "Verb"): 7.5,
+    ("Acc", "Adj"): 7.5,
+    ("Acc", "Verb"): 9.5,
+    ("Acc", "Ind"): 6.5,
+    ("Acc", "Part"): 6.0,
+    ("Verb", "Nom"): 7.5,
+    ("Verb", "Part"): 6.5,
+    ("Verb", "Ind"): 6.5,
+    ("Ind", "Nom"): 7.5,
+    ("Ind", "Acc"): 7.0,
+    ("Ind", "Verb"): 8.0,
+    ("Ind", "Adj"): 7.0,
 }
 
 
 @lru_cache(maxsize=1)
 def _fetch_rigveda_bank_cached() -> dict:
-    """Downloads and caches the open-source accented Rigveda Samhita JSON."""
     try:
         url = "https://deeplearningforsanskrit.github.io/rigveda-samhita/rigveda.json"
-        with httpx.Client(timeout=6.0, headers={"User-Agent": "KatapayadiRagaEngine/2.8"}) as client:
+        with httpx.Client(timeout=6.0, headers={"User-Agent": "KatapayadiRagaEngine/2.9"}) as client:
             resp = client.get(url)
             if resp.status_code == 200:
                 data = resp.json()
@@ -326,12 +352,6 @@ def _fetch_rigveda_bank_cached() -> dict:
 
 
 def fetch_random_sacred_verse(corpus: str = "any") -> dict:
-    """
-    Fetches a single random verse from free open Sanskrit APIs:
-    - 'rigveda': Accented Rigveda Samhita JSON (with Udatta/Anudatta marks)
-    - 'gita': Bhagavad Gita JSON API (vedicscriptures.github.io)
-    - 'any': Randomly chooses between Rigveda, Bhagavad Gita, and Upanishadic bank
-    """
     choice = corpus if corpus in ("rigveda", "gita", "curated") else random.choice(["rigveda", "gita", "rigveda"])
 
     if choice == "gita":
@@ -339,7 +359,7 @@ def fetch_random_sacred_verse(corpus: str = "any") -> dict:
             ch = random.randint(1, 18)
             sl = random.randint(1, GITA_CHAPTER_COUNTS[ch])
             url = f"https://vedicscriptures.github.io/bhagavad-gita/{ch}/{sl}/"
-            with httpx.Client(timeout=4.5, headers={"User-Agent": "KatapayadiRagaEngine/2.8"}) as client:
+            with httpx.Client(timeout=4.5, headers={"User-Agent": "KatapayadiRagaEngine/2.9"}) as client:
                 resp = client.get(url)
                 if resp.status_code == 200:
                     payload = resp.json()
@@ -571,68 +591,87 @@ def _build_morphological_lexicon_index() -> dict:
 @lru_cache(maxsize=128)
 def _verify_sanskrit_with_inria(dev_sentence: str) -> dict:
     try:
-        clean_text = re.sub(r"[?।॥]", "", dev_sentence).strip()
+        clean_text = re.sub(r"[?!।॥]", "", dev_sentence).strip()
         velthuis = transliterate(clean_text, sanscript.DEVANAGARI, sanscript.VELTHUIS)
         url = "https://sanskrit.inria.fr/cgi-bin/SKT/sktreader"
         params = {"lex": "SH", "cache": "t", "st": "t", "us": "f", "cp": "t", "text": velthuis, "t": "VH"}
-        with httpx.Client(timeout=3.5, headers={"User-Agent": "KatapayadiRagaEngine/2.8"}) as client:
+        with httpx.Client(timeout=3.5, headers={"User-Agent": "KatapayadiRagaEngine/2.9"}) as client:
             resp = client.get(url, params=params)
             if resp.status_code == 200 and ("Solution" in resp.text or "word" in resp.text.lower()):
                 return {"verified": True, "source": "Inria Sanskrit Heritage Verified ✓"}
     except Exception:
         pass
-    return {"verified": False, "source": "Pāṇinian Alaṅkāra Rhetoric"}
+    return {"verified": False, "source": "Pāṇinian Clause-Segmented Rhetoric"}
 
 
-def _format_poetic_rhetoric(words: list) -> dict:
-    """
-    Formats a sequence of POS-tagged Sanskrit lemmas into a rhetorical/poetic
-    Sanskrit verse with idiomatic English translation and Alankara classification.
-    """
+def _segment_into_sensible_clauses(words: list) -> dict:
     if len(words) == 1 and words[0]["pos"] == "Sutra":
         dev = words[0]["dev"]
-        if any(w in dev for w in ("कः", "किम्")):
+        if any(w in dev for w in ("कः", "किम्", "का")) and not dev.endswith("?"):
             dev += "?"
         return {
             "devanagari": dev,
             "iast": words[0]["iast"],
             "pos_breakdown": f"{words[0]['iast']} [Praśna-Alaṅkāra / Sūtra]",
             "meaning": words[0]["gloss"],
-            "type": "Rhetorical Sanskrit Verse",
+            "type": "Sensible Sanskrit Verse",
         }
 
-    has_interrogative = any(w["pos"] == "Int" for w in words)
-    dev_sentence = " ".join(w["dev"] for w in words) + ("?" if has_interrogative else " ।")
-    iast_sentence = " ".join(w["iast"] for w in words) + ("?" if has_interrogative else "")
-    pos_breakdown = " + ".join(f"{w['iast']} [{w['pos']}]" for w in words)
+    clauses = []
+    cur_clause = []
+    for idx, w in enumerate(words):
+        cur_clause.append(w)
+        is_last_word = (idx == len(words) - 1)
+        should_close = False
+        if is_last_word:
+            should_close = True
+        elif w["pos"] == "Verb" and len(cur_clause) >= 2:
+            should_close = True
+        elif w["pos"] in ("Int", "Adj", "Nom") and len(cur_clause) >= 4:
+            nxt_pos = words[idx + 1]["pos"]
+            if nxt_pos in ("Nom", "Voc", "Part", "Ind"):
+                should_close = True
 
-    raw_glosses = [w["gloss"] for w in words]
-    if has_interrogative:
-        english = " ".join(raw_glosses)
-        english = english[0].upper() + english[1:] + "?"
-        alankara = "Praśna-Alaṅkāra (Rhetorical Question)"
-    elif any(w["pos"] == "Voc" for w in words):
-        english = " ".join(raw_glosses)
-        english = english[0].upper() + english[1:] + "!"
-        alankara = "Sambodhana-Stuti (Poetic Invocation)"
-    else:
-        english = " ".join(raw_glosses)
-        english = english[0].upper() + english[1:] + "."
-        alankara = "Subhāṣita Maxim (Poetic Verse)"
+        if should_close:
+            clauses.append(cur_clause)
+            cur_clause = []
+
+    dev_parts = []
+    iast_parts = []
+    eng_parts = []
+
+    for clause in clauses:
+        has_int = any(w["pos"] == "Int" for w in clause)
+        has_voc = any(w["pos"] == "Voc" for w in clause)
+        punct_dev = "?" if has_int else ("!" if has_voc and len(clause) <= 2 else "।")
+        punct_lat = "?" if has_int else ("!" if has_voc and len(clause) <= 2 else ".")
+
+        c_dev = " ".join(w["dev"] for w in clause) + punct_dev
+        c_iast = " ".join(w["iast"] for w in clause) + punct_lat
+        c_eng = " ".join(w["gloss"] for w in clause)
+        if c_eng:
+            c_eng = c_eng[0].upper() + c_eng.slice(1) if hasattr(c_eng, "slice") else c_eng[0].upper() + c_eng[1:] + punct_lat
+
+        dev_parts.append(c_dev)
+        iast_parts.append(c_iast)
+        eng_parts.append(c_eng)
+
+    pos_breakdown = " + ".join(f"{w['iast']} [{w['pos']}]" for w in words)
+    passage_type = "Sensible Sanskrit Passage" if len(clauses) >= 2 else "Rhetorical Sanskrit Verse"
 
     return {
-        "devanagari": dev_sentence,
-        "iast": iast_sentence,
+        "devanagari": " ".join(dev_parts),
+        "iast": " ".join(iast_parts),
         "pos_breakdown": pos_breakdown,
-        "meaning": english,
-        "type": alankara,
+        "meaning": " ".join(eng_parts),
+        "type": passage_type,
     }
 
 
-def _beam_search_sanskrit_sentences(forward_str: str, lex_index: dict, beam_width: int = 10) -> list:
+def _beam_search_sanskrit_passages(forward_str: str, lex_index: dict, beam_width: int = 14) -> list:
     n = len(forward_str)
     dp = [[] for _ in range(n + 1)]
-    dp[0] = [(0.0, [])]
+    dp[0] = [(0.0, [], {}, 0)]
 
     for i in range(n):
         if not dp[i]:
@@ -640,7 +679,7 @@ def _beam_search_sanskrit_sentences(forward_str: str, lex_index: dict, beam_widt
         dp[i].sort(key=lambda x: x[0], reverse=True)
         dp[i] = dp[i][:beam_width]
 
-        for current_score, word_seq in dp[i]:
+        for current_score, word_seq, used_counts, clause_len in dp[i]:
             prev_pos = word_seq[-1]["pos"] if word_seq else "START"
             max_span = min(14, n - i)
             matched_any = False
@@ -649,12 +688,31 @@ def _beam_search_sanskrit_sentences(forward_str: str, lex_index: dict, beam_widt
                 chunk = forward_str[i:i + span]
                 if chunk in lex_index:
                     matched_any = True
-                    for candidate in lex_index[chunk][:5]:
-                        trans_score = RHETORICAL_TRANSITIONS.get((prev_pos, candidate["pos"]), 2.5)
-                        length_bonus = len(chunk) * 1.6
-                        repeat_penalty = -4.0 if (word_seq and word_seq[-1]["dev"] == candidate["dev"]) else 0.0
-                        new_score = current_score + trans_score + length_bonus + repeat_penalty
-                        dp[i + span].append((new_score, word_seq + [candidate]))
+                    candidates = sorted(
+                        lex_index[chunk],
+                        key=lambda c: used_counts.get(c["dev"], 0),
+                    )[:6]
+
+                    for cand in candidates:
+                        prior_uses = used_counts.get(cand["dev"], 0)
+                        rep_penalty = -12.0 * (prior_uses ** 1.6) if prior_uses > 0 else 2.5
+                        trans_score = RHETORICAL_TRANSITIONS.get((prev_pos, cand["pos"]), 2.5)
+                        span_bonus = (len(chunk) ** 1.45) * 2.2
+
+                        new_clause_len = clause_len + 1
+                        clause_bonus = 0.0
+                        if cand["pos"] == "Verb" and new_clause_len >= 2:
+                            clause_bonus = 4.5
+                            new_clause_len = 0
+                        elif new_clause_len >= 5 and cand["pos"] in ("Adj", "Nom", "Int"):
+                            clause_bonus = 2.5
+                            new_clause_len = 0
+
+                        next_counts = dict(used_counts)
+                        next_counts[cand["dev"]] = prior_uses + 1
+
+                        new_score = current_score + trans_score + span_bonus + rep_penalty + clause_bonus
+                        dp[i + span].append((new_score, word_seq + [cand], next_counts, new_clause_len))
 
             if not matched_any:
                 d = forward_str[i]
@@ -666,11 +724,11 @@ def _beam_search_sanskrit_sentences(forward_str: str, lex_index: dict, beam_widt
                     "gloss": f"syllable ({d})",
                     "digits": d,
                 }
-                dp[i + 1].append((current_score - 1.0, word_seq + [fallback]))
+                dp[i + 1].append((current_score - 2.0, word_seq + [fallback], used_counts, clause_len + 1))
 
     results = dp[n]
     results.sort(key=lambda x: x[0], reverse=True)
-    return [words for _, words in results[:6]]
+    return [words for _, words, _, _ in results[:6]]
 
 
 def generate_reverse_katapayadi(target_number: str) -> dict:
@@ -683,18 +741,27 @@ def generate_reverse_katapayadi(target_number: str) -> dict:
     forward_digits = list(forward_str)
     lex_index = _build_morphological_lexicon_index()
 
-    candidate_sequences = _beam_search_sanskrit_sentences(forward_str, lex_index, beam_width=12)
+    candidate_sequences = _beam_search_sanskrit_passages(forward_str, lex_index, beam_width=14)
     meaningful_sentences = []
 
     for idx, words in enumerate(candidate_sequences):
-        formatted = _format_poetic_rhetoric(words)
+        formatted = _segment_into_sensible_clauses(words)
         if any(s["devanagari"] == formatted["devanagari"] for s in meaningful_sentences):
             continue
+
+        _, _, _, check_rev = decode_katapayadi(formatted["devanagari"])
+        digits_preserved = (check_rev == digits)
 
         inria_status = (
             _verify_sanskrit_with_inria(formatted["devanagari"])
             if idx == 0
-            else {"verified": False, "source": "Pāṇinian Alaṅkāra Rhetoric"}
+            else {"verified": False, "source": "Pāṇinian Clause-Segmented Rhetoric"}
+        )
+
+        badge_label = (
+            f"{inria_status['source']} • Exact Digits ✓"
+            if digits_preserved
+            else inria_status["source"]
         )
 
         meaningful_sentences.append({
@@ -702,7 +769,8 @@ def generate_reverse_katapayadi(target_number: str) -> dict:
             "iast": formatted["iast"],
             "pos_breakdown": formatted["pos_breakdown"],
             "meaning": formatted["meaning"],
-            "verification": inria_status["source"],
+            "verification": badge_label,
+            "digits_preserved": digits_preserved,
             "digit_match": forward_str,
             "type": formatted["type"],
         })
@@ -714,6 +782,7 @@ def generate_reverse_katapayadi(target_number: str) -> dict:
             "pos_breakdown": f"Melakarta #{raga_num} [Rāga-Nāma]",
             "meaning": f"Classical Carnatic Melakarta Raga #{raga_num}",
             "verification": "Venkatamakhin Melakarta Schema",
+            "digits_preserved": True,
             "digit_match": digits,
             "type": "Melakarta Raga Name",
         })
@@ -1011,17 +1080,21 @@ def _render_tanpura(t: np.ndarray, sr: int, base_hz: float) -> np.ndarray:
 
     b, a = butter(2, 65 / (0.5 * sr), btype="high")
     drone = lfilter(b, a, drone)
+    fade_len = min(int(1.8 * sr), len(t) // 4)
+    if fade_len > 0:
+        drone[:fade_len] *= np.linspace(0, 1, fade_len)
+        drone[-fade_len:] *= np.linspace(1, 0, fade_len)
     peak = np.max(np.abs(drone))
     return (drone / peak) * 0.21 if peak > 0 else drone
 
 
-def _render_violin_pedal_sa(t: np.ndarray, sr: int, base_hz: float, gain_scale: float = 0.22):
+def _render_violin_pedal_sa(t: np.ndarray, sr: int, base_hz: float, gain_scale: float = 0.24):
     """
-    Warm Acoustic String & Tumba Body Pad (Mandra 0.5x Sa + Madhya 1.0x Sa):
-    Eliminates piercing upper-octave sawtooth harmonics and shapes a mellow,
-    melodious 380 Hz wooden resonator bed.
+    Continuous Warm Bowed Violin Sa Sustain (Mandra 0.5x Sa + Madhya 1.0x Sa):
+    Maintains an 84% continuous floor with a gentle +/-16% bowed micro-swell at 0.18 Hz
+    so the Violin Sa remains warmly present throughout the entire piece without opening shrillness.
     """
-    gentle_breath = 0.78 + 0.22 * np.sin(2 * np.pi * 0.08 * t)
+    continuous_bow = 0.84 + 0.16 * np.sin(2 * np.pi * 0.18 * t - np.pi * 0.5)
 
     voices_L = [
         (base_hz * 0.5000, 0.4, 0.55),
@@ -1037,16 +1110,15 @@ def _render_violin_pedal_sa(t: np.ndarray, sr: int, base_hz: float, gain_scale: 
     def build_channel(voice_list):
         raw = np.zeros_like(t)
         for freq, phase_offset, weight in voice_list:
-            vib = 1.0 + 0.0016 * np.sin(2 * np.pi * 3.8 * t + phase_offset)
+            vib = 1.0 + 0.0018 * np.sin(2 * np.pi * 4.1 * t + phase_offset)
             phase = 2 * np.pi * np.cumsum(freq * vib) / sr
-            # Warm fundamental sine + soft 2nd harmonic warmth (no harsh odd sawtooth buzz)
-            warm_string = 0.78 * np.sin(phase) + 0.22 * np.sin(2 * phase)
+            warm_string = 0.76 * np.sin(phase) + 0.24 * np.sin(2 * phase)
             raw += warm_string * weight
-        raw *= gentle_breath
-        b_lo, a_lo = butter(2, 380 / (0.5 * sr), btype="low")
+        raw *= continuous_bow
+        b_lo, a_lo = butter(2, 340 / (0.5 * sr), btype="low")
         b_hi, a_hi = butter(2, 65 / (0.5 * sr), btype="high")
         filtered = lfilter(b_hi, a_hi, lfilter(b_lo, a_lo, raw))
-        fade_len = min(int(2.5 * sr), len(t) // 4)
+        fade_len = min(int(2.0 * sr), len(t) // 4)
         if fade_len > 0:
             filtered[:fade_len] *= np.linspace(0, 1, fade_len)
             filtered[-fade_len:] *= np.linspace(1, 0, fade_len)
@@ -1188,7 +1260,7 @@ def _render_melodic_voice(
     duration_sec = total_samples / sr
 
     phrases = _build_vadi_samvadi_phrases(katapayadi_digits, rng, vedic_cfg=vedic_cfg, num_phrases=24)
-    cursor = float(rng.uniform(0.7, 1.5))
+    cursor = float(rng.uniform(0.8, 1.6))
     phrase_idx = 0
 
     while cursor < duration_sec - 1.5:
@@ -1196,6 +1268,8 @@ def _render_melodic_voice(
         dur_lo, dur_hi = tempo_cfg["dur_range"]
         if profile == "santoor":
             dur_lo, dur_hi = dur_lo * 0.65, dur_hi * 0.78
+        elif profile == "nadaswaram":
+            dur_lo, dur_hi = dur_lo * 1.15, dur_hi * 1.30
 
         if profile in ("sitar", "veena", "santoor"):
             for n_i, scale_pos in enumerate(phrase):
@@ -1234,10 +1308,12 @@ def _render_melodic_voice(
 
                 cursor += (n_samples / sr) * (0.72 if not is_last else 1.0)
         else:
+            is_nada = (profile == "nadaswaram")
             note_durations = []
             for n_i in range(len(phrase)):
                 is_last = (n_i == len(phrase) - 1)
-                d = float(rng.uniform(dur_lo, dur_hi)) * (1.45 if is_last else 0.78)
+                hold_mult = 1.75 if (is_nada and is_last) else (1.45 if is_last else 0.78)
+                d = float(rng.uniform(dur_lo, dur_hi)) * hold_mult
                 note_durations.append(d)
 
             total_phrase_sec = max(0.01, sum(note_durations))
@@ -1251,6 +1327,7 @@ def _render_melodic_voice(
             kampita_env = np.zeros(n_samples)
 
             sample_ptr = 0
+            eff_glide = tempo_cfg["glide"] * (1.45 if is_nada else 1.0)
             for n_i, scale_pos in enumerate(phrase):
                 seg_len = int((note_durations[n_i] / total_phrase_sec) * n_samples)
                 if n_i == len(phrase) - 1:
@@ -1262,7 +1339,7 @@ def _render_melodic_voice(
                 prev_pos = phrase[max(0, n_i - 1)]
                 prev_freq = base_hz * ratios[prev_pos] * octave_mult
 
-                glide_len = min(int(tempo_cfg["glide"] * sr), int(seg_len * 0.55))
+                glide_len = min(int(eff_glide * sr), int(seg_len * 0.62))
                 seg_freqs = np.full(seg_len, target_freq)
                 if glide_len > 0 and n_i > 0:
                     u = np.linspace(0.0, 1.0, glide_len)
@@ -1271,13 +1348,15 @@ def _render_melodic_voice(
 
                 seg_kaku = np.ones(seg_len)
                 if glide_len > 0:
-                    seg_kaku[:glide_len] = np.linspace(0.62, 1.0, glide_len)
+                    seg_kaku[:glide_len] = np.linspace(0.68, 1.0, glide_len)
                 if n_i == len(phrase) - 1:
                     bloom_len = seg_len // 2
                     if bloom_len > 0:
-                        seg_kaku[:bloom_len] = np.linspace(0.75, 1.05, bloom_len)
+                        seg_kaku[:bloom_len] = np.linspace(0.78, 1.08, bloom_len)
 
-                amp_mod = 0.0085 if scale_pos in (4, 8) else 0.0028
+                base_vib = 0.0115 if is_nada else 0.0085
+                sub_vib = 0.0045 if is_nada else 0.0028
+                amp_mod = base_vib if scale_pos in (4, 8) else sub_vib
                 seg_kamp = np.full(seg_len, amp_mod)
                 if glide_len > 0:
                     seg_kamp[:glide_len] *= np.linspace(0.0, 1.0, glide_len)
@@ -1288,16 +1367,28 @@ def _render_melodic_voice(
                 sample_ptr += seg_len
 
             nt = np.linspace(0, n_samples / sr, n_samples, endpoint=False)
-            vibrato = 1.0 + kampita_env * np.sin(2 * np.pi * 3.6 * nt)
-            embouchure = 1.0 + 0.006 * np.exp(-nt * 20.0)
+            vib_rate = 4.2 if is_nada else 3.6
+            vibrato = 1.0 + kampita_env * np.sin(2 * np.pi * vib_rate * nt)
+            embouchure = 1.0 + (0.010 if is_nada else 0.006) * np.exp(-nt * 18.0)
             phase = 2 * np.pi * np.cumsum(freq_curve * vibrato * embouchure) / sr
 
-            wave = 0.88 * np.sin(phase) + 0.10 * np.sin(2 * phase) + 0.02 * np.sin(3 * phase)
-            breath = rng.normal(0, 0.022, n_samples) * np.exp(-nt * 4.0)
-            wave = (wave + breath) * kaku_env
+            if is_nada:
+                # Conical double-reed Nadaswaram harmonic timbre + warm wooden bore formant
+                raw_reed = (
+                    0.52 * np.sin(phase)
+                    + 0.28 * np.sin(2 * phase)
+                    + 0.14 * np.sin(3 * phase)
+                    + 0.06 * np.sin(4 * phase)
+                )
+                b_bore, a_bore = butter(2, 1020 / (0.5 * sr), btype="low")
+                wave = lfilter(b_bore, a_bore, raw_reed) * kaku_env
+            else:
+                wave = 0.88 * np.sin(phase) + 0.10 * np.sin(2 * phase) + 0.02 * np.sin(3 * phase)
+                breath = rng.normal(0, 0.022, n_samples) * np.exp(-nt * 4.0)
+                wave = (wave + breath) * kaku_env
 
             phrase_env = np.ones(n_samples)
-            att = min(int(0.32 * sr), n_samples // 4)
+            att = min(int((0.24 if is_nada else 0.32) * sr), n_samples // 4)
             rel = min(int(0.85 * sr), n_samples // 3)
             if att > 0:
                 phrase_env[:att] *= np.linspace(0, 1, att) ** 1.35
@@ -1481,7 +1572,7 @@ def synthesize_soundscape(
 
     if instrument == "tanpura_only":
         pass
-    elif instrument in ("sitar", "veena", "flute", "santoor"):
+    elif instrument in ("sitar", "veena", "flute", "santoor", "nadaswaram"):
         melody_L, melody_R = _render_melodic_voice(
             total_samples, sr, extended_ratios, base_hz, tempo_cfg, rng, digits, vedic_cfg=vedic_cfg, profile=instrument
         )
@@ -1490,22 +1581,23 @@ def synthesize_soundscape(
             total_samples, sr, base_hz, tempo_cfg["beat_sec"], rng, tala_cfg, style=instrument
         )
     elif instrument == "ensemble":
-        vL, vR = _render_violin_pedal_sa(t, sr, base_hz, gain_scale=0.20)
-        fL, fR = _render_melodic_voice(total_samples, sr, extended_ratios, base_hz, tempo_cfg, rng, digits, vedic_cfg=vedic_cfg, profile="flute", gain_scale=0.26, pan_center=0.44, spacing_mult=1.35)
-        sL, sR = _render_melodic_voice(total_samples, sr, extended_ratios, base_hz, tempo_cfg, rng, digits, vedic_cfg=vedic_cfg, profile="sitar", octave_mult=0.5, gain_scale=0.18, pan_center=0.58, spacing_mult=1.6)
+        vL, vR = _render_violin_pedal_sa(t, sr, base_hz, gain_scale=0.24)
+        fL, fR = _render_melodic_voice(total_samples, sr, extended_ratios, base_hz, tempo_cfg, rng, digits, vedic_cfg=vedic_cfg, profile="flute", gain_scale=0.25, pan_center=0.44, spacing_mult=1.35)
+        sL, sR = _render_melodic_voice(total_samples, sr, extended_ratios, base_hz, tempo_cfg, rng, digits, vedic_cfg=vedic_cfg, profile="sitar", octave_mult=0.5, gain_scale=0.17, pan_center=0.58, spacing_mult=1.6)
         tL, tR = _render_percussion(total_samples, sr, base_hz, tempo_cfg["beat_sec"], rng, tala_cfg, style="tabla", gain_scale=0.11, soft_orchestral=True)
         melody_L = vL + fL + sL + tL
         melody_R = vR + fR + sR + tR
     elif instrument == "symphony":
-        v_pad_L, v_pad_R = _render_violin_pedal_sa(t, sr, base_hz, gain_scale=0.22)
-        fL, fR = _render_melodic_voice(total_samples, sr, extended_ratios, base_hz, tempo_cfg, rng, digits, vedic_cfg=vedic_cfg, profile="flute", gain_scale=0.22, pan_center=0.42, spacing_mult=1.45)
-        sL, sR = _render_melodic_voice(total_samples, sr, extended_ratios, base_hz, tempo_cfg, rng, digits, vedic_cfg=vedic_cfg, profile="sitar", gain_scale=0.15, pan_center=0.60, spacing_mult=1.8)
-        vL, vR = _render_melodic_voice(total_samples, sr, extended_ratios, base_hz, tempo_cfg, rng, digits, vedic_cfg=vedic_cfg, profile="veena", octave_mult=0.5, gain_scale=0.18, pan_center=0.38, spacing_mult=1.65)
-        sanL, sanR = _render_melodic_voice(total_samples, sr, extended_ratios, base_hz, tempo_cfg, rng, digits, vedic_cfg=vedic_cfg, profile="santoor", octave_mult=2.0, gain_scale=0.10, pan_center=0.64, spacing_mult=2.1)
+        v_pad_L, v_pad_R = _render_violin_pedal_sa(t, sr, base_hz, gain_scale=0.26)
+        nL, nR = _render_melodic_voice(total_samples, sr, extended_ratios, base_hz, tempo_cfg, rng, digits, vedic_cfg=vedic_cfg, profile="nadaswaram", gain_scale=0.18, pan_center=0.47, spacing_mult=1.95)
+        fL, fR = _render_melodic_voice(total_samples, sr, extended_ratios, base_hz, tempo_cfg, rng, digits, vedic_cfg=vedic_cfg, profile="flute", gain_scale=0.20, pan_center=0.38, spacing_mult=1.55)
+        sL, sR = _render_melodic_voice(total_samples, sr, extended_ratios, base_hz, tempo_cfg, rng, digits, vedic_cfg=vedic_cfg, profile="sitar", gain_scale=0.14, pan_center=0.62, spacing_mult=1.85)
+        vL, vR = _render_melodic_voice(total_samples, sr, extended_ratios, base_hz, tempo_cfg, rng, digits, vedic_cfg=vedic_cfg, profile="veena", octave_mult=0.5, gain_scale=0.17, pan_center=0.36, spacing_mult=1.70)
+        sanL, sanR = _render_melodic_voice(total_samples, sr, extended_ratios, base_hz, tempo_cfg, rng, digits, vedic_cfg=vedic_cfg, profile="santoor", octave_mult=2.0, gain_scale=0.09, pan_center=0.65, spacing_mult=2.15)
         tabL, tabR = _render_percussion(total_samples, sr, base_hz, tempo_cfg["beat_sec"], rng, tala_cfg, style="tabla", gain_scale=0.10, soft_orchestral=True)
         mriL, mriR = _render_percussion(total_samples, sr, base_hz, tempo_cfg["beat_sec"] * 2.0, rng, tala_cfg, style="mridangam", gain_scale=0.10, soft_orchestral=True)
-        melody_L = v_pad_L + fL + sL + vL + sanL + tabL + mriL
-        melody_R = v_pad_R + fR + sR + vR + sanR + tabR + mriR
+        melody_L = v_pad_L + nL + fL + sL + vL + sanL + tabL + mriL
+        melody_R = v_pad_R + nR + fR + sR + vR + sanR + tabR + mriR
 
     if instrument != "tanpura_only":
         melody_L, melody_R = _apply_schroeder_reverb(melody_L, melody_R, sr, wet=0.28)
