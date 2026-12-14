@@ -1,7 +1,8 @@
 """
-FastAPI Backend for Katapayadi Raga Engine v6.1
+FastAPI Backend for Katapayadi Raga Engine v6.4 (Vedic Svara Edition)
 Exposes REST endpoints for decoding Raga names, full Aksara/Varnamala syllable decomposition,
-Reverse Katapayadi generation (Sankhya -> Sanskrit syllable slots), analyzing Chandas prosodic
+Vedic Svara (Udatta, Anudatta, Svarita) pitch-accent contour analysis, Reverse Katapayadi
+generation (Sankhya -> Meaningful Sanskrit Words, Phrases & Sentences), analyzing Chandas prosodic
 Tala, identifying mathematical constants and OEIS integer sequences (via mpmath & OEIS JSON API),
 deriving Personal Sonic Shruti octaves, synthesizing expressive Carnatic WAV soundscapes,
 generating Story cards, and verifying HMAC Pro keys.
@@ -18,6 +19,7 @@ from raga_engine import (
     decompose_katapayadi_tokens,
     generate_reverse_katapayadi,
     analyze_chandas_tala,
+    analyze_vedic_svara_contour,
     get_raga_details,
     compute_personal_sonic_shruti,
     identify_mathematical_patterns,
@@ -26,7 +28,7 @@ from raga_engine import (
     verify_license_key,
 )
 
-app = FastAPI(title="Kaṭapayādi Melakarta Raga API", version="2.6.0")
+app = FastAPI(title="Kaṭapayādi Melakarta Raga API", version="2.7.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -48,7 +50,7 @@ def _query_oeis_cached(oeis_query: str) -> list:
         return []
     try:
         url = f"https://oeis.org/search?fmt=json&q={oeis_query}"
-        with httpx.Client(timeout=4.5, headers={"User-Agent": "KatapayadiRagaEngine/2.6"}) as client:
+        with httpx.Client(timeout=4.5, headers={"User-Agent": "KatapayadiRagaEngine/2.7"}) as client:
             resp = client.get(url)
             if resp.status_code != 200:
                 return []
@@ -72,7 +74,7 @@ def _query_oeis_cached(oeis_query: str) -> list:
 
 @app.get("/")
 def root():
-    return {"service": "Kaṭapayādi Melakarta Raga API", "version": "2.6.0", "status": "ok"}
+    return {"service": "Kaṭapayādi Melakarta Raga API", "version": "2.7.0", "status": "ok"}
 
 
 @app.get("/health")
@@ -87,13 +89,14 @@ def verify_license(body: LicenseRequest):
 
 
 @app.get("/api/raga")
-def get_raga_metadata(q: str = Query(..., max_length=2000, description="Name, verse, or birth date")):
+def get_raga_metadata(q: str = Query(..., max_length=2000, description="Name, verse, Vedic mantra, or birth date")):
     raga_num, breakdown, raw_val, reversed_str = decode_katapayadi(q)
     aksara_tokens = decompose_katapayadi_tokens(q)
     raga = get_raga_details(raga_num)
     sonic_shruti = compute_personal_sonic_shruti(raga_num, raw_val)
     patterns = identify_mathematical_patterns(reversed_str)
     chandas_tala = analyze_chandas_tala(q)
+    vedic_svara = analyze_vedic_svara_contour(q)
     return {
         "input": q,
         "katapayadi_breakdown": [{"token": c, "digit": v} for c, v in breakdown],
@@ -103,13 +106,14 @@ def get_raga_metadata(q: str = Query(..., max_length=2000, description="Name, ve
         "raga": raga,
         "personal_sonic_shruti": sonic_shruti,
         "chandas_tala": chandas_tala,
+        "vedic_svara": vedic_svara,
         "patterns": patterns,
     }
 
 
 @app.get("/api/reverse")
 def get_reverse_katapayadi(
-    target: str = Query("52", max_length=30, description="Target Melakarta Raga number (1-72) or custom integer"),
+    target: str = Query("111652", max_length=30, description="Target Melakarta Raga number (1-72) or custom integer"),
 ):
     return generate_reverse_katapayadi(target)
 
@@ -132,7 +136,7 @@ def get_pattern_analysis(q: str = Query(..., max_length=2000, description="Name,
 
 @app.get("/api/audio")
 def stream_raga_audio(
-    q: str = Query(..., max_length=2000, description="Name, verse, or birth date"),
+    q: str = Query(..., max_length=2000, description="Name, verse, Vedic mantra, or birth date"),
     shruti_mode: str = Query("fixed", pattern="^(fixed|personal)$", description="Fixed pitch or Personal Sonic Shruti"),
     base_hz: float = Query(146.83, ge=50.0, le=880.0, description="Tonic frequency in Hz (used when shruti_mode=fixed)"),
     duration: int = Query(30, ge=5, le=120, description="Duration in seconds"),
@@ -194,7 +198,7 @@ def stream_raga_audio(
 
 @app.get("/api/card")
 def get_raga_story_card(
-    q: str = Query(..., max_length=2000, description="Name, verse, or birth date"),
+    q: str = Query(..., max_length=2000, description="Name, verse, Vedic mantra, or birth date"),
     key: str = Query("", description="Optional Pro license key to remove watermark"),
 ):
     is_pro = verify_license_key(key)
