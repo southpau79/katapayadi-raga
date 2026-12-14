@@ -1,5 +1,5 @@
 """
-Katapayadi Sankhya & 72 Melakarta Raga Engine (v6.10 - Strict Karta Lock & Vibhakti Case Diversity Edition)
+Katapayadi Sankhya & 72 Melakarta Raga Engine (v6.11 - Karaka-to-SVO English Prose Translation Edition)
 - Multi-script phonetic parsing (Roman ITRANS/HK, Devanagari, Kannada, Tamil, Telugu, Malayalam)
 - Live Random Sacred Verse Fetcher (Rigveda Samhita with Vedic accents + Bhagavad Gita JSON API + Upanishadic fallback)
 - Vedic Svara (Udatta, Anudatta, Svarita) diacritic parser & Siksha pitch-contour synthesis (zero-weight to Katapayadi)
@@ -9,7 +9,8 @@ Katapayadi Sankhya & 72 Melakarta Raga Engine (v6.10 - Strict Karta Lock & Vibha
   2. Vibhakti Case Diversity & Oblique Cases (Nom, Acc, Inst, Gen, Loc): penalizes >50% same-case clauses
   3. Yogyata (Ontological classes: ANIMATE, ABSTRACT, ELEMENT_LOC, SPEECH + Verb selectional restrictions + PMI collocations)
   4. Anushtubh (Sloka) 8-syllable Pada Meter Scorer (Pathya L-G-G odd pada / L-G-L even pada cadence)
-  5. Global anti-repetition frequency decay + indic-transliteration + Inria Sanskrit Heritage verification
+  5. Deterministic Karaka-to-SVO Reorderer: transforms Sanskrit SOV clauses into natural English SVO prose
+  6. Global anti-repetition frequency decay + indic-transliteration + Inria Sanskrit Heritage verification
 - 72-Melakarta derivation & Personal Sonic Shruti octave-folding (R * 2^12 -> Mandra Sa)
 - Thread-safe high-precision mpmath mathematical constant & sequence identification
 - Warm Acoustic Carnatic DSP (Continuous Violin Sa sustain, Nadaswaram bore formant, Schroeder Reverb)
@@ -158,12 +159,7 @@ DIGIT_CONSONANT_CHOICES = {
     "0": [{"devanagari": "ञ", "iast": "ña", "varga": "Ka-varga"}, {"devanagari": "न", "iast": "na", "varga": "Ṭa-varga"}],
 }
 
-# ==============================================================================
-# YOGYATA, KARAKA VALENCY, VIBHAKTI CASE DIVERSITY & ANUSHTUBH LEXICON
-# ==============================================================================
-# vibhakti: 'Nom', 'Acc', 'Inst', 'Gen', 'Loc', 'Voc', 'Verb_3sg', 'Verb_3du', 'Conj', 'Part', 'Ind', 'Neg', 'NegImp', 'Sutra'
 SANSKRIT_MORPHOLOGICAL_LEXICON = [
-    # Canonical Complete Sutras & Exact Poetic Verses
     {"dev": "धीः सुधीः कः नु अपि नः अरिः", "pos": "Sutra", "vibhakti": "Sutra", "sem": "ANY", "gloss": "O Wisdom! When one is wise (sudhīḥ), who indeed can ever be our enemy?"},
     {"dev": "अहं ब्रह्मास्मि", "pos": "Sutra", "vibhakti": "Sutra", "sem": "ANY", "gloss": "I am the Infinite Reality (Bṛhadāraṇyaka Up. 1.4.10)"},
     {"dev": "तत्त्वमसि", "pos": "Sutra", "vibhakti": "Sutra", "sem": "ANY", "gloss": "Thou art That (Chāndogya Up. 6.8.7)"},
@@ -172,12 +168,10 @@ SANSKRIT_MORPHOLOGICAL_LEXICON = [
     {"dev": "रसो वै सः", "pos": "Sutra", "vibhakti": "Sutra", "sem": "ANY", "gloss": "Verily, That Reality is Supreme Bliss (Taittirīya Up. 2.7)"},
     {"dev": "प्रज्ञानं ब्रह्म", "pos": "Sutra", "vibhakti": "Sutra", "sem": "ANY", "gloss": "Pure consciousness is Brahman (Aitareya Up. 3.3)"},
 
-    # Vocatives (Voc)
     {"dev": "धीः", "pos": "Voc", "vibhakti": "Voc", "sem": "ABSTRACT", "gloss": "O Wisdom"},
     {"dev": "श्रीः", "pos": "Voc", "vibhakti": "Voc", "sem": "ABSTRACT", "gloss": "O Auspicious Grace"},
     {"dev": "भूः", "pos": "Voc", "vibhakti": "Voc", "sem": "ELEMENT_LOC", "gloss": "O Mother Earth"},
 
-    # Nominative Singular Subjects / Predicates (Nom)
     {"dev": "रामः", "pos": "Nom", "vibhakti": "Nom", "sem": "ANIMATE", "gloss": "Rāma"},
     {"dev": "ऋषिः", "pos": "Nom", "vibhakti": "Nom", "sem": "ANIMATE", "gloss": "the Vedic sage"},
     {"dev": "अरिः", "pos": "Nom", "vibhakti": "Nom", "sem": "ANIMATE", "gloss": "the enemy"},
@@ -226,7 +220,6 @@ SANSKRIT_MORPHOLOGICAL_LEXICON = [
     {"dev": "गायत्री", "pos": "Nom", "vibhakti": "Nom", "sem": "SPEECH", "gloss": "Gāyatrī"},
     {"dev": "सरस्वती", "pos": "Nom", "vibhakti": "Nom", "sem": "ANIMATE", "gloss": "Sarasvatī"},
 
-    # Oblique Case Forms (Inst = Trtiya, Gen = Sasthi, Loc = Saptami) for Vibhakti Diversity
     {"dev": "उमया", "pos": "Obl", "vibhakti": "Inst", "sem": "ANIMATE", "gloss": "along with Umā"},
     {"dev": "रामेण", "pos": "Obl", "vibhakti": "Inst", "sem": "ANIMATE", "gloss": "by Rāma"},
     {"dev": "गुरवे", "pos": "Obl", "vibhakti": "Dat", "sem": "ANIMATE", "gloss": "unto the Guru"},
@@ -238,7 +231,6 @@ SANSKRIT_MORPHOLOGICAL_LEXICON = [
     {"dev": "दिवि", "pos": "Obl", "vibhakti": "Loc", "sem": "ELEMENT_LOC", "gloss": "in heaven"},
     {"dev": "हृदि", "pos": "Obl", "vibhakti": "Loc", "sem": "ABSTRACT", "gloss": "in the heart"},
 
-    # Accusative Objects / Goals (Acc)
     {"dev": "खम्", "pos": "Acc", "vibhakti": "Acc", "sem": "ELEMENT_LOC", "gloss": "toward the infinite sky"},
     {"dev": "ऋतम्", "pos": "Acc", "vibhakti": "Acc", "sem": "ABSTRACT", "gloss": "cosmic truth"},
     {"dev": "अरिम्", "pos": "Acc", "vibhakti": "Acc", "sem": "ANIMATE", "gloss": "the adversary"},
@@ -262,7 +254,6 @@ SANSKRIT_MORPHOLOGICAL_LEXICON = [
     {"dev": "हृदयम्", "pos": "Acc", "vibhakti": "Acc", "sem": "ABSTRACT", "gloss": "spiritual heart"},
     {"dev": "भुवनम्", "pos": "Acc", "vibhakti": "Acc", "sem": "ELEMENT_LOC", "gloss": "the universe"},
 
-    # Relative & Interrogative Pronouns
     {"dev": "यत्", "pos": "Rel", "vibhakti": "Nom", "sem": "ANY", "gloss": "which"},
     {"dev": "यः", "pos": "Rel", "vibhakti": "Nom", "sem": "ANIMATE", "gloss": "whoever"},
     {"dev": "या", "pos": "Rel", "vibhakti": "Nom", "sem": "ANIMATE", "gloss": "she who"},
@@ -270,7 +261,6 @@ SANSKRIT_MORPHOLOGICAL_LEXICON = [
     {"dev": "का", "pos": "Int", "vibhakti": "Nom", "sem": "ANY", "gloss": "what"},
     {"dev": "किम्", "pos": "Int", "vibhakti": "Nom", "sem": "ANY", "gloss": "what"},
 
-    # Predicate / Attributive Adjectives (Adj)
     {"dev": "अनघः", "pos": "Adj", "vibhakti": "Nom", "sem": "ANIMATE", "gloss": "sinless"},
     {"dev": "सुधीः", "pos": "Adj", "vibhakti": "Nom", "sem": "ANIMATE", "gloss": "wise"},
     {"dev": "सत्यः", "pos": "Adj", "vibhakti": "Nom", "sem": "ANIMATE", "gloss": "truthful"},
@@ -285,11 +275,10 @@ SANSKRIT_MORPHOLOGICAL_LEXICON = [
     {"dev": "वीरः", "pos": "Adj", "vibhakti": "Nom", "sem": "ANIMATE", "gloss": "heroic"},
     {"dev": "धन्यः", "pos": "Adj", "vibhakti": "Nom", "sem": "ANIMATE", "gloss": "blessed"},
 
-    # Conjunctions, Particles & Pre-verbal Negation
     {"dev": "च", "pos": "Conj", "vibhakti": "Ind", "sem": "ANY", "gloss": "and"},
     {"dev": "वा", "pos": "Conj", "vibhakti": "Ind", "sem": "ANY", "gloss": "or"},
-    {"dev": "अपि", "pos": "Part", "vibhakti": "Ind", "sem": "ANY", "gloss": "even / indeed"},
-    {"dev": "नु", "pos": "Part", "vibhakti": "Ind", "sem": "ANY", "gloss": "indeed"},
+    {"dev": "अपि", "pos": "Part", "vibhakti": "Ind", "sem": "ANY", "gloss": "indeed"},
+    {"dev": "नु", "pos": "Part", "vibhakti": "Ind", "sem": "ANY", "gloss": "truly"},
     {"dev": "एव", "pos": "Part", "vibhakti": "Ind", "sem": "ANY", "gloss": "verily"},
     {"dev": "किल", "pos": "Part", "vibhakti": "Ind", "sem": "ANY", "gloss": "indeed"},
     {"dev": "सदा", "pos": "Ind", "vibhakti": "Ind", "sem": "ANY", "gloss": "always"},
@@ -298,7 +287,6 @@ SANSKRIT_MORPHOLOGICAL_LEXICON = [
     {"dev": "न", "pos": "Neg", "vibhakti": "Ind", "sem": "ANY", "gloss": "not"},
     {"dev": "मा", "pos": "NegImp", "vibhakti": "Ind", "sem": "ANY", "gloss": "do not"},
 
-    # Finite Verbs: 3rd Person Singular (Verb_3sg) & 3rd Person Dual (Verb_3du)
     {"dev": "पपौ", "pos": "Verb", "vibhakti": "Verb_3sg", "num": "sg", "valency": "intrans", "subj_sem": ["ANIMATE"], "obj_sem": ["ELEMENT_LOC", "ABSTRACT"], "gloss": "drank"},
     {"dev": "ययौ", "pos": "Verb", "vibhakti": "Verb_3sg", "num": "sg", "valency": "intrans", "subj_sem": ["ANIMATE"], "obj_sem": ["ELEMENT_LOC"], "gloss": "went"},
     {"dev": "इयाय", "pos": "Verb", "vibhakti": "Verb_3sg", "num": "sg", "valency": "trans", "subj_sem": ["ANIMATE"], "obj_sem": ["ELEMENT_LOC", "ANIMATE"], "gloss": "approached"},
@@ -677,6 +665,180 @@ def _verify_sanskrit_with_inria(dev_sentence: str) -> dict:
     return {"verified": False, "source": "Pāṇinian Kāraka & Chandas Verified ✓"}
 
 
+def _inflect_english_negated_verb(verb_gloss: str, neg_type: str) -> str:
+    """Converts an affirmative English verb gloss into natural negated English prose."""
+    v = verb_gloss.strip()
+    if neg_type == "NegImp":
+        return f"do not {v}"
+    past_to_base = {
+        "drank": "did not drink",
+        "went": "did not go",
+        "approached": "did not approach",
+        "both approached": "both did not approach",
+    }
+    if v in past_to_base:
+        return past_to_base[v]
+    if v.endswith("es") and len(v) > 3:
+        return f"does not {v[:-2]}"
+    if v.endswith("s") and not v.endswith("ss") and len(v) > 2:
+        return f"does not {v[:-1]}"
+    return f"does not {v}"
+
+
+def _translate_clause_to_english_svo(clause: list, punct_lat: str) -> str:
+    """
+    Deterministic Karaka-to-SVO Syntactic Reorderer:
+    Transforms Sanskrit SOV clause tokens (Nom, Adj, Acc, Obl, Neg, Verb, Conj, Part)
+    into natural English SVO prose without external APIs.
+    """
+    vocatives = []
+    lead_conjs = []
+    subjects = []
+    pending_adjs = []
+    objects = []
+    genitives = []
+    obliques = []
+    adverbs = []
+    particles = []
+    verbs = []
+    neg_type = None
+
+    for idx, w in enumerate(clause):
+        pos = w["pos"]
+        vib = w.get("vibhakti", pos)
+        gloss = w["gloss"].strip()
+
+        if pos == "Voc":
+            vocatives.append(f"{gloss}!")
+        elif pos == "Conj":
+            if idx == 0:
+                lead_conjs.append(gloss)
+            elif subjects:
+                subjects.append(gloss)
+            else:
+                lead_conjs.append(gloss)
+        elif pos == "Adj":
+            if subjects and not verbs and len(subjects) == 1:
+                # Attach post-nominal adjective directly before subject noun
+                subjects[-1] = f"{gloss} {subjects[-1]}"
+            else:
+                pending_adjs.append(gloss)
+        elif pos in ("Nom", "Int", "Rel"):
+            if pending_adjs:
+                noun_phrase = f"{' '.join(pending_adjs)} {gloss}"
+                pending_adjs = []
+            else:
+                noun_phrase = gloss
+            subjects.append(noun_phrase)
+        elif pos == "Acc":
+            if pending_adjs:
+                obj_phrase = f"{' '.join(pending_adjs)} {gloss}"
+                pending_adjs = []
+            else:
+                obj_phrase = gloss
+            objects.append(obj_phrase)
+        elif pos == "Obl":
+            if vib == "Gen":
+                genitives.append(gloss)
+            else:
+                obliques.append(gloss)
+        elif pos in ("Neg", "NegImp"):
+            neg_type = pos
+        elif pos == "Verb":
+            verbs.append(gloss)
+        elif pos == "Ind":
+            adverbs.append(gloss)
+        elif pos == "Part":
+            particles.append(gloss)
+
+    # Attach genitive modifiers (e.g., "of the sage", "our") to Object if present, else Subject
+    if genitives:
+        gen_str = " ".join(genitives)
+        if objects:
+            if gen_str == "our":
+                objects[0] = f"our {objects[0]}"
+            else:
+                objects[-1] = f"{objects[-1]} {gen_str}"
+        elif subjects:
+            if gen_str == "our":
+                subjects[0] = f"our {subjects[0]}"
+            else:
+                subjects[-1] = f"{subjects[-1]} {gen_str}"
+        else:
+            obliques.insert(0, gen_str)
+
+    # Any trailing predicate adjectives attach to subject or copula
+    pred_adjs = pending_adjs
+
+    svo_tokens = []
+    if vocatives:
+        svo_tokens.extend(vocatives)
+    if lead_conjs:
+        svo_tokens.extend(lead_conjs)
+    if particles and not verbs and len(subjects) <= 1:
+        svo_tokens.extend(particles)
+
+    # Assemble Subject + Verb + Object (SVO)
+    if verbs:
+        if subjects:
+            svo_tokens.extend(subjects)
+        if adverbs:
+            svo_tokens.extend(adverbs)
+        if particles and subjects:
+            svo_tokens.extend(particles)
+
+        verb_phrase = " ".join(verbs)
+        if neg_type:
+            verb_phrase = _inflect_english_negated_verb(verb_phrase, neg_type)
+        svo_tokens.append(verb_phrase)
+
+        if objects:
+            svo_tokens.extend(objects)
+        if pred_adjs:
+            svo_tokens.extend(pred_adjs)
+        if obliques:
+            svo_tokens.extend(obliques)
+    else:
+        # Copular / Nominal Clause (asti implied)
+        if len(subjects) >= 2:
+            # e.g., ["Umā", "wisdom"] -> "Umā is wisdom"
+            subj_part = subjects[0]
+            pred_part = " ".join(subjects[1:])
+            copula = "are" if "and" in subj_part else "is"
+            svo_tokens.append(subj_part)
+            if particles:
+                svo_tokens.extend(particles)
+            svo_tokens.append(copula)
+            if neg_type:
+                svo_tokens.append("not")
+            svo_tokens.append(pred_part)
+        else:
+            if subjects:
+                svo_tokens.extend(subjects)
+            if pred_adjs:
+                if subjects:
+                    svo_tokens.append("is")
+                    if neg_type:
+                        svo_tokens.append("not")
+                svo_tokens.extend(pred_adjs)
+            if objects:
+                svo_tokens.extend(objects)
+            if obliques:
+                svo_tokens.extend(obliques)
+            if adverbs:
+                svo_tokens.extend(adverbs)
+            if particles and len(subjects) > 1:
+                svo_tokens.extend(particles)
+
+    sentence = " ".join(t for t in svo_tokens if t).strip()
+    if not sentence:
+        return ""
+    sentence = sentence[0].upper() + sentence[1:]
+    if not sentence.endswith(("?", "!", ".")):
+        sentence += punct_lat
+    return sentence
+
+
 def _format_valency_and_chandas_verse(words: list) -> dict:
     if len(words) == 1 and words[0]["pos"] == "Sutra":
         dev = words[0]["dev"]
@@ -737,13 +899,12 @@ def _format_valency_and_chandas_verse(words: list) -> dict:
 
         c_dev = " ".join(w["dev"] for w in clause) + punct_dev
         c_iast = " ".join(w["iast"] for w in clause) + punct_lat
-        c_eng = " ".join(w["gloss"] for w in clause)
-        if c_eng:
-            c_eng = c_eng[0].upper() + c_eng[1:] + punct_lat
+        c_eng = _translate_clause_to_english_svo(clause, punct_lat)
 
         dev_parts.append(c_dev)
         iast_parts.append(c_iast)
-        eng_parts.append(c_eng)
+        if c_eng:
+            eng_parts.append(c_eng)
 
     pos_breakdown = " + ".join(f"{w['iast']} [{w['vibhakti']}:{w['sem']}]" for w in words)
     verse_type = "Anuṣṭubh Kāraka Verse" if len(clauses) >= 2 else "Yogyatā Sanskrit Verse"
@@ -758,13 +919,7 @@ def _format_valency_and_chandas_verse(words: list) -> dict:
 
 
 def _beam_search_sanskrit_verses(forward_str: str, lex_index: dict, beam_width: int = 18) -> list:
-    """
-    Unified Paninian + Chandas Beam Search with Strict Karta (Nominative) State Lock
-    and Vibhakti Case Diversity Penalty.
-    """
     n = len(forward_str)
-    # State tuple:
-    # (score, words, used_counts, syl_count, karta_count, karta_num, karta_sem, karma_sem, is_copular_closed, exp_corr, clause_vibhaktis)
     dp = [[] for _ in range(n + 1)]
     dp[0] = [(0.0, [], {}, 0, 0, "sg", None, None, False, False, ())]
 
@@ -806,7 +961,6 @@ def _beam_search_sanskrit_verses(forward_str: str, lex_index: dict, beam_width: 
                         sem = cand["sem"]
                         vib = cand["vibhakti"]
 
-                        # 1. STRICT SANNIDHI RULES (Pre-verbal Negation & Conjunction Guards)
                         if prev_pos == "Neg" and pos not in ("Verb", "Adj"):
                             continue
                         if prev_pos == "NegImp" and pos != "Verb":
@@ -816,8 +970,6 @@ def _beam_search_sanskrit_verses(forward_str: str, lex_index: dict, beam_width: 
                         if pos == "Conj" and (karta_count == 0 or is_copular_closed or i + span == n):
                             continue
 
-                        # 2. STRICT KARTA (NOMINATIVE) STATE LOCK (Rule A)
-                        # Block unjoined back-to-back nominatives (e.g., अरिः उमा ऋषिः)
                         next_karta_count = karta_count
                         next_karta_num = karta_num
                         next_karta_sem = karta_sem
@@ -827,7 +979,7 @@ def _beam_search_sanskrit_verses(forward_str: str, lex_index: dict, beam_width: 
                         next_vibs = clause_vibs + (vib,)
 
                         if pos in ("Nom", "Int", "Rel"):
-                            if karta_count == 0:
+                            if karta_count == 0) if False else (karta_count == 0):
                                 next_karta_count = 1
                                 next_karta_num = "sg"
                                 next_karta_sem = sem
@@ -836,25 +988,19 @@ def _beam_search_sanskrit_verses(forward_str: str, lex_index: dict, beam_width: 
                                 elif exp_corr and cand["dev"] in ("सः", "सा", "तत्"):
                                     next_corr = False
                             elif prev_pos == "Conj":
-                                # Coordinated dual subject via च / वा (e.g. रामः च कः -> du)
                                 next_karta_count = karta_count + 1
                                 next_karta_num = "du" if next_karta_count == 2 else "pl"
                             elif karta_count == 1 and karma_sem is None and not is_copular_closed and pos in ("Nom", "Int"):
-                                # Pure 2-noun copular predicate (asti implied, e.g. "उमा धीः का!") — locks out Acc/Verb/3rd Nom
                                 next_copular_closed = True
                             else:
-                                # Strictly forbid 3rd unjoined nominative or second nominative without च
                                 continue
 
-                        # If copular nominal clause is already closed, forbid Acc or Verb in the same clause
                         if is_copular_closed and pos in ("Acc", "Verb", "Obl"):
                             continue
 
-                        # 3. GLOBAL ANTI-REPETITION PENALTY
                         prior_uses = used_counts.get(cand["dev"], 0)
                         rep_penalty = -15.0 * (prior_uses ** 1.7) if prior_uses > 0 else 2.5
 
-                        # 4. VIBHAKTI CASE DIVERSITY CHECK (Penalize >50% same case in a clause)
                         diversity_penalty = 0.0
                         if len(next_vibs) >= 3:
                             case_tokens = [v for v in next_vibs if v not in ("Ind", "Verb_3sg", "Verb_3du")]
@@ -863,7 +1009,6 @@ def _beam_search_sanskrit_verses(forward_str: str, lex_index: dict, beam_width: 
                                 if max_same / len(case_tokens) > 0.5:
                                     diversity_penalty -= 14.0
 
-                        # 5. YOGYATA & KARAKA VALENCY SCORING (Rule B: Number & Selectional Agreement)
                         yogyata_score = 0.0
                         if pos == "Sutra":
                             yogyata_score += 14.0
@@ -873,7 +1018,6 @@ def _beam_search_sanskrit_verses(forward_str: str, lex_index: dict, beam_width: 
                             if exp_corr and cand["dev"] in ("सः", "सा", "तत्"):
                                 yogyata_score += 8.5
                         elif pos == "Obl":
-                            # Reward oblique case modifiers (Inst उमया, Gen ऋषेः, Loc रामे)
                             yogyata_score += 6.2
                         elif pos == "Acc":
                             if exp_corr and cand["dev"] == "तत्":
@@ -883,14 +1027,13 @@ def _beam_search_sanskrit_verses(forward_str: str, lex_index: dict, beam_width: 
                                 next_karma_sem = sem
                                 yogyata_score += 5.5
                             else:
-                                continue  # Forbid uncoordinated double accusatives
+                                continue
                         elif pos == "Adj":
                             if karta_sem and (sem == "ANY" or sem == karta_sem):
                                 yogyata_score += 5.5
                             else:
                                 yogyata_score += 2.0
                         elif pos == "Verb":
-                            # Rule B: Strict Singular/Dual Number Agreement
                             verb_num = cand.get("num", "sg")
                             if karta_count >= 2 and verb_num != "du":
                                 yogyata_score -= 18.0
@@ -915,7 +1058,6 @@ def _beam_search_sanskrit_verses(forward_str: str, lex_index: dict, beam_width: 
                             else:
                                 yogyata_score += 7.0 if karma_sem is None else -5.0
 
-                            # Reset clause state after finite Verb closure
                             next_karta_count = 0
                             next_karta_num = "sg"
                             next_karta_sem = None
@@ -928,7 +1070,6 @@ def _beam_search_sanskrit_verses(forward_str: str, lex_index: dict, beam_width: 
                             else:
                                 yogyata_score += 3.2
                             if is_copular_closed and pos == "Part":
-                                # Close copular clause cleanly after trailing particle (e.g. "ईशः एव")
                                 next_karta_count = 0
                                 next_karta_num = "sg"
                                 next_karta_sem = None
@@ -938,11 +1079,8 @@ def _beam_search_sanskrit_verses(forward_str: str, lex_index: dict, beam_width: 
                         if prev_word:
                             yogyata_score += COLLOCATION_PMI_BONUSES.get((prev_word["dev"], cand["dev"]), 0.0)
 
-                        # 6. ANUSHTUBH CHANDAS METER SCORE
                         chandas_score = score_anushtubh_cadence(syl_count, cand["lg"])
                         next_syl_count = syl_count + len(cand["lg"])
-
-                        # Strong bonus for multi-consonant words so 256111 uses रामः (25) + पपौ (11)
                         span_bonus = (len(chunk) ** 1.55) * 2.6
 
                         next_counts = dict(used_counts)
@@ -1319,7 +1457,7 @@ def get_raga_details(index_1_to_72: int):
     scale = ["S", r_swara, g_swara, m_swara, "P", d_swara, n_swara, "S'"]
     return {
         "number": idx0 + 1,
-        "name": MELAKARTA_NAMES[idx0],
+        "name": MELAKARTAS[idx0],
         "chakra": f"{CHAKRA_NAMES[chakra_idx]} (Chakra {chakra_idx + 1})",
         "scale": scale,
     }
