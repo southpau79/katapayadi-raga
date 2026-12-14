@@ -2226,7 +2226,7 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
       for (let i = 0; i < n; i++) {
         if (!dp[i].length) continue;
         dp[i].sort((a, b) => b.score - a.score);
-        dp[i] = dp[i][:16];
+        dp[i] = dp[i](0:16);
 
         for (const st of dp[i]) {
           const prevWord = st.words.length ? st.words[st.words.length - 1] : null;
