@@ -979,7 +979,7 @@ def _beam_search_sanskrit_verses(forward_str: str, lex_index: dict, beam_width: 
                         next_vibs = clause_vibs + (vib,)
 
                         if pos in ("Nom", "Int", "Rel"):
-                            if karta_count == 0) if False else (karta_count == 0):
+                            if karta_count == 0: if False else (karta_count == 0):
                                 next_karta_count = 1
                                 next_karta_num = "sg"
                                 next_karta_sem = sem
