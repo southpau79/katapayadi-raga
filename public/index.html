@@ -878,7 +878,7 @@
   <div class="container">
     <header>
       <div>
-        <h1>Akṣaranāda — अक्षरनादः | Kaṭapayādi Melakarta Raga</h1>
+        <h1>Akṣaranāda — अक्षरनादः</h1>
         <p class="subtitle">Project by Prashant Upadhyaya, Bhagyashree Joshi & Vanishri Manjunath for PGD in Sanskrit Computational Linguistics by CSU. Multi-script (Devanagari, Kannada, Tamil, Telugu, Malayalam, Roman) Kaṭapayādi decoding into Personal Sonic Shruti, Vedic Svara pitch contours, Pāṇinian syntactic reverse sentences, and guided meditation.</p>
       </div>
       <button id="proBadgeBtn" class="badge-btn" type="button" onclick="openLicenseModal()">Unlock Pro</button>
@@ -886,14 +886,14 @@
 
     <div class="field">
       <div class="label-row">
-        <label for="nameInput">Name, Vedic Mantra (with ॑ ॒ Svara), or Birth Date</label>
-        <div style="display:flex; align-items:center; gap:0.5rem;">
-          <button type="button" class="mini-btn" onclick="loadVedicSvaraSample()">Load Ṛgveda Svara Sample</button>
+        <label for="nameInput">Name, Sacred Verse (Ṛgveda / Gītā), or Birth Date</label>
+        <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+          <button type="button" class="mini-btn" id="randomVerseBtn" onclick="fetchRandomSacredVerse('any')">Load Random Sacred Verse</button>
           <span id="charCounter" class="char-counter">17 / 2,000 chars</span>
         </div>
       </div>
-      <input id="nameInput" type="text" maxlength="2000" value="प्रशान्त उपाध्याय" placeholder="e.g., प्रशान्त उपाध्याय, अ॒ग्निमी॑ळे पु॒रोहि॑तम्, Ananya, 1995-08-15" oninput="updateRagaDisplay(true)" />
-      <div class="field-caption">Character limit: up to <strong>2,000 characters</strong> (supports Unicode Vedic pitch accents <code>॑</code> Udātta, <code>॒</code> Anudātta, <code>᳚</code> Svarita with zero Kaṭapayādi digit distortion).</div>
+      <input id="nameInput" type="text" maxlength="2000" value="प्रशान्त उपाध्याय" placeholder="e.g., प्रशान्त उपाध्याय, अ॒ग्निमी॑ळे पु॒रोहि॑तम्, 20101979" oninput="updateRagaDisplay(true)" />
+      <div class="field-caption">Character limit: up to <strong>2,000 characters</strong> (fetches live random verses from accented <em>Ṛgveda Saṁhitā</em>, <em>Bhagavad Gītā</em>, and <em>Upaniṣads</em>, preserving Unicode Vedic svara accents <code>॑</code>, <code>॒</code>).</div>
     </div>
 
     <div class="row">
@@ -917,8 +917,8 @@
           <option value="santoor">Santoor + Tanpura</option>
           <option value="tabla">Tabla Tala + Tanpura</option>
           <option value="mridangam">Mridangam Tala + Tanpura</option>
-          <option value="ensemble">Multi-Instrument Ensemble (Violin Sa + Flute + Sitar)</option>
-          <option value="symphony">Grand Carnatic Symphony (Violin Sa + Full Orchestra)</option>
+          <option value="ensemble">Multi-Instrument Ensemble (Warm Violin Sa + Flute + Sitar)</option>
+          <option value="symphony">Grand Carnatic Symphony (Warm Violin Sa + Full Orchestra)</option>
         </select>
       </div>
     </div>
@@ -1048,7 +1048,7 @@
 
     <div class="reverse-panel">
       <div class="portal-header">
-        <div class="portal-title">Reverse Kaṭapayādi Generator (Saṅkhyā → Verified Sanskrit Sentences)</div>
+        <div class="portal-title">Reverse Kaṭapayādi Generator (Saṅkhyā → Rhetorical Sanskrit Verses)</div>
         <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
           <button type="button" class="mini-btn" onclick="syncFromMainAnalyzer()">Sync from Top Output</button>
           <button type="button" class="mini-btn" onclick="toggleReversePanel()">Show / Hide</button>
@@ -1062,7 +1062,7 @@
           </div>
           <div class="field" style="margin-bottom:0;">
             <label for="targetNumberInput">Or Enter Custom Target Number (Auto-Synced)</label>
-            <input id="targetNumberInput" type="text" value="111652" placeholder="e.g., 111652, 52, 108, 15" oninput="updateReverseGenerator()" />
+            <input id="targetNumberInput" type="text" value="111652" placeholder="e.g., 20101979, 111652, 52, 108" oninput="updateReverseGenerator()" />
           </div>
         </div>
 
@@ -1072,8 +1072,8 @@
 
         <div style="margin-top:0.75rem;">
           <div class="label-row">
-            <label>Pāṇinian Kāraka &amp; Inria-Verified Sanskrit Sentences (Click to Select)</label>
-            <span id="reverseEngineStatus" class="char-counter">Kāraka Beam Search Ready</span>
+            <label>Poetic &amp; Rhetorical Sanskrit Verses (Alaṅkāra &amp; Inria-Verified)</label>
+            <span id="reverseEngineStatus" class="char-counter">Alaṅkāra Rhetoric Ready</span>
           </div>
           <div id="lexicalSuggestions" class="lexical-suggestions"></div>
         </div>
@@ -1102,9 +1102,9 @@
         </div>
 
         <div class="rev-preview-box">
-          <label for="composedSanskritInput">Selected / Composed Sanskrit Sentence (Verified Preview Before Loading)</label>
+          <label for="composedSanskritInput">Selected / Composed Sanskrit Verse (Verified Preview Before Loading)</label>
           <div class="rev-builder-bar">
-            <input id="composedSanskritInput" type="text" placeholder="Select a Sanskrit sentence above or compose syllables..." style="flex:1; min-width:210px;" oninput="verifyComposedPreview()" />
+            <input id="composedSanskritInput" type="text" placeholder="Select a Sanskrit verse above or compose syllables..." style="flex:1; min-width:210px;" oninput="verifyComposedPreview()" />
             <button type="button" class="mini-btn" style="padding:0.68rem 0.85rem;" onclick="clearComposedWord()">Clear</button>
             <button type="button" class="primary" style="padding:0.68rem 1rem; font-size:0.84rem;" onclick="applyComposedToAnalyzer()">Load into Analyzer ↑</button>
           </div>
@@ -1170,7 +1170,8 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
     <div class="actions">
       <button id="playBtn" class="primary" type="button" onclick="toggleAudio()">Play Edge Soundscape</button>
       <button class="secondary" type="button" onclick="downloadServerFile('/api/audio', 'melakarta-raga.wav', this)">Download Studio WAV</button>
-      <button class="secondary" type="button" onclick="downloadServerFile('/api/card', 'melakarta-story-card.png', this)" style="grid-column: 1 / -1;">Download HD Story Card (1080×1920 PNG)</button>
+      <button class="secondary" type="button" onclick="downloadServerFile('/api/card', 'melakarta-story-card.png', this)">Download HD Story Card (PNG)</button>
+      <button class="secondary" type="button" id="exportCsvBtn" onclick="downloadResearchCSV()">Download Research CSV (0 Logs)</button>
     </div>
 
     <div class="journey-panel">
@@ -1239,6 +1240,85 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
       translit: "Antarikṣeṇa patati viśvā rūpāvacākaśat |\nMunirdevasyadevasya saukṛtyāya sakhā hitaḥ ||",
       meaning: "Meaning (Ṛgveda 10.136.4): He flies through the mid-space of the cosmos (antarikṣeṇa patati), looking down upon all forms; the silent sage (Muni) is the friend of every cosmic force, moving with the winds."
     };
+
+    const LOCAL_SACRED_FALLBACKS = [
+      {
+        source: "Ṛgveda 1.1.1 (Agni Sūkta — Accented)",
+        devanagari: "अ॒ग्निमी॑ळे पु॒रोहि॑तं य॒ज्ञस्य॑ दे॒वमृ॒त्विज॑म् । होता॑रं रत्न॒धात॑मम् ॥",
+        iast: "Agnim īḷe purohitaṁ yajñasya devam ṛtvijam | Hotāraṁ ratnadhātamam ||",
+        translation: "I praise Agni, the household priest, the divine minister of the sacrifice, the invoker who bestows supreme treasure."
+      },
+      {
+        source: "Ṛgveda 10.129.1 (Nāsadīya Sūkta — Accented)",
+        devanagari: "नास॑दासी॒न्नो सदा॑सीत्त॒दानीं॒ नासी॒द्रजो॒ नो व्यो॑मा प॒रो यत् ।",
+        iast: "Nāsad āsīn no sad āsīt tadānīṁ nāsīd rajo no vyomā paro yat |",
+        translation: "Then was not non-existent nor existent: there was no realm of air, no sky beyond it."
+      },
+      {
+        source: "Ṛgveda 3.62.10 (Gāyatrī Mantra — Accented)",
+        devanagari: "तत्स॑वि॒तुर्वरे॑ण्यं॒ भर्गो॑ दे॒वस्य॑ धीमहि । धियो॒ यो नः॑ प्रचो॒दया॑त् ॥",
+        iast: "Tat savitur vareṇyaṁ bhargo devasya dhīmahi | Dhiyo yo naḥ pracodayāt ||",
+        translation: "We meditate upon the supreme radiant splendor of the divine Solar Creator; may He illuminate our intellect."
+      },
+      {
+        source: "Bhagavad Gītā 2.47 (Sāṅkhya Yoga)",
+        devanagari: "कर्मण्येवाधिकारस्ते मा फलेषु कदाचन । मा कर्मफलहेतुर्भूर्मा ते सङ्गोऽस्त्वकर्मणि ॥",
+        iast: "Karmaṇy evādhikāras te mā phaleṣu kadācana | Mā karmaphalahetur bhūr mā te saṅgo 'stv akarmaṇi ||",
+        translation: "Your right is to perform your duty alone, never to its fruits; let not the fruit of action be your motive, nor cling to inaction."
+      }
+    ];
+
+    async function fetchRandomSacredVerse(corpus = "any") {
+      const btn = document.getElementById("randomVerseBtn");
+      const status = document.getElementById("statusBar");
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "Fetching Verse...";
+      }
+      status.textContent = "Pulling random sacred verse from Ṛgveda / Bhagavad Gītā API...";
+
+      let chosen = null;
+      try {
+        const controller = new AbortController();
+        const tid = setTimeout(() => controller.abort(), 12000);
+        const res = await fetch(`${API_BASE_URL}/api/random-verse?corpus=${encodeURIComponent(corpus)}`, {
+          signal: controller.signal
+        });
+        clearTimeout(tid);
+        if (res.ok) {
+          chosen = await res.json();
+        }
+      } catch (e) {
+        console.warn("Remote random verse fallback triggered:", e);
+      }
+
+      if (!chosen || !chosen.devanagari) {
+        chosen = LOCAL_SACRED_FALLBACKS[Math.floor(Math.random() * LOCAL_SACRED_FALLBACKS.length)];
+      }
+
+      const mainInput = document.getElementById("nameInput");
+      mainInput.value = chosen.devanagari;
+
+      const devEl = document.getElementById("mantraDevanagari");
+      const transEl = document.getElementById("mantraTranslit");
+      const meanEl = document.getElementById("mantraMeaning");
+      if (devEl) devEl.textContent = chosen.devanagari;
+      if (transEl) {
+        transEl.style.display = "block";
+        transEl.textContent = chosen.iast || "";
+      }
+      if (meanEl) {
+        meanEl.innerHTML = `<strong>${chosen.source || "Sacred Verse"}:</strong> ${chosen.translation || ""}`;
+      }
+
+      updateRagaDisplay(true);
+      status.textContent = `Loaded ${chosen.source || "Sacred Verse"} into Analyzer`;
+
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = "Load Random Sacred Verse";
+      }
+    }
 
     let illusionRunning = true;
     let illusionPhase = 0;
@@ -1388,13 +1468,6 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
       }
       renderCosmicTorusFrame();
       document.getElementById("statusBar").textContent = "Restored default Cosmic Torus Illusion & Ṛgveda 10.136.4";
-    }
-
-    function loadVedicSvaraSample() {
-      const mainInput = document.getElementById("nameInput");
-      mainInput.value = "अ॒ग्निमी॑ळे पु॒रोहि॑तं य॒ज्ञस्य॑ दे॒वमृ॒त्विज॑म्";
-      updateRagaDisplay(true);
-      document.getElementById("statusBar").textContent = "Loaded Ṛgveda 1.1.1 with Udātta (॑) and Anudātta (॒) Vedic Svara accents";
     }
 
     const CHAKRAS = [
@@ -1800,83 +1873,88 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
     };
 
     const SANSKRIT_MORPHOLOGICAL_LEXICON = [
+      { dev: "धीः सुधीः कः नु अपि नः अरिः", iast: "dhīḥ sudhīḥ kaḥ nu api naḥ ariḥ", pos: "Sutra", gloss: "O Wisdom! When one is wise (sudhīḥ), who indeed can ever be our enemy?" },
       { dev: "अहं ब्रह्मास्मि", iast: "Ahaṁ Brahmāsmi", pos: "Sutra", gloss: "I am the Infinite Reality (Bṛhadāraṇyaka Up. 1.4.10)" },
       { dev: "तत्त्वमसि", iast: "Tat Tvam Asi", pos: "Sutra", gloss: "Thou art That (Chāndogya Up. 6.8.7)" },
       { dev: "सत्यमेव जयते", iast: "Satyameva Jayate", pos: "Sutra", gloss: "Truth alone triumphs (Muṇḍaka Up. 3.1.6)" },
       { dev: "योगः कर्मसु कौशलम्", iast: "Yogaḥ Karmasu Kauśalam", pos: "Sutra", gloss: "Yoga is excellence in action (Bhagavad Gītā 2.50)" },
       { dev: "रसो वै सः", iast: "Raso Vai Saḥ", pos: "Sutra", gloss: "Verily, That Reality is Supreme Bliss (Taittirīya Up. 2.7)" },
       { dev: "प्रज्ञानं ब्रह्म", iast: "Prajñānaṁ Brahma", pos: "Sutra", gloss: "Pure consciousness is Brahman (Aitareya Up. 3.3)" },
-      { dev: "सः", iast: "Saḥ", pos: "Nom", gloss: "He / That Supreme Being" },
-      { dev: "कः", iast: "Kaḥ", pos: "Nom", gloss: "Prajāpati / Supreme Soul" },
-      { dev: "गौः", iast: "Gauḥ", pos: "Nom", gloss: "Sacred speech / Light" },
-      { dev: "धीः", iast: "Dhīḥ", pos: "Nom", gloss: "Meditative wisdom" },
-      { dev: "श्रीः", iast: "Śrīḥ", pos: "Nom", gloss: "Auspicious grace" },
-      { dev: "भूः", iast: "Bhūḥ", pos: "Nom", gloss: "Earth / Existence" },
-      { dev: "खम्", iast: "Kham", pos: "Acc", gloss: "infinite ether" },
-      { dev: "यत्", iast: "Yat", pos: "Acc", gloss: "eternal truth" },
-      { dev: "नः", iast: "Naḥ", pos: "Acc", gloss: "unto us" },
+      { dev: "धीः", iast: "dhīḥ", pos: "Voc", gloss: "O Wisdom!" },
+      { dev: "श्रीः", iast: "śrīḥ", pos: "Voc", gloss: "O Auspicious Grace!" },
+      { dev: "भूः", iast: "bhūḥ", pos: "Voc", gloss: "O Mother Earth!" },
+      { dev: "गौः", iast: "gauḥ", pos: "Nom", gloss: "sacred speech" },
+      { dev: "सः", iast: "saḥ", pos: "Nom", gloss: "He" },
+      { dev: "कः", iast: "kaḥ", pos: "Int", gloss: "who" },
+      { dev: "किम्", iast: "kim", pos: "Int", gloss: "what" },
+      { dev: "नु", iast: "nu", pos: "Part", gloss: "indeed" },
+      { dev: "नः", iast: "naḥ", pos: "Pron", gloss: "our" },
+      { dev: "अपि", iast: "api", pos: "Part", gloss: "ever" },
+      { dev: "अरिः", iast: "ariḥ", pos: "Nom", gloss: "enemy" },
+      { dev: "ईशः", iast: "īśaḥ", pos: "Nom", gloss: "the Lord" },
+      { dev: "उमा", iast: "Umā", pos: "Nom", gloss: "Umā (divine light)" },
+      { dev: "ऋषिः", iast: "ṛṣiḥ", pos: "Nom", gloss: "the Vedic seer" },
+      { dev: "ऋतम्", iast: "ṛtam", pos: "Acc", gloss: "cosmic truth" },
+      { dev: "इह", iast: "iha", pos: "Ind", gloss: "here in this world" },
+      { dev: "एव", iast: "eva", pos: "Part", gloss: "alone" },
+      { dev: "खम्", iast: "kham", pos: "Acc", gloss: "infinite sky" },
+      { dev: "यत्", iast: "yat", pos: "Acc", gloss: "eternal truth" },
       { dev: "च", iast: "ca", pos: "Ind", gloss: "and" },
-      { dev: "तु", iast: "tu", pos: "Ind", gloss: "indeed" },
+      { dev: "तु", iast: "tu", pos: "Ind", gloss: "yet" },
       { dev: "हि", iast: "hi", pos: "Ind", gloss: "verily" },
-      { dev: "न", iast: "na", pos: "Ind", gloss: "not" },
-      { dev: "रामः", iast: "Rāmaḥ", pos: "Nom", gloss: "Rāma (embodiment of dharma)" },
-      { dev: "शिवः", iast: "Śivaḥ", pos: "Nom", gloss: "Śiva (pure consciousness)" },
-      { dev: "हरिः", iast: "Hariḥ", pos: "Nom", gloss: "Hari (remover of sorrow)" },
-      { dev: "गुरुः", iast: "Guruḥ", pos: "Nom", gloss: "The Guru (dispeller of darkness)" },
-      { dev: "कविः", iast: "Kaviḥ", pos: "Nom", gloss: "The Vedic seer-poet" },
-      { dev: "रविः", iast: "Raviḥ", pos: "Nom", gloss: "The Sun" },
-      { dev: "शशी", iast: "Śaśī", pos: "Nom", gloss: "The Moon" },
-      { dev: "मुनिः", iast: "Muniḥ", pos: "Nom", gloss: "The silent sage" },
-      { dev: "ऋषिः", iast: "Ṛṣiḥ", pos: "Nom", gloss: "The seer of truth" },
-      { dev: "देवः", iast: "Devaḥ", pos: "Nom", gloss: "The radiant deity" },
-      { dev: "वायुः", iast: "Vāyuḥ", pos: "Nom", gloss: "The cosmic wind" },
-      { dev: "अग्निः", iast: "Agniḥ", pos: "Nom", gloss: "Sacred fire" },
-      { dev: "प्राणः", iast: "Prāṇaḥ", pos: "Nom", gloss: "Vital life breath" },
-      { dev: "नादः", iast: "Nādaḥ", pos: "Nom", gloss: "Primordial musical resonance" },
-      { dev: "वेदः", iast: "Vedaḥ", pos: "Nom", gloss: "Sacred wisdom" },
-      { dev: "योगः", iast: "Yogaḥ", pos: "Nom", gloss: "Yoga (union)" },
-      { dev: "धर्मः", iast: "Dharmaḥ", pos: "Nom", gloss: "Dharma (cosmic order)" },
-      { dev: "रागः", iast: "Rāgaḥ", pos: "Nom", gloss: "Melodic rāga" },
-      { dev: "स्वरः", iast: "Svaraḥ", pos: "Nom", gloss: "Self-luminous musical note" },
-      { dev: "मनः", iast: "Manaḥ", pos: "Nom", gloss: "The conscious mind" },
-      { dev: "तपः", iast: "Tapaḥ", pos: "Nom", gloss: "Spiritual austerity" },
-      { dev: "तेजः", iast: "Tejaḥ", pos: "Nom", gloss: "Luminous brilliance" },
-      { dev: "विद्या", iast: "Vidyā", pos: "Nom", gloss: "Transcendent knowledge" },
-      { dev: "कृपा", iast: "Kṛpā", pos: "Nom", gloss: "Divine grace" },
-      { dev: "शान्तिः", iast: "Śāntiḥ", pos: "Nom", gloss: "Inner peace" },
-      { dev: "शक्तिः", iast: "Śaktiḥ", pos: "Nom", gloss: "Sacred energy" },
-      { dev: "भक्तिः", iast: "Bhaktiḥ", pos: "Nom", gloss: "Devotion" },
-      { dev: "बुद्धिः", iast: "Buddhiḥ", pos: "Nom", gloss: "Awakened intellect" },
-      { dev: "सिद्धिः", iast: "Siddhiḥ", pos: "Nom", gloss: "Spiritual mastery" },
-      { dev: "सत्यम्", iast: "Satyam", pos: "Acc", gloss: "eternal truth" },
-      { dev: "ज्ञानम्", iast: "Jñānam", pos: "Acc", gloss: "transcendent wisdom" },
-      { dev: "ध्यानम्", iast: "Dhyānam", pos: "Acc", gloss: "deep meditation" },
-      { dev: "सुखम्", iast: "Sukham", pos: "Acc", gloss: "inner bliss" },
-      { dev: "प्रेम", iast: "Prema", pos: "Acc", gloss: "unconditional love" },
-      { dev: "जलम्", iast: "Jalam", pos: "Acc", gloss: "pure water" },
-      { dev: "कर्म", iast: "Karma", pos: "Acc", gloss: "rightful action" },
-      { dev: "मोक्षम्", iast: "Mokṣam", pos: "Acc", gloss: "liberation" },
-      { dev: "धर्मम्", iast: "Dharmam", pos: "Acc", gloss: "righteousness" },
-      { dev: "योगम्", iast: "Yogam", pos: "Acc", gloss: "harmony" },
-      { dev: "वेदम्", iast: "Vedam", pos: "Acc", gloss: "sacred scripture" },
-      { dev: "नादम्", iast: "Nādam", pos: "Acc", gloss: "inner sound" },
-      { dev: "रम्यः", iast: "Ramyaḥ", pos: "Adj", gloss: "is delightful" },
-      { dev: "रम्यम्", iast: "Ramyam", pos: "Adj", gloss: "is harmonious" },
-      { dev: "तपकः", iast: "Tapakaḥ", pos: "Adj", gloss: "is radiant" },
-      { dev: "नित्यः", iast: "Nityaḥ", pos: "Adj", gloss: "is eternal" },
-      { dev: "नित्यम्", iast: "Nityam", pos: "Adj", gloss: "evermore" },
-      { dev: "शुद्धः", iast: "Śuddhaḥ", pos: "Adj", gloss: "is pure" },
-      { dev: "धीरः", iast: "Dhīraḥ", pos: "Adj", gloss: "is steadfast" },
-      { dev: "वीरः", iast: "Vīraḥ", pos: "Adj", gloss: "is heroic" },
-      { dev: "पूर्णः", iast: "Pūrṇaḥ", pos: "Adj", gloss: "is complete" },
-      { dev: "धन्यः", iast: "Dhanyaḥ", pos: "Adj", gloss: "is blessed" },
-      { dev: "किल", iast: "kila", pos: "Ind", gloss: "indeed" },
+      { dev: "न", iast: "na", pos: "Ind", gloss: "never" },
+      { dev: "मा", iast: "mā", pos: "Ind", gloss: "do not" },
+      { dev: "सुधीः", iast: "sudhīḥ", pos: "Adj", gloss: "when one is wise" },
+      { dev: "सुखम्", iast: "sukham", pos: "Acc", gloss: "inner bliss" },
+      { dev: "सत्यम्", iast: "satyam", pos: "Acc", gloss: "eternal truth" },
+      { dev: "रामः", iast: "Rāmaḥ", pos: "Nom", gloss: "Rāma" },
+      { dev: "रम्यः", iast: "ramyaḥ", pos: "Adj", gloss: "is delightful" },
+      { dev: "रम्यम्", iast: "ramyam", pos: "Adj", gloss: "is harmonious" },
+      { dev: "अरुणः", iast: "aruṇaḥ", pos: "Nom", gloss: "the radiant dawn" },
+      { dev: "अमरः", iast: "amaraḥ", pos: "Adj", gloss: "is immortal" },
+      { dev: "अमलः", iast: "amalaḥ", pos: "Adj", gloss: "is spotless" },
+      { dev: "अभयः", iast: "abhayaḥ", pos: "Adj", gloss: "is fearless" },
+      { dev: "तपकः", iast: "tapakaḥ", pos: "Adj", gloss: "is radiant" },
+      { dev: "शिवः", iast: "Śivaḥ", pos: "Nom", gloss: "Śiva" },
+      { dev: "हरिः", iast: "Hariḥ", pos: "Nom", gloss: "Hari" },
+      { dev: "गुरुः", iast: "Guruḥ", pos: "Nom", gloss: "the Guru" },
+      { dev: "कविः", iast: "kaviḥ", pos: "Nom", gloss: "the poet-seer" },
+      { dev: "रविः", iast: "raviḥ", pos: "Nom", gloss: "the Sun" },
+      { dev: "शशी", iast: "śaśī", pos: "Nom", gloss: "the Moon" },
+      { dev: "मुनिः", iast: "muniḥ", pos: "Nom", gloss: "the silent sage" },
+      { dev: "देवः", iast: "devaḥ", pos: "Nom", gloss: "the radiant deity" },
+      { dev: "वायुः", iast: "vāyuḥ", pos: "Nom", gloss: "the cosmic wind" },
+      { dev: "अग्निः", iast: "agniḥ", pos: "Nom", gloss: "sacred fire" },
+      { dev: "प्राणः", iast: "prāṇaḥ", pos: "Nom", gloss: "vital breath" },
+      { dev: "नादः", iast: "nādaḥ", pos: "Nom", gloss: "primordial resonance" },
+      { dev: "वेदः", iast: "vedaḥ", pos: "Nom", gloss: "sacred wisdom" },
+      { dev: "योगः", iast: "yogaḥ", pos: "Nom", gloss: "union" },
+      { dev: "धर्मः", iast: "dharmaḥ", pos: "Nom", gloss: "dharma" },
+      { dev: "रागः", iast: "rāgaḥ", pos: "Nom", gloss: "melodic rāga" },
+      { dev: "स्वरः", iast: "svaraḥ", pos: "Nom", gloss: "luminous note" },
+      { dev: "मनः", iast: "manaḥ", pos: "Nom", gloss: "the mind" },
+      { dev: "तपः", iast: "tapaḥ", pos: "Nom", gloss: "austerity" },
+      { dev: "तेजः", iast: "tejaḥ", pos: "Nom", gloss: "brilliance" },
+      { dev: "विद्या", iast: "vidyā", pos: "Nom", gloss: "wisdom" },
+      { dev: "कृपा", iast: "kṛpā", pos: "Nom", gloss: "grace" },
+      { dev: "शान्तिः", iast: "śāntiḥ", pos: "Nom", gloss: "peace" },
+      { dev: "शक्तिः", iast: "śaktiḥ", pos: "Nom", gloss: "sacred energy" },
+      { dev: "भक्तिः", iast: "bhaktiḥ", pos: "Nom", gloss: "devotion" },
+      { dev: "बुद्धिः", iast: "buddhiḥ", pos: "Nom", gloss: "awakened intellect" },
+      { dev: "सिद्धिः", iast: "siddhiḥ", pos: "Nom", gloss: "mastery" },
+      { dev: "ज्ञानम्", iast: "jñānam", pos: "Acc", gloss: "transcendent knowledge" },
+      { dev: "ध्यानम्", iast: "dhyānam", pos: "Acc", gloss: "deep meditation" },
+      { dev: "प्रेम", iast: "prema", pos: "Acc", gloss: "unconditional love" },
+      { dev: "मोक्षम्", iast: "mokṣam", pos: "Acc", gloss: "liberation" },
+      { dev: "नित्यः", iast: "nityaḥ", pos: "Adj", gloss: "is eternal" },
+      { dev: "शुद्धः", iast: "śuddhaḥ", pos: "Adj", gloss: "is pure" },
+      { dev: "धीरः", iast: "dhīraḥ", pos: "Adj", gloss: "is steadfast" },
+      { dev: "वीरः", iast: "vīraḥ", pos: "Adj", gloss: "is heroic" },
+      { dev: "धन्यः", iast: "dhanyaḥ", pos: "Adj", gloss: "is blessed" },
+      { dev: "किल", iast: "kila", pos: "Part", gloss: "indeed" },
       { dev: "सदा", iast: "sadā", pos: "Ind", gloss: "always" },
       { dev: "तथा", iast: "tathā", pos: "Ind", gloss: "thus" },
       { dev: "यथा", iast: "yathā", pos: "Ind", gloss: "just as" },
-      { dev: "इह", iast: "iha", pos: "Ind", gloss: "here" },
-      { dev: "अपि", iast: "api", pos: "Ind", gloss: "also" },
-      { dev: "एव", iast: "eva", pos: "Ind", gloss: "truly" },
       { dev: "यजति", iast: "yajati", pos: "Verb", gloss: "worships" },
       { dev: "नयति", iast: "nayati", pos: "Verb", gloss: "guides" },
       { dev: "वदति", iast: "vadati", pos: "Verb", gloss: "proclaims" },
@@ -1884,52 +1962,58 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
       { dev: "भजति", iast: "bhajati", pos: "Verb", gloss: "adores" },
       { dev: "जयति", iast: "jayati", pos: "Verb", gloss: "triumphs" },
       { dev: "रमति", iast: "ramati", pos: "Verb", gloss: "rejoices" },
-      { dev: "तपति", iast: "tapati", pos: "Verb", gloss: "shines" },
+      { dev: "तपति", iast: "tapati", pos: "Verb", gloss: "illuminates" },
       { dev: "ददाति", iast: "dadāti", pos: "Verb", gloss: "bestows" },
       { dev: "भवति", iast: "bhavati", pos: "Verb", gloss: "becomes" },
-      { dev: "चरति", iast: "carati", pos: "Verb", gloss: "practices" },
-      { dev: "हरति", iast: "harati", pos: "Verb", gloss: "removes sorrow" },
-      { dev: "आनन्दः", iast: "Ānandaḥ", pos: "Nom", gloss: "Supreme bliss" },
-      { dev: "प्रकाशः", iast: "Prakāśaḥ", pos: "Nom", gloss: "Illuminating light" },
-      { dev: "शङ्करः", iast: "Śaṅkaraḥ", pos: "Nom", gloss: "Śaṅkara (bestower of peace)" },
-      { dev: "माधवः", iast: "Mādhavaḥ", pos: "Nom", gloss: "Mādhava (Lord of sweetness)" },
-      { dev: "केशवः", iast: "Keśavaḥ", pos: "Nom", gloss: "Keśava (radiant one)" },
-      { dev: "गोविन्दः", iast: "Govindaḥ", pos: "Nom", gloss: "Govinda (protector of light)" },
-      { dev: "ईश्वरः", iast: "Īśvaraḥ", pos: "Nom", gloss: "The Cosmic Sovereign" },
-      { dev: "गायत्री", iast: "Gāyatrī", pos: "Nom", gloss: "Gāyatrī (illuminating hymn)" },
-      { dev: "सरस्वती", iast: "Sarasvatī", pos: "Nom", gloss: "Sarasvatī (goddess of wisdom)" },
+      { dev: "हरति", iast: "harati", pos: "Verb", gloss: "dispels sorrow" },
+      { dev: "आनन्दः", iast: "Ānandaḥ", pos: "Nom", gloss: "supreme bliss" },
+      { dev: "प्रकाशः", iast: "Prakāśaḥ", pos: "Nom", gloss: "illuminating light" },
+      { dev: "शङ्करः", iast: "Śaṅkaraḥ", pos: "Nom", gloss: "Śaṅkara" },
+      { dev: "माधवः", iast: "Mādhavaḥ", pos: "Nom", gloss: "Mādhava" },
+      { dev: "केशवः", iast: "Keśavaḥ", pos: "Nom", gloss: "Keśava" },
+      { dev: "गोविन्दः", iast: "Govindaḥ", pos: "Nom", gloss: "Govinda" },
+      { dev: "ईश्वरः", iast: "Īśvaraḥ", pos: "Nom", gloss: "the Cosmic Sovereign" },
+      { dev: "गायत्री", iast: "Gāyatrī", pos: "Nom", gloss: "Gāyatrī" },
+      { dev: "सरस्वती", iast: "Sarasvatī", pos: "Nom", gloss: "Sarasvatī" },
       { dev: "अमृतम्", iast: "Amṛtam", pos: "Acc", gloss: "nectar of immortality" },
       { dev: "कल्याणम्", iast: "Kalyāṇam", pos: "Acc", gloss: "auspicious well-being" },
-      { dev: "हृदयम्", iast: "Hṛdayam", pos: "Acc", gloss: "spiritual heart" },
-      { dev: "कमलम्", iast: "Kamalam", pos: "Acc", gloss: "sacred lotus" },
-      { dev: "अभयम्", iast: "Abhayam", pos: "Acc", gloss: "fearlessness" },
-      { dev: "अक्षरम्", iast: "Akṣaram", pos: "Acc", gloss: "imperishable syllable" }
+      { dev: "अक्षरम्", iast: "Akṣaram", pos: "Acc", gloss: "imperishable truth" }
     ];
 
-    const KARAKA_TRANSITIONS = {
-      "START->Sutra": 10.0,
-      "START->Nom": 6.0,
-      "START->Adj": 4.5,
-      "START->Acc": 4.0,
-      "START->Ind": 3.0,
-      "Nom->Acc": 6.5,
-      "Nom->Adj": 6.5,
-      "Nom->Verb": 6.0,
-      "Nom->Ind": 4.0,
-      "Adj->Nom": 6.0,
-      "Adj->Ind": 5.5,
-      "Adj->Verb": 4.5,
-      "Acc->Verb": 7.5,
-      "Acc->Ind": 4.5,
-      "Acc->Nom": 4.0,
-      "Verb->Ind": 5.5,
-      "Verb->Acc": 4.0,
-      "Verb->Nom": 3.5,
-      "Ind->Nom": 5.0,
-      "Ind->Adj": 5.0,
-      "Ind->Verb": 5.0,
-      "Ind->Acc": 4.5,
-      "Ind->Ind": 2.0
+    const RHETORICAL_TRANSITIONS = {
+      "START->Sutra": 12.0,
+      "START->Voc": 8.5,
+      "START->Nom": 6.5,
+      "START->Adj": 5.5,
+      "Voc->Adj": 8.5,
+      "Voc->Nom": 7.5,
+      "Voc->Int": 7.0,
+      "Adj->Int": 8.5,
+      "Adj->Nom": 6.5,
+      "Adj->Part": 6.0,
+      "Nom->Int": 7.5,
+      "Nom->Acc": 6.8,
+      "Nom->Adj": 6.8,
+      "Nom->Verb": 6.5,
+      "Nom->Part": 5.5,
+      "Int->Part": 9.0,
+      "Int->Pron": 8.0,
+      "Int->Nom": 6.5,
+      "Part->Part": 8.0,
+      "Part->Pron": 8.5,
+      "Part->Nom": 7.5,
+      "Part->Adj": 6.5,
+      "Part->Verb": 6.0,
+      "Pron->Nom": 9.0,
+      "Pron->Acc": 7.5,
+      "Pron->Verb": 7.0,
+      "Acc->Verb": 8.0,
+      "Acc->Part": 5.5,
+      "Verb->Part": 6.0,
+      "Verb->Ind": 5.0,
+      "Ind->Nom": 5.5,
+      "Ind->Adj": 5.5,
+      "Ind->Verb": 5.5
     };
 
     let LEXICON_INDEX = null;
@@ -1947,6 +2031,44 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
       return LEXICON_INDEX;
     }
 
+    function formatPoeticRhetoric(words) {
+      if (words.length === 1 && words[0].pos === "Sutra") {
+        let dev = words[0].dev;
+        if (dev.includes("कः") || dev.includes("किम्")) dev += "?";
+        return {
+          devanagari: dev,
+          iast: words[0].iast,
+          pos_breakdown: `${words[0].iast} [Praśna-Alaṅkāra / Sūtra]`,
+          meaning: words[0].gloss,
+          type: "Rhetorical Sanskrit Verse"
+        };
+      }
+      const hasInterrogative = words.some(w => w.pos === "Int");
+      const dev = words.map(w => w.dev).join(" ") + (hasInterrogative ? "?" : " ।");
+      const iast = words.map(w => w.iast).join(" ") + (hasInterrogative ? "?" : "");
+      const posBreakdown = words.map(w => `${w.iast} [${w.pos}]`).join(" + ");
+      let rawMeaning = words.map(w => w.gloss).join(" ");
+      if (rawMeaning) rawMeaning = rawMeaning[0].toUpperCase() + rawMeaning.slice(1);
+      if (hasInterrogative) {
+        rawMeaning += "?";
+      } else if (words.some(w => w.pos === "Voc")) {
+        rawMeaning += "!";
+      } else {
+        rawMeaning += ".";
+      }
+      const typeLabel = hasInterrogative
+        ? "Praśna-Alaṅkāra (Rhetorical Question)"
+        : (words.some(w => w.pos === "Voc") ? "Sambodhana-Stuti (Poetic Invocation)" : "Subhāṣita Maxim (Poetic Verse)");
+
+      return {
+        devanagari: dev,
+        iast,
+        pos_breakdown: posBreakdown,
+        meaning: rawMeaning,
+        type: typeLabel
+      };
+    }
+
     function beamSearchLocalSentences(forwardStr, lexIndex, currentTopInput) {
       const n = forwardStr.length;
       const dp = Array.from({ length: n + 1 }, () => []);
@@ -1955,22 +2077,22 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
       for (let i = 0; i < n; i++) {
         if (!dp[i].length) continue;
         dp[i].sort((a, b) => b.score - a.score);
-        dp[i] = dp[i].slice(0, 8);
+        dp[i] = dp[i].slice(0, 10);
 
         for (const state of dp[i]) {
           const prevPos = state.words.length ? state.words[state.words.length - 1].pos : "START";
-          const maxSpan = Math.min(12, n - i);
+          const maxSpan = Math.min(14, n - i);
           let matchedAny = false;
 
           for (let span = maxSpan; span >= 1; span--) {
             const chunk = forwardStr.slice(i, i + span);
             if (lexIndex[chunk]) {
               matchedAny = true;
-              lexIndex[chunk].slice(0, 4).forEach(cand => {
+              lexIndex[chunk].slice(0, 5).forEach(cand => {
                 const tKey = `${prevPos}->${cand.pos}`;
-                const transScore = KARAKA_TRANSITIONS[tKey] || 2.5;
-                const lengthBonus = chunk.length * 1.4;
-                const repeatPenalty = (state.words.length && state.words[state.words.length - 1].dev === cand.dev) ? -3.0 : 0.0;
+                const transScore = RHETORICAL_TRANSITIONS[tKey] || 2.5;
+                const lengthBonus = chunk.length * 1.6;
+                const repeatPenalty = (state.words.length && state.words[state.words.length - 1].dev === cand.dev) ? -4.0 : 0.0;
                 dp[i + span].push({
                   score: state.score + transScore + lengthBonus + repeatPenalty,
                   words: [...state.words, cand]
@@ -1985,7 +2107,7 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
             const ch = choices[0].split(" ")[0];
             dp[i + 1].push({
               score: state.score - 1.0,
-              words: [...state.words, { dev: ch, iast: ch, pos: "Ind", gloss: `syllable (${d})` }]
+              words: [...state.words, { dev: ch, iast: ch, pos: "Part", gloss: `syllable (${d})` }]
             });
           }
         }
@@ -1994,30 +2116,21 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
       const finalStates = dp[n].sort((a, b) => b.score - a.score);
       const out = [];
       for (const st of finalStates) {
-        const dev = st.words.map(w => w.dev).join(" ");
-        if (dev === currentTopInput || out.some(x => x.devanagari === dev)) continue;
-        const iast = st.words.map(w => w.iast).join(" ");
-        const posBreakdown = st.words.map(w => `${w.iast} [${w.pos}]`).join(" + ");
-        let rawMeaning = st.words.map(w => w.gloss).join(" ");
-        if (rawMeaning) rawMeaning = rawMeaning[0].toUpperCase() + rawMeaning.slice(1);
-        const typeLabel = (st.words.length === 1 && st.words[0].pos === "Sutra")
-          ? "Canonical Sūtra"
-          : (st.words.length >= 3 ? "Sanskrit Sentence" : (st.words.length === 2 ? "Sanskrit Phrase" : "Sanskrit Lemma"));
-
+        const formatted = formatPoeticRhetoric(st.words);
+        if (formatted.devanagari === currentTopInput || out.some(x => x.devanagari === formatted.devanagari)) continue;
         out.push({
-          devanagari: dev,
-          iast,
-          pos_breakdown: posBreakdown,
-          meaning: rawMeaning,
-          verification: "Pāṇinian Kāraka Syntax",
-          type: typeLabel
+          ...formatted,
+          verification: "Pāṇinian Alaṅkāra Rhetoric"
         });
         if (out.length >= 4) break;
       }
       return out;
     }
 
+    let currentVerifiedSentences = [];
+
     function renderReverseSuggestionCards(items) {
+      currentVerifiedSentences = items || [];
       const sugEl = document.getElementById("lexicalSuggestions");
       if (!sugEl) return;
       sugEl.innerHTML = "";
@@ -2032,8 +2145,8 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
             <div class="lex-meaning">${item.meaning}</div>
           </div>
           <div class="lex-badges-col">
-            <span class="lex-badge ${isVerified ? "verified" : ""}">${item.verification || "Pāṇinian Kāraka Syntax"}</span>
-            <span class="lex-badge">${item.type || "Sanskrit Sentence"}</span>
+            <span class="lex-badge ${isVerified ? "verified" : ""}">${item.verification || "Pāṇinian Alaṅkāra Rhetoric"}</span>
+            <span class="lex-badge">${item.type || "Rhetorical Sanskrit Verse"}</span>
           </div>
         `;
         card.onclick = () => {
@@ -2049,6 +2162,7 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
         document.getElementById("composedSanskritInput").value = items[0].devanagari;
         verifyComposedPreview();
       }
+      recordCurrentAnalysisToCSV();
     }
 
     let reverseFetchTimer = null;
@@ -2070,13 +2184,13 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
           const remoteItems = (data.meaningful_phrases || []).filter(p => p.devanagari !== currentTopInput);
           if (remoteItems.length > 0) {
             renderReverseSuggestionCards(remoteItems);
-            if (statusEl) statusEl.textContent = remoteItems[0].verification || "Inria & Kāraka Verified";
+            if (statusEl) statusEl.textContent = remoteItems[0].verification || "Inria & Alaṅkāra Verified";
           } else if (statusEl) {
-            statusEl.textContent = "Pāṇinian Kāraka Beam Search Active";
+            statusEl.textContent = "Pāṇinian Alaṅkāra Beam Search Active";
           }
         } catch (err) {
           clearTimeout(timeoutId);
-          if (statusEl) statusEl.textContent = "Local Kāraka Beam Search Active";
+          if (statusEl) statusEl.textContent = "Local Alaṅkāra Beam Search Active";
         }
       }, 600);
     }
@@ -2227,6 +2341,7 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
     ];
 
     let patternFetchTimer = null;
+    let currentPatternSummaryList = [];
 
     function detectLocalPatterns(reversedStr) {
       const tags = [];
@@ -2256,6 +2371,7 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
     }
 
     function renderPatternTags(tags, summaryText) {
+      currentPatternSummaryList = tags.map(t => t.label);
       const summaryEl = document.getElementById("patternSummary");
       const tagsEl = document.getElementById("patternTags");
       if (summaryEl) summaryEl.textContent = summaryText;
@@ -2270,6 +2386,7 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
         a.textContent = t.label;
         tagsEl.appendChild(a);
       });
+      recordCurrentAnalysisToCSV();
     }
 
     function scheduleRemotePatternLookup(inputText, localTags) {
@@ -2341,6 +2458,119 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
       }, 650);
     }
 
+    const RESEARCH_LOG_KEY = "katapayadi_research_csv_logs_v1";
+
+    function loadResearchLogs() {
+      try {
+        return JSON.parse(localStorage.getItem(RESEARCH_LOG_KEY)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveResearchLogs(logs) {
+      localStorage.setItem(RESEARCH_LOG_KEY, JSON.stringify(logs));
+      const btn = document.getElementById("exportCsvBtn");
+      if (btn) {
+        btn.textContent = `Download Research CSV (${logs.length} ${logs.length === 1 ? "Row" : "Rows"})`;
+      }
+    }
+
+    function recordCurrentAnalysisToCSV() {
+      try {
+        const inputStr = (document.getElementById("nameInput").value || "").trim();
+        if (!inputStr) return;
+
+        const { ragaNum, rawNum, reversedStr } = decodeKatapayadi(inputStr);
+        const info = getRagaDetails(ragaNum);
+        const sonic = computePersonalSonicShruti(ragaNum, rawNum);
+
+        const patternStr = currentPatternSummaryList
+          .filter(x => !x.startsWith("Search "))
+          .join("; ") || "None";
+
+        const verifiedSentencesStr = currentVerifiedSentences
+          .slice(0, 2)
+          .map(s => `${s.devanagari} (${s.iast}) — ${s.meaning}`)
+          .join(" | ") || "N/A";
+
+        const logs = loadResearchLogs();
+        const existingIdx = logs.findIndex(r => r.input === inputStr);
+        const record = {
+          input: inputStr,
+          personalShrutiHz: sonic.tonicHz,
+          ragaNumber: info.number,
+          ragaName: info.name,
+          katapayadiValue: reversedStr,
+          mathPatterns: patternStr,
+          verifiedSentences: verifiedSentencesStr
+        };
+
+        if (existingIdx !== -1) {
+          logs[existingIdx] = record;
+        } else {
+          logs.push(record);
+        }
+        saveResearchLogs(logs);
+      } catch (e) {
+        console.error("CSV logging error:", e);
+      }
+    }
+
+    function escapeCSVField(val) {
+      const str = String(val ?? "");
+      if (/[",\n\r]/.test(str)) {
+        return `"${str.replace(/"/g, '""')}"`;
+      }
+      return str;
+    }
+
+    function downloadResearchCSV() {
+      recordCurrentAnalysisToCSV();
+      const logs = loadResearchLogs();
+      if (!logs.length) {
+        alert("No analysis rows logged yet. Enter a name, number, or verse first.");
+        return;
+      }
+
+      const headers = [
+        "S. No.",
+        "Input String",
+        "Personal Sonic Shruti (Hz)",
+        "Melakarta Raga #",
+        "Melakarta Raga Name",
+        "KaTaPaYaDi Numeric Value",
+        "Mathematical Constants & OEIS Sequence Identifier Results",
+        "Verified Sanskrit Sentences"
+      ];
+
+      const rows = [headers.map(escapeCSVField).join(",")];
+      logs.forEach((row, idx) => {
+        rows.push([
+          idx + 1,
+          row.input,
+          row.personalShrutiHz,
+          row.ragaNumber,
+          row.ragaName,
+          row.katapayadiValue,
+          row.mathPatterns,
+          row.verifiedSentences
+        ].map(escapeCSVField).join(","));
+      });
+
+      const csvContent = "\uFEFF" + rows.join("\r\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `katapayadi-research-export-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      document.getElementById("statusBar").textContent = `Exported ${logs.length} research row(s) to CSV!`;
+    }
+
     let shrutiMode = "fixed";
     let selectedTonicHz = 146.83;
     let currentPersonalSonic = computePersonalSonicShruti(52, 111652);
@@ -2401,6 +2631,7 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
             : "Querying mpmath high-precision constants & OEIS API..."
         );
         scheduleRemotePatternLookup(val.trim() || "Ananya", localTags);
+        recordCurrentAnalysisToCSV();
       } catch (e) {
         console.error("updateRagaDisplay error:", e);
       }
@@ -2509,7 +2740,7 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
     const GUIDANCE_SCRIPT = [
       { delaySec: 1, text: "Sit or lie down in a comfortable, relaxed position. Softly focus on the center point, or gently close your eyes." },
       { delaySec: 18, text: "Observe your natural breath... inhale slowly... and exhale any tension from your shoulders." },
-      { delaySec: 38, text: "Now flow effortlessly with the warm violin swells and the resonance of your birth raga." },
+      { delaySec: 38, text: "Now flow effortlessly with the warm string resonance and the melody of your birth raga." },
       { delaySec: 90, text: "If your mind wanders, softly return your awareness to the root Sa drone and your breath." },
       { delaySec: 180, text: "Let every swara dissolve stress, anchoring you in deep stillness." }
     ];
@@ -2638,7 +2869,7 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
       if (katapayadiDigits && katapayadiDigits.length) {
         const pallavi = [0, ...katapayadiDigits.slice(0, 6).map(d => d % scaleLength), 0];
         phrases.push(pallavi.slice(0, 5));
-        if (pallavi.length > 5) phrases.push(pallavi.slice(4));
+        if (pallavi.length > 5) phrases.push(pallavi[4]);
       }
 
       let pos = 0;
@@ -2678,11 +2909,11 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
     }
 
     function startViolinPedalSa(ctx, dest, tonicHz, padLevel) {
+      /* Warm 380 Hz Tumba-Filtered Sine/Triangle String Pad (Eliminates Ghostly Sawtooth Shrillness) */
       const voices = [
-        { freq: tonicHz * 0.5000, lfoHz: 0.10, baseGain: padLevel * 0.36 },
-        { freq: tonicHz * 0.9985, lfoHz: 0.10, baseGain: padLevel * 0.58 },
-        { freq: tonicHz * 1.0015, lfoHz: 0.10, baseGain: padLevel * 0.58 },
-        { freq: tonicHz * 2.0008, lfoHz: 0.10, baseGain: padLevel * 0.30 }
+        { freq: tonicHz * 0.5000, type: "sine",     lfoHz: 0.08, baseGain: padLevel * 0.48 },
+        { freq: tonicHz * 0.9988, type: "triangle", lfoHz: 0.08, baseGain: padLevel * 0.44 },
+        { freq: tonicHz * 1.0012, type: "sine",     lfoHz: 0.08, baseGain: padLevel * 0.52 }
       ];
 
       voices.forEach((v, idx) => {
@@ -2693,24 +2924,25 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
         const lfo = ctx.createOscillator();
         const lfoDepth = ctx.createGain();
 
-        osc.type = "sawtooth";
+        osc.type = v.type;
         osc.frequency.value = v.freq;
 
         lpFilter.type = "lowpass";
-        lpFilter.frequency.value = 660;
+        lpFilter.frequency.value = 380;
+        lpFilter.Q.value = 1.1;
         hpFilter.type = "highpass";
         hpFilter.frequency.value = 65;
 
-        swellGain.gain.value = v.baseGain * 0.62;
+        swellGain.gain.value = v.baseGain * 0.85;
 
         lfo.type = "sine";
         lfo.frequency.value = v.lfoHz;
-        lfoDepth.gain.value = v.baseGain * 0.48;
+        lfoDepth.gain.value = v.baseGain * 0.16;
 
         lfo.connect(lfoDepth).connect(swellGain.gain);
         osc.connect(lpFilter).connect(hpFilter).connect(swellGain).connect(dest);
 
-        osc.start(ctx.currentTime + idx * 0.18);
+        osc.start(ctx.currentTime + idx * 0.15);
         lfo.start();
       });
     }
@@ -3041,7 +3273,7 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
           osc.type = "sawtooth";
           osc.frequency.value = selectedTonicHz * ratio;
           lpFilter.type = "lowpass";
-          lpFilter.frequency.value = 410;
+          lpFilter.frequency.value = 390;
           hpFilter.type = "highpass";
           hpFilter.frequency.value = 65;
           gain.gain.value = idx === 2 ? 0.045 : 0.024;
@@ -3060,12 +3292,12 @@ Munirdevasyadevasya saukṛtyāya sakhā hitaḥ ||</div>
         } else if (["tabla", "mridangam"].includes(instrument)) {
           schedulePercussionVoice(audioCtx, instBusGain, instrument, moodConfig.beatMs, 0.13, talaCfg, false);
         } else if (instrument === "ensemble") {
-          startViolinPedalSa(audioCtx, instBusGain, selectedTonicHz, 0.075);
+          startViolinPedalSa(audioCtx, instBusGain, selectedTonicHz, 0.065);
           scheduleLegatoMelodicVoice(audioCtx, chamberBus, scale, phrases, nextRand, "flute", 1.0, 0.12, moodConfig, 1.25);
           scheduleLegatoMelodicVoice(audioCtx, chamberBus, scale, phrases.slice().reverse(), nextRand, "sitar", 0.5, 0.08, moodConfig, 1.55);
           schedulePercussionVoice(audioCtx, instBusGain, "tabla", moodConfig.beatMs, 0.065, talaCfg, true);
         } else if (instrument === "symphony") {
-          startViolinPedalSa(audioCtx, instBusGain, selectedTonicHz, 0.095);
+          startViolinPedalSa(audioCtx, instBusGain, selectedTonicHz, 0.078);
           scheduleLegatoMelodicVoice(audioCtx, chamberBus, scale, phrases, nextRand, "flute", 1.0, 0.105, moodConfig, 1.35);
           scheduleLegatoMelodicVoice(audioCtx, chamberBus, scale, phrases.slice().reverse(), nextRand, "sitar", 1.0, 0.065, moodConfig, 1.75);
           scheduleLegatoMelodicVoice(audioCtx, chamberBus, scale, phrases, nextRand, "veena", 0.5, 0.085, moodConfig, 1.60);
