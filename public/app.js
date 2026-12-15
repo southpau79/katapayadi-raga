@@ -1,4 +1,4 @@
-/* Akṣaranāda — अक्षरनादः | Frontend Engine (v6.11 Synced — Kāraka-to-SVO English Prose) */
+/* Akṣaranāda — अक्षरनादः | Frontend Engine (v6.11 Synced — Kāraka-to-SVO + Background PWA & Non-Stop Mode) */
 const API_BASE_URL = "https://katapayadi-api.onrender.com";
 
 const DEFAULT_MANTRA = {
@@ -2019,6 +2019,31 @@ function clearVoiceGuidance() {
   }
 }
 
+function syncMediaSession(playing, ragaInfo) {
+  if (!("mediaSession" in navigator)) return;
+  try {
+    if (playing && ragaInfo) {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: `Raga #${ragaInfo.number} — ${ragaInfo.name}`,
+        artist: "Akṣaranāda — अक्षरनादः",
+        album: ragaInfo.chakraName || "Melakarta Raga"
+      });
+    }
+    navigator.mediaSession.playbackState = playing ? "playing" : "paused";
+    navigator.mediaSession.setActionHandler("play", () => {
+      if (!isPlaying) toggleAudio();
+    });
+    navigator.mediaSession.setActionHandler("pause", () => {
+      if (isPlaying) stopAllAudio();
+    });
+    navigator.mediaSession.setActionHandler("stop", () => {
+      if (isPlaying) stopAllAudio();
+    });
+  } catch (e) {
+    console.warn("MediaSession update skipped:", e);
+  }
+}
+
 function stopAllAudio() {
   isPlaying = false;
   if (lookaheadIntervalId) {
@@ -2028,6 +2053,7 @@ function stopAllAudio() {
   scheduledTracks = [];
   clearVoiceGuidance();
   stopSessionTimer();
+  syncMediaSession(false, null);
   if (audioCtx) {
     audioCtx.close().catch(() => {});
     audioCtx = null;
@@ -2490,6 +2516,14 @@ function toggleAudio() {
     return;
   }
 
+  if ("audioSession" in navigator) {
+    try {
+      navigator.audioSession.type = "playback";
+    } catch (e) {
+      console.warn("audioSession.type assignment skipped:", e);
+    }
+  }
+
   try {
     isPlaying = true;
     document.getElementById("playBtn").textContent = "Stop Soundscape";
@@ -2610,6 +2644,7 @@ function toggleAudio() {
     startWebAudioLookaheadScheduler(audioCtx);
     scheduleVoiceGuidance();
     startSessionTimer();
+    syncMediaSession(true, raga);
     document.getElementById("statusBar").textContent = `Playing Raga #${raga.number} (${raga.name}) at ${selectedTonicHz} Hz${vedicCfg.hasVedicSvara ? " • Vedic Svara Contour" : ""}`;
   } catch (err) {
     console.error("Audio playback error:", err);
@@ -2622,6 +2657,12 @@ const JOURNEY_KEY = "katapayadi_meditation_journey_v1";
 let selectedJourneyLvl = 1;
 let timerInterval = null;
 let remainingSec = 600;
+let elapsedNonStopSec = 0;
+
+function isNonStopSelected() {
+  const el = document.getElementById("sessionDurationSelect");
+  return el && parseInt(el.value, 10) === 0;
+}
 
 function loadJourneyState() {
   try {
@@ -2703,6 +2744,12 @@ function formatTime(sec) {
 
 function resetSessionTimer() {
   stopSessionTimer();
+  elapsedNonStopSec = 0;
+  if (isNonStopSelected()) {
+    remainingSec = 0;
+    document.getElementById("timerDisplay").textContent = "∞ 00:00";
+    return;
+  }
   remainingSec = parseInt(document.getElementById("sessionDurationSelect").value, 10) || 600;
   document.getElementById("timerDisplay").textContent = formatTime(remainingSec);
 }
@@ -2716,6 +2763,18 @@ function stopSessionTimer() {
 
 function startSessionTimer() {
   stopSessionTimer();
+  if (isNonStopSelected()) {
+    timerInterval = setInterval(() => {
+      if (!isPlaying) {
+        stopSessionTimer();
+        return;
+      }
+      elapsedNonStopSec++;
+      document.getElementById("timerDisplay").textContent = `∞ ${formatTime(elapsedNonStopSec)}`;
+    }, 1000);
+    return;
+  }
+
   const totalPlannedSec = parseInt(document.getElementById("sessionDurationSelect").value, 10) || 600;
   if (remainingSec <= 0) remainingSec = totalPlannedSec;
 
@@ -2732,6 +2791,12 @@ function startSessionTimer() {
     }
   }, 1000);
 }
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && isPlaying && audioCtx && audioCtx.state === "suspended") {
+    audioCtx.resume().catch(() => {});
+  }
+});
 
 function completeMeditationSession(minutesCompleted) {
   const state = loadJourneyState();
