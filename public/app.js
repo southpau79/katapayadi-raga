@@ -2158,12 +2158,13 @@ function buildVadiSamvadiPhrases(rawName, katapayadiDigits, scaleLength, vedicCf
   return { phrases, nextRand };
 }
 
-function startViolinPedalSa(ctx, dest, tonicHz, padLevel) {
+function startViolinPedalSa(ctx, dest, tonicHz, padLevel, isPratiMadhyama = false) {
   const now = ctx.currentTime;
+  const fifthOrFourthRatio = isPratiMadhyama ? (4 / 3) : 1.5;
   const voices = [
-    { freq: tonicHz * 0.5000, type: "sine",     lfoHz: 0.18, baseGain: padLevel * 0.62 },
-    { freq: tonicHz * 0.9988, type: "triangle", lfoHz: 0.18, baseGain: padLevel * 0.55 },
-    { freq: tonicHz * 1.0012, type: "sine",     lfoHz: 0.18, baseGain: padLevel * 0.65 }
+    { freq: tonicHz * 0.5, type: "sine", lfoHz: 0.09, baseGain: padLevel * 0.55, cutoff: 220 },
+    { freq: tonicHz * 1.0, type: "triangle", lfoHz: 0.11, baseGain: padLevel * 0.65, cutoff: 300 },
+    { freq: tonicHz * fifthOrFourthRatio, type: "sine", lfoHz: 0.07, baseGain: padLevel * 0.18, cutoff: 360 }
   ];
 
   voices.forEach((v, idx) => {
@@ -2179,19 +2180,20 @@ function startViolinPedalSa(ctx, dest, tonicHz, padLevel) {
     osc.frequency.value = v.freq;
 
     lpFilter.type = "lowpass";
-    lpFilter.frequency.value = 340;
-    lpFilter.Q.value = 0.95;
-    hpFilter.type = "highpass";
-    hpFilter.frequency.value = 65;
+    lpFilter.frequency.value = v.cutoff;
+    lpFilter.Q.value = 0.65;
 
-    swellGain.gain.value = v.baseGain * 0.86;
+    hpFilter.type = "highpass";
+    hpFilter.frequency.value = 60;
+
+    swellGain.gain.value = v.baseGain * 0.92;
 
     envGain.gain.setValueAtTime(0.0001, now);
-    envGain.gain.exponentialRampToValueAtTime(1.0, now + 1.8 + idx * 0.12);
+    envGain.gain.exponentialRampToValueAtTime(1.0, now + 2.2 + idx * 0.25);
 
     lfo.type = "sine";
     lfo.frequency.value = v.lfoHz;
-    lfoDepth.gain.value = v.baseGain * 0.14;
+    lfoDepth.gain.value = v.baseGain * 0.05;
 
     lfo.connect(lfoDepth).connect(swellGain.gain);
     osc.connect(lpFilter).connect(hpFilter).connect(swellGain).connect(envGain).connect(dest);
@@ -2351,28 +2353,28 @@ function schedulePhraseAtHardwareTime(ctx, track, startTime) {
     const kampitaLfo = ctx.createOscillator();
     const kampitaDepth = ctx.createGain();
 
-    if (isNada) {
-      osc.type = "triangle";
-      overtone.type = "sawtooth";
-      thirdHarmonic.type = "sine";
-      overtoneGain.gain.value = 0.24;
-      thirdGain.gain.value = 0.14;
-      filter.type = "lowpass";
-      filter.frequency.value = 1020;
-      filter.Q.value = 1.4;
-    } else {
-      osc.type = "sine";
-      overtone.type = "triangle";
-      thirdHarmonic.type = "sine";
-      overtoneGain.gain.value = 0.10;
-      thirdGain.gain.value = 0.02;
-      filter.type = "lowpass";
-      filter.frequency.value = 1220;
-    }
+  if (isNada) {
+    osc.type = "triangle";
+    overtone.type = "sine";
+    thirdHarmonic.type = "sine";
+    overtoneGain.gain.value = 0.16;
+    thirdGain.gain.value = 0.07;
+    filter.type = "lowpass";
+    filter.frequency.value = 880;
+    filter.Q.value = 0.72;
+  } else {
+    osc.type = "sine";
+    overtone.type = "triangle";
+    thirdHarmonic.type = "sine";
+    overtoneGain.gain.value = 0.10;
+    thirdGain.gain.value = 0.02;
+    filter.type = "lowpass";
+    filter.frequency.value = 1220;
+  }
 
-    kampitaLfo.type = "sine";
-    kampitaLfo.frequency.value = isNada ? 4.2 : 3.6;
-    kampitaDepth.gain.value = 0;
+  kampitaLfo.type = "sine";
+  kampitaLfo.frequency.value = isNada ? 3.4 : 3.6;
+  kampitaDepth.gain.value = 0;
 
     let cursor = startTime;
     phraseGain.gain.setValueAtTime(0.001, startTime);
@@ -2404,8 +2406,8 @@ function schedulePhraseAtHardwareTime(ctx, track, startTime) {
         phraseGain.gain.linearRampToValueAtTime(isLast ? gainVal * 1.08 : gainVal, glideEnd + 0.08);
       }
 
-      const hiVib = isNada ? 0.0115 : 0.0085;
-      const loVib = isNada ? 0.0045 : 0.0025;
+      const hiVib = isNada ? 0.0042 : 0.0085;
+      const loVib = isNada ? 0.0012 : 0.0025;
       const vibDepth = [2, 6].includes(scalePos) ? targetFreq * hiVib : targetFreq * loVib;
       kampitaDepth.gain.setValueAtTime(vibDepth, cursor + segDur * 0.35);
 
@@ -2562,25 +2564,32 @@ function toggleAudio() {
       balanced: { choices: [0.55, 0.75, 1.10], hold: 1.4, glide: 0.18, breathGap: 0.75, beatSec: 0.78 },
       tillana:  { choices: [0.32, 0.42, 0.55], hold: 0.80, glide: 0.08, breathGap: 0.38, beatSec: 0.45 }
     }[mood] || { choices: [0.55, 0.75, 1.10], hold: 1.4, glide: 0.18, breathGap: 0.75, beatSec: 0.78 };
-
+    
+    const isPratiMadhyama = raga.number > 36;
     const now = audioCtx.currentTime;
-    [0.5, 0.75, 1, 2].forEach((ratio, idx) => {
-      const osc = audioCtx.createOscillator();
-      const lpFilter = audioCtx.createBiquadFilter();
-      const hpFilter = audioCtx.createBiquadFilter();
-      const gain = audioCtx.createGain();
-      osc.type = "sawtooth";
-      osc.frequency.value = selectedTonicHz * ratio;
-      lpFilter.type = "lowpass";
-      lpFilter.frequency.value = 390;
-      hpFilter.type = "highpass";
-      hpFilter.frequency.value = 65;
-      const targetGain = idx === 2 ? 0.038 : 0.020;
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(targetGain, now + 1.6);
-      osc.connect(lpFilter).connect(hpFilter).connect(gain).connect(instBusGain);
-      osc.start(now);
-    });
+    const droneRatios = [
+      { ratio: 0.5, type: "sine", gain: 0.022 },
+      { ratio: isPratiMadhyama ? (4 / 3) : 1.5, type: "sine", gain: 0.015 },
+      { ratio: 1.0, type: "triangle", gain: 0.028 },
+      { ratio: 2.0, type: "sine", gain: 0.014 }
+    ];
+
+  droneRatios.forEach((d, idx) => {
+    const osc = audioCtx.createOscillator();
+    const lpFilter = audioCtx.createBiquadFilter();
+    const hpFilter = audioCtx.createBiquadFilter();
+    const gain = audioCtx.createGain();
+    osc.type = d.type;
+    osc.frequency.value = selectedTonicHz * d.ratio;
+    lpFilter.type = "lowpass";
+    lpFilter.frequency.value = 340;
+    hpFilter.type = "highpass";
+    hpFilter.frequency.value = 60;
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(d.gain, now + 1.8 + idx * 0.15);
+    osc.connect(lpFilter).connect(hpFilter).connect(gain).connect(instBusGain);
+    osc.start(now);
+  });
 
     startBackgroundLayer(audioCtx, bgBusGain, bgMode, selectedTonicHz);
 
@@ -2626,12 +2635,12 @@ function toggleAudio() {
     } else if (["tabla", "mridangam"].includes(instrument)) {
       addPercTrack(instrument, moodConfig.beatSec, 0.13, false, 0.7);
     } else if (instrument === "ensemble") {
-      startViolinPedalSa(audioCtx, instBusGain, selectedTonicHz, 0.11);
+      startViolinPedalSa(audioCtx, instBusGain, selectedTonicHz, 0.11, isPratiMadhyama); // ensemble
       addMelodicTrack("flute", 1.0, 0.145, 1.25, 0.5, false);
       addMelodicTrack("sitar", 0.5, 0.105, 1.55, 1.4, true);
       addPercTrack("tabla", moodConfig.beatSec, 0.052, true, 0.8);
     } else if (instrument === "symphony") {
-      startViolinPedalSa(audioCtx, instBusGain, selectedTonicHz, 0.125);
+      startViolinPedalSa(audioCtx, instBusGain, selectedTonicHz, 0.125, isPratiMadhyama); // symphony
       addMelodicTrack("nadaswaram", 1.0, 0.105, 1.75, 0.6, false);
       addMelodicTrack("flute", 1.0, 0.125, 1.40, 1.5, false);
       addMelodicTrack("sitar", 1.0, 0.095, 1.65, 2.2, true);
