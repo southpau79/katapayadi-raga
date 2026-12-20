@@ -2801,6 +2801,132 @@ function startSessionTimer() {
   }, 1000);
 }
 
+let activeWavObjectUrl = null;
+
+// Small curated sample set for pedagogical cadence/theme matching (expand with verified corpus JSON)
+const WAV_SCRIPTURE_CORPUS = [
+  {
+    source: "Ṛgveda 1.1.1",
+    theme: "pulse-rhythm",
+    cadence: "LGLG",
+    text: "अग्निमीळे पुरोहितं यज्ञस्य देवमृत्विजम्",
+    gloss: "I praise Agni, the household priest of the sacrifice."
+  },
+  {
+    source: "Bhagavad Gītā 2.47",
+    theme: "steady-cadence",
+    cadence: "GLGL",
+    text: "कर्मण्येवाधिकारस्ते मा फलेषु कदाचन",
+    gloss: "Your right is to action alone, never to its fruits."
+  },
+  {
+    source: "Īśa Upaniṣad 1",
+    theme: "cosmic-field",
+    cadence: "GGLG",
+    text: "ईशावास्यमिदं सर्वं यत्किञ्च जगत्यां जगत्",
+    gloss: "All this—whatever moves in this moving world—is pervaded by Īśa."
+  }
+];
+
+function buildKatapayadiSeedFromRagaAndFeatures(ragaNumber, features) {
+  const ragaPad = String(Math.max(1, Math.min(72, ragaNumber))).padStart(2, "0");
+  const pulsePart = features && features.pulseHz
+    ? String(Math.round(features.pulseHz * 100)).padStart(3, "0").slice(-3)
+    : "000";
+  const pitchPart = features && features.pitchHz
+    ? String(Math.round(features.pitchHz)).padStart(3, "0").slice(-3)
+    : "000";
+  // Keep digits non-zero-led when feeding reverse composers if needed
+  const seedDigits = `${ragaPad}${pulsePart}${pitchPart}`;
+  return {
+    seedDigits,
+    reversedForKatapayadi: seedDigits.split("").reverse().join("")
+  };
+}
+
+function matchScriptureVerse(features, ragaNumber) {
+  const pulseHz = features?.pulseHz || 0;
+  const preferredTheme = pulseHz > 2.0 ? "pulse-rhythm" : (ragaNumber > 36 ? "cosmic-field" : "steady-cadence");
+
+  let best = WAV_SCRIPTURE_CORPUS[0];
+  let bestScore = -1;
+  for (const entry of WAV_SCRIPTURE_CORPUS) {
+    let score = entry.theme === preferredTheme ? 2 : 0;
+    if (features?.pitchHz && entry.source.includes("Ṛgveda")) score += 0.5;
+    if (score > bestScore) {
+      bestScore = score;
+      best = entry;
+    }
+  }
+  return { ...best, matchType: "Cadence/Theme Similarity (Non-Kaṭapayādi)" };
+}
+
+async function handleWavUpload(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+
+  // 1. Play the uploaded WAV immediately via HTML5 audio element
+  const player = document.getElementById("wavPreviewPlayer");
+  if (player) {
+    if (activeWavObjectUrl) URL.revokeObjectURL(activeWavObjectUrl);
+    activeWavObjectUrl = URL.createObjectURL(file);
+    player.src = activeWavObjectUrl;
+    player.load();
+  }
+
+  const statusEl = document.getElementById("statusBar");
+  const seedEl = document.getElementById("wavKatapayadiSeed");
+  const verseEl = document.getElementById("wavVerseOutput");
+  const matchEl = document.getElementById("wavScriptureMatch");
+
+  if (statusEl) statusEl.textContent = `Analyzing ${file.name} for Melakarta chroma & pulse...`;
+
+  try {
+    const { extractAudioFeaturesFromFile, matchMelakartaFromChroma } = await import("./audio_features.js");
+    const features = await extractAudioFeaturesFromFile(file, { tonicHz: selectedTonicHz });
+    const match = matchMelakartaFromChroma(features.chroma, getRagaDetails);
+    const raga = getRagaDetails(match.ragaNumber);
+
+    if (statusEl) {
+      statusEl.textContent =
+        `WAV Match: Rāga #${raga.number} (${raga.name}) • Pulse ${features.pulseHz} Hz (${features.pulseBpm} BPM)`;
+    }
+
+    // 2. Melakarta -> Feature-derived Kaṭapayādi seed
+    const seed = buildKatapayadiSeedFromRagaAndFeatures(raga.number, features);
+    if (seedEl) {
+      seedEl.textContent =
+        `Experimental Kaṭapayādi Seed: ${seed.seedDigits} (reversed check: ${seed.reversedForKatapayadi}) • ` +
+        `Note: 1 Rāga maps to many numbers, so this seed is derived from Rāga + pulse/pitch features.`;
+    }
+
+    // 3. Verse creation (reuse your existing beam-search / reverse composer if present)
+    let composedText = "";
+    if (typeof beamSearchLocalVerses === "function") {
+      const candidates = beamSearchLocalVerses(seed.seedDigits, 1);
+      if (Array.isArray(candidates) && candidates.length > 0) {
+        composedText = candidates[0].text || candidates[0].sanskrit || String(candidates[0]);
+      }
+    }
+    if (verseEl) {
+      verseEl.innerHTML = composedText
+        ? `<strong>Composed Candidate:</strong> ${composedText}`
+        : `<strong>Composed Candidate:</strong> Connect <code>seed.seedDigits</code> to your local verse composer to render a *Kaṭapayādi*-constrained line.`;
+    }
+
+    // 4. Scripture similarity match (Ṛgveda / Gītā / Upaniṣad)
+    const scripture = matchScriptureVerse(features, raga.number);
+    if (matchEl) {
+      matchEl.textContent =
+        `Closest Scripture Match (${scripture.source} — ${scripture.matchType}): ` +
+        `${scripture.text} — ${scripture.gloss}`;
+    }
+  } catch (err) {
+    console.error("WAV analysis failed:", err);
+    if (statusEl) statusEl.textContent = `WAV Error: ${err.message}`;
+  }
+}
+
 async function handleWavUpload(event) {
   const file = event.target.files && event.target.files[0];
   if (!file) return;
