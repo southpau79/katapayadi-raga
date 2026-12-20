@@ -2801,6 +2801,40 @@ function startSessionTimer() {
   }, 1000);
 }
 
+async function handleWavUpload(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+
+  const statusEl = document.getElementById("statusBar");
+  if (statusEl) statusEl.textContent = `Analyzing ${file.name} for Melakarta chroma & pulse...`;
+
+  try {
+    const { extractAudioFeaturesFromFile, matchMelakartaFromChroma } = await import("./audio_features.js");
+    const features = await extractAudioFeaturesFromFile(file, { tonicHz: selectedTonicHz });
+    const match = matchMelakartaFromChroma(features.chroma, getRagaDetails);
+    const raga = getRagaDetails(match.ragaNumber);
+
+    console.log("Detected Raga:", match, features);
+    if (statusEl) {
+      statusEl.textContent =
+        `WAV Match: Raga #${raga.number} (${raga.name}) • Pulse ${features.pulseHz} Hz (${features.pulseBpm} BPM)`;
+    }
+  } catch (err) {
+    console.error("WAV analysis failed:", err);
+    if (statusEl) statusEl.textContent = `WAV Error: ${err.message}`;
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  renderCosmicTorusFrame();
+  populateTargetRagaDropdown();
+  updateRagaDisplay(true);
+  refreshProBadge();
+  renderJourneyUI();
+  resetSessionTimer();
+  initCandravakyaEngine();
+});
+
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible" && isPlaying && audioCtx && audioCtx.state === "suspended") {
     audioCtx.resume().catch(() => {});
