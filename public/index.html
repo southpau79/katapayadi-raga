@@ -1121,6 +1121,54 @@
       </div>
     </div>
 
+<!-- 1. Candravākya 248-Cycle Decoder (optional / deferred) -->
+    <div id="candravakyaPanel" class="reverse-panel">
+      <div class="portal-header">
+        <div class="portal-title">Candravākya 248-Cycle Engine (चन्द्रवाक्य)</div>
+        <button type="button" class="mini-btn" onclick="toggleCandravakyaPanel()">Show / Hide</button>
+      </div>
+      <div id="candravakyaBody">
+        <div class="row">
+          <div class="field" style="margin-bottom:0;">
+            <label for="candraDateTimeInput">Target Date &amp; Time</label>
+            <input id="candraDateTimeInput" type="datetime-local" oninput="updateCandravakyaFromDateTime()" />
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label for="candraDaySlider">Cycle Day: <span id="candraDayVal">1 / 248</span></label>
+            <input id="candraDaySlider" type="range" min="1" max="248" value="1" oninput="updateCandravakyaDecoder()" />
+          </div>
+        </div>
+        <div class="row" style="margin-top:0.65rem;">
+          <div class="field" style="margin-bottom:0;">
+            <label for="candraVakyaInput">Active Vākya (Slot <span id="candraSlotLabel">1</span>)</label>
+            <input id="candraVakyaInput" type="text" oninput="saveEditedCandravakyaSlot()" />
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label for="candraJumpSelect">Jump to Day (1–248)</label>
+            <select id="candraJumpSelect" onchange="selectCandravakyaFromDropdown()"></select>
+          </div>
+        </div>
+        <div class="rev-preview-box" style="margin-top:0.75rem;">
+          <div id="candraDecodedOut">Ready to initialize 248 slots.</div>
+          <div id="candraDrkOut" class="rev-preview-meta" style="margin-top:0.35rem;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Experimental Acoustic WAV -> Melakarta Lab -->
+    <div id="wavLabPanel" class="reverse-panel">
+      <div class="portal-header">
+        <div class="portal-title">Acoustic WAV → Melakarta Lab (Experimental)</div>
+      </div>
+      <div class="field" style="margin-bottom:0.65rem;">
+        <label for="wavUploadInput">Upload Pulsating Star / Audio File (.wav)</label>
+        <input id="wavUploadInput" type="file" accept=".wav,audio/wav" onchange="handleWavUpload(event)" />
+      </div>
+      <div class="rev-preview-box">
+        <div id="statusBar">Ready for a short .wav file (up to 30s).</div>
+      </div>
+    </div>
+    
     <div class="visual-portal">
       <div class="portal-header">
         <div class="portal-title">Visual Focus Portal (Trāṭaka Loop &amp; Sacred Verse)</div>
