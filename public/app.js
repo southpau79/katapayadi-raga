@@ -2861,6 +2861,16 @@ function matchScriptureVerse(features, ragaNumber) {
   return { ...best, matchType: "Cadence/Theme Similarity (Non-Kaṭapayādi)" };
 }
 
+const player = document.getElementById("wavPreviewPlayer");
+if (player) {
+  if (activeWavObjectUrl) URL.revokeObjectURL(activeWavObjectUrl);
+  activeWavObjectUrl = URL.createObjectURL(file);
+  player.removeAttribute("disabled");
+  player.disabled = false;
+  player.src = activeWavObjectUrl;
+  player.load();
+}
+
 async function handleWavUpload(event) {
   const file = event.target.files && event.target.files[0];
   if (!file) return;
@@ -2883,6 +2893,26 @@ async function handleWavUpload(event) {
 
   try {
     const { extractAudioFeaturesFromFile, matchMelakartaFromChroma } = await import("./audio_features.js");
+    const seed = buildKatapayadiSeedFromRagaAndFeatures(raga.number, features);
+  if (seedEl) {
+      seedEl.textContent =
+        `Experimental Kaṭapayādi Seed: ${seed.seedDigits} (reversed check: ${seed.reversedForKatapayadi})`;
+    }
+
+    const composedText = (typeof beamSearchLocalVerses === "function")
+  ? (beamSearchLocalVerses(seed.seedDigits, 1)?.[0]?.text || "")
+  : "";
+  if (verseEl) {
+      verseEl.textContent = composedText
+        ? `Composed Candidate: ${composedText}`
+        : `Composed Candidate: Local verse composer not bound for seed ${seed.seedDigits}.`;
+    }
+
+    const scripture = matchScriptureVerse(features, raga.number);
+  if (matchEl) {
+      matchEl.textContent =
+        `Closest Scripture Match (${scripture.source} — ${scripture.matchType}): ${scripture.text}`;
+    }
     const features = await extractAudioFeaturesFromFile(file, { tonicHz: selectedTonicHz });
     const match = matchMelakartaFromChroma(features.chroma, getRagaDetails);
     const raga = getRagaDetails(match.ragaNumber);
@@ -2925,6 +2955,16 @@ async function handleWavUpload(event) {
     console.error("WAV analysis failed:", err);
     if (statusEl) statusEl.textContent = `WAV Error: ${err.message}`;
   }
+}
+
+const player = document.getElementById("wavPreviewPlayer");
+if (player) {
+  if (activeWavObjectUrl) URL.revokeObjectURL(activeWavObjectUrl);
+  activeWavObjectUrl = URL.createObjectURL(file);
+  player.removeAttribute("disabled");
+  player.disabled = false;
+  player.src = activeWavObjectUrl;
+  player.load();
 }
 
 async function handleWavUpload(event) {
